@@ -194,6 +194,48 @@ jobs:
   # oat as a vcpkg dependency: a separate project installs it through the
   # overlay port in packaging/vcpkg/ports, which builds this checkout. Binary
   # caching is off so that a package built from older sources cannot pass.
+  # A short run of every libFuzzer harness (tests/fuzz), starting from the
+  # corpus the last run left. Longer runs are done by hand; see tests/fuzz/README.md.
+  fuzz:
+    name: fuzz
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang 19
+        run: sudo apt-get update && sudo apt-get install -y clang-19
+      - name: Build
+        run: |
+          CXX=clang++-19 cmake -S . -B build-fuzz -DCMAKE_BUILD_TYPE=Debug -DOAT_WERROR=ON \
+              -DOAT_BUILD_OS=OFF -DOAT_BUILD_POSIX=ON -DOAT_BUILD_TUI=ON -DOAT_BUILD_FUZZ=ON \
+              -DOAT_BUILD_EXAMPLES=OFF
+          cmake --build build-fuzz --parallel
+      - name: Corpus
+        uses: actions/cache@v4
+        with:
+          path: build-fuzz/corpus
+          key: fuzz-corpus-${{ github.run_id }}
+          restore-keys: fuzz-corpus-
+      - name: Fuzz
+        shell: bash # for pipefail
+        run: |
+          status=0
+          for target in input:4096 detect:4096 text:1024 render:512 placement:512 image:2048 address:64; do
+            name=${target%%:*}
+            mkdir -p build-fuzz/corpus/$name build-fuzz/crashes/$name
+            echo "::group::fuzz_$name"
+            UBSAN_OPTIONS=halt_on_error=1 build-fuzz/tests/fuzz/fuzz_$name build-fuzz/corpus/$name \
+                -max_total_time=40 -max_len=${target##*:} -artifact_prefix=build-fuzz/crashes/$name/ \
+                -print_final_stats=1 2>&1 | grep -v -E '^#[0-9]+[[:space:]]+(NEW|REDUCE|pulse|INITED|RELOAD)' || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+      - name: Keep the failing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes
+          path: build-fuzz/crashes
+
   vcpkg:
     name: vcpkg / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

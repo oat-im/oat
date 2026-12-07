@@ -98,6 +98,7 @@ enemies.free(h);
 | `OAT_BUILD_TESTS` | top-level only | Tests, compile-fail tests, lint tests. |
 | `OAT_BUILD_EXAMPLES` | top-level only | The sample consumer. |
 | `OAT_BUILD_BENCH` | `OFF` | Benchmarks; downloads EASTL unless `OAT_BENCH_EASTL=OFF`. |
+| `OAT_BUILD_FUZZ` | `OFF` | The libFuzzer harnesses in `tests/fuzz`; needs Clang. |
 | `OAT_OPTIMIZE_IN_DEBUG` | `ON` | Build the oat libraries with `-O2` in Debug (GCC, Clang). |
 | `OAT_SANITIZE` | empty | `address,undefined` or `thread`, for a top-level build. |
 | `OAT_WERROR` | `OFF` | Warnings as errors for oat and its tests. |
@@ -225,6 +226,7 @@ cmake --build build && ctest --test-dir build
 - **Compile-fail tests** (`tests/compile_fail`): every static-assert and compiler-flag rule has a file that must not compile, checked at configure time with `try_compile`.
 - **Lint tests**: the lint must accept one directory and reject six.
 - Sanitizers: `-DOAT_SANITIZE=address,undefined` or `-DOAT_SANITIZE=thread`.
+- **Fuzzing** (`tests/fuzz`, `-DOAT_BUILD_FUZZ=ON`, Clang): seven libFuzzer harnesses for what reads bytes from outside the process: the input parser, detection, text measuring and wrapping, the renderer and widgets, placements, the image encoders, and the socket address checks. Each checks properties, not only crashes: the parser's output does not depend on how the bytes were split, emitted Sixel and Kitty streams decode back to the pixels, and a model terminal fed the renderer's bytes shows what the buffer holds. `tests/fuzz/README.md` says how to run them.
 
 ## Debugger visualizers
 
@@ -250,6 +252,7 @@ What has been run, and where. Results are from CI (`.github/workflows/ci.yml`) u
 | `posix` with no SDL3 on the machine | yes | yes | n/a |
 | ASan and UBSan, every test executable | yes (local, first release) | yes | n/a |
 | TSan (threads, jobs, both backends; sockets) | yes (local, first release) | yes | n/a |
+| Fuzzing, seven harnesses under ASan and UBSan | | yes: five minutes each on four cores (local), and a short run in CI | |
 | Lint on oat and the sample consumer | yes | yes | yes |
 | CMake package: install, then `find_package` from another project | yes | yes | yes |
 | vcpkg overlay port: `tests/vcpkg_consumer`, binary caching off | yes (`posix`, `tui`) | yes (`posix`, `tui`) | yes (`sdl3`, `tui`) |
@@ -286,6 +289,7 @@ Things verified against the plan's open questions:
 - Windows Terminal answers `CSI 16 t` with `CSI 6 ; 20 ; 10 t` whatever the font, and lists `4` in its device attributes (read from its source, `adaptDispatch.cpp` and `SixelParser.cpp`, main branch). xterm.js with the image addon answers device attributes with `?62;4;9;22c` and reports the cell size when `enableSizeReports` is on; its Kitty support is described as alpha in its own README. Both reply strings are in the detection tests.
 - Kitty and Ghostty scale a placed image with linear filtering (read from both sources), which blurs pixel art; `scale_nearest` to the placement's pixel size first, as `examples/tui_dashboard` does.
 - A Sixel that ends exactly on the bottom screen row does not scroll the screen in Windows Terminal or in xterm.js's image addon, and both leave the cursor on the image's last row (read from both sources), so placements are not clipped at the bottom row. This has not been watched in a real terminal yet.
+- Fuzzing found eight defects in `oat::tui`, all fixed, each with a regression test in `tests/test_tui_*.cpp`: malformed UTF-8 reaching the terminal from a cell, rectangles wrapping past column 65535 in `intersect`, `split` and `draw_block`, an empty SGR that reset colours, an emoji modifier joining the cell before it, a too-long wide cluster leaving a stale column, and a cell size reported by the terminal large enough to trip an assert in the Sixel path. The input parser, the detection replies, the encoders and the address checks came through with nothing found.
 - vcpkg enforces a feature's `"supports"` by itself: asking for `oat[posix]` on Windows stops with "oat[posix] is only supported on '!windows'". With `--allow-unsupported` the port's own check stops the build with "oat[posix] is unavailable on Windows; use oat[sdl3]". CI checks both.
 - GitHub's Windows runners now carry Visual Studio 2026 (MSVC 19.52), which builds everything warning-free; the Windows preset names no Visual Studio version for that reason.
 - Minimum compilers: GCC 14, Visual Studio 2022 17.8, and Clang 19 when Clang is used with libstdc++ (Clang 18 does not enable libstdc++'s `<expected>`). On GCC, `__has_trivial_destructor` is used where Clang and MSVC have `__is_trivially_destructible`.

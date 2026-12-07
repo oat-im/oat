@@ -294,9 +294,17 @@ TEST(tui_render_long_cluster) {
   Fixture f;
   Buffer& b = f.begin();
   b.put(0, 0, MAN ZWJ WOMAN ZWJ GIRL ZWJ BOY "x", Style{});
-  CHECK(b.at(0, 0).str() == FFFD && b.at(0, 0).width == 2 && b.at(1, 0).width == 0);
-  CHECK(row(b, 0) == FFFD "x ");
+  CHECK(b.at(0, 0).str() == FFFD && b.at(0, 0).width == 1 && b.at(1, 0).str() == " ");
+  CHECK(row(b, 0) == FFFD " x ");
   CHECK(f.end() == SYNC_ON CSI "1;1H" FFFD CSI "1;3Hx" SYNC_OFF);
+
+  // Found by fuzz_render: the second column used to keep what it showed.
+  Buffer& b2 = f.begin();
+  b2.put(0, 0, "ab", Style{});
+  f.end();
+  Buffer& b3 = f.begin();
+  b3.put(0, 0, MAN ZWJ WOMAN ZWJ GIRL ZWJ BOY, Style{});
+  CHECK(f.end() == SYNC_ON CSI "1;1H" FFFD " " SYNC_OFF);
 }
 
 // Found by fuzz_render: attribute bits with no SGR code made an empty SGR,

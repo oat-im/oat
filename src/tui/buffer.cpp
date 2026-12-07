@@ -68,6 +68,13 @@ static bool buffer_valid_utf8(Str s) {
 void Buffer::set(u16 x, u16 y, Cluster c, Style s) {
   if (x >= w || y >= h || c.width == 0) return;
   if (c.width == 2 && x + 1 >= w) c = Cluster{Str(" "), 1};
+  bool storable = c.text.size() <= Cell::CAPACITY && buffer_valid_utf8(c.text);
+  if (!storable && c.width == 2) {
+    // Terminals draw U+FFFD one column wide: the second column gets a blank.
+    set(x, y, Cluster{Str("\xef\xbf\xbd"), 1}, s);
+    set(static_cast<u16>(x + 1), y, Cluster{Str(" "), 1}, s);
+    return;
+  }
 
   Cell* row = cells + static_cast<u32>(y) * w;
   // Break up whatever wide glyphs the new cell lands on.
@@ -77,7 +84,7 @@ void Buffer::set(u16 x, u16 y, Cluster c, Style s) {
 
   Cell& cell = row[x];
   cell = Cell{};
-  if (c.text.size() <= Cell::CAPACITY && buffer_valid_utf8(c.text)) {
+  if (storable) {
     std::memcpy(cell.text, c.text.data(), c.text.size());
     cell.len = static_cast<u8>(c.text.size());
   } else {

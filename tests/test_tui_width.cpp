@@ -89,7 +89,8 @@ TEST(tui_width_cell_storage) {
   b.put(0, 0, HEART VS16 "e" ACUTE MAN ZWJ WOMAN ZWJ GIRL ZWJ BOY FLAG_JP, Style{});
   CHECK(b.at(0, 0).str() == HEART VS16 && b.at(0, 0).width == 2 && b.at(1, 0).width == 0);
   CHECK(b.at(2, 0).str() == "e" ACUTE && b.at(2, 0).width == 1);
-  CHECK(b.at(3, 0).str() == FFFD && b.at(3, 0).width == 2);
+  CHECK(b.at(3, 0).str() == FFFD && b.at(3, 0).width == 1); // too long: U+FFFD and a blank
+  CHECK(b.at(4, 0).str() == " " && b.at(4, 0).width == 1);
   CHECK(b.at(5, 0).str() == FLAG_JP && b.at(5, 0).width == 2);
   CHECK(b.at(7, 0).str() == " ");
   // 20 bytes still fit inline.

@@ -75,8 +75,3 @@ data. The harnesses only make calls that meet the documented preconditions.
 - `fuzz_address` (with `OAT_BUILD_POSIX`): the IPv4 and IPv6 shape checks of
   `src/os/posix/address.h` against a strict reference, and `inet_pton`
   against every string taken as IPv4.
-
-One finding is open: a wide cluster longer than a cell's 20 bytes is stored
-as a two-column U+FFFD (pinned by `tui_render_long_cluster`), which terminals
-print one column wide, so the second column is never written. `fuzz_render`
-reports it when it generates such a cluster.
