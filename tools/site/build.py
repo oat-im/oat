@@ -649,7 +649,7 @@ def render_guide(site, page):
         f'<li><a href="{r(c.url)}" data-page="{c.url}"><b>{c.number}</b><span><strong>{esc(c.title)}</strong>'
         f'<small>{esc(c.summary)}</small></span></a></li>' for c in g.chapters)
     start = f'<a class="button" href="{r(g.chapters[0].url)}">Start reading</a>' if g.chapters else ""
-    main = (f'<article class="doc"><p class="crumb"><a href="{r("")}">All guides</a><span>{len(g.chapters)} chapters</span></p>'
+    main = (f'<article class="doc"><p class="crumb"><a href="{r("")}">All guides</a><span>{len(g.chapters)} chapter{"" if len(g.chapters) == 1 else "s"}</span></p>'
             f'<h1 class="guide-title">{icon(g.icon, 44)}{esc(page.title)}</h1>{page.html}{start}'
             f'<ol class="chapters">{items}</ol>{edit_link(site, page)}</article>')
     return layout(site, page, main, "guide", g.flavour)
