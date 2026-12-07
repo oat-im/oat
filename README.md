@@ -55,7 +55,7 @@ find_package(oat CONFIG REQUIRED)          # or: COMPONENTS core posix tui
 target_link_libraries(server PRIVATE oat::core oat::posix oat::tui)
 ```
 
-For vcpkg there is an overlay port in `packaging/vcpkg/ports/oat`, made to be copied into another repository. Its features are `sdl3`, `posix` (not on Windows) and `tui`; with none, it installs the core alone. Inside an oat checkout the port builds that tree; copied elsewhere it downloads the commit it pins, the code of 0.1.0.
+For vcpkg there is an overlay port in `packaging/vcpkg/ports/oat`, made to be copied into another repository. Its features are `sdl3`, `posix` (not on Windows) and `tui`; with none, it installs the core alone. Inside an oat checkout the port builds that tree; copied elsewhere it downloads the tag `v0.1.0`.
 
 ```jsonc
 // vcpkg-configuration.json

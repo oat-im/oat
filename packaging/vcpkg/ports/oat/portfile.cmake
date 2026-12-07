@@ -5,8 +5,7 @@ endif()
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 # Inside an oat checkout this port builds that tree; copied anywhere else it
-# builds the pinned commit, the code of 0.1.0. Once that commit carries the
-# tag v0.1.0, REF can name the tag; the archive's SHA512 changes with it.
+# builds the tag v0.1.0.
 get_filename_component(oat_checkout "${CMAKE_CURRENT_LIST_DIR}/../../../.." ABSOLUTE)
 if(EXISTS "${oat_checkout}/include/oat/oat.h")
   set(SOURCE_PATH "${oat_checkout}")
@@ -14,8 +13,8 @@ else()
   vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO oat-im/oat
-    REF 34861e896aba0cd9c8c5520ba73d8cbb69ac6588
-    SHA512 d5a6f8d8790778956c7807de303dc730576af218925ef3cc6bc5a4093cf1093bb234443139d5a16976ceb2475573c9e765c45304a76bbed5d8807a4bfd9f9416
+    REF v0.1.0
+    SHA512 9b6fcae1350d1db3181a5db45e9bb1d7b0cb8c54a9e2925f357a9f35a375a8ebe364d66d6466ba1d051ccb687af46f3e455df3e5cfb6c6cee416c64d48554f97
     HEAD_REF main)
 endif()
 
