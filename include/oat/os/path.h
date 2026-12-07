@@ -1,5 +1,10 @@
 // oat/os/path.h - path string helpers. Pure string work: nothing here touches
 // the file system. Paths are UTF-8 with '/' separators.
+//
+// These helpers take a backslash for a separator on every system. On Linux
+// and macOS it can also be a character in a file name: list_dir returns such
+// a name as it is and the file functions take it as it is, but join and
+// normalize would turn it into '/'. Build that one path by hand.
 #pragma once
 
 #include "../base.h"

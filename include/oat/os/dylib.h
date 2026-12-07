@@ -3,9 +3,9 @@
 
 #include "../base.h"
 
-struct SDL_SharedObject;
-
 namespace oat::os {
+
+struct LibraryHandle; // defined by the backend
 
 // Hot reload, the whole recipe:
 //
@@ -34,7 +34,7 @@ namespace oat::os {
 //     its own PDB name, for example /PDB:game_%RANDOM%.pdb on the link line.
 //     oat cannot do this for you.
 struct Library {
-  SDL_SharedObject* handle = nullptr;
+  LibraryHandle* handle = nullptr;
   char* copy_path = nullptr; // set by load_copy; the file is deleted by unload
   u32 copy_path_size = 0;
 

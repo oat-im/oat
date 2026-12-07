@@ -1,19 +1,18 @@
 #include "os_internal.h"
 
 #include <atomic>
+#include <cstdio>
 
 namespace oat::os {
 
 Result<Library> Library::load(Str path) {
   detail::CStr cpath(path);
-  SDL_SharedObject* object = SDL_LoadObject(cpath.get());
+  LibraryHandle* object = detail::load_object(cpath.get());
   if (!object) {
-    detail::set_error_text(SDL_GetError());
-    SDL_PathInfo info;
     // A bare name ("libfoo.so") is searched for by the loader, so a missing
     // file is only certain when the path names a location.
     bool has_dir = path.find('/') != Str::npos;
-    if (has_dir && !SDL_GetPathInfo(cpath.get(), &info)) return err(Error::NotFound);
+    if (has_dir && !exists(path)) return err(Error::NotFound);
     return err(Error::InvalidArgument);
   }
   Library lib;
@@ -24,7 +23,7 @@ Result<Library> Library::load(Str path) {
 // Identifies this process's copies. Not unique in any strong sense; it only
 // has to differ from the run that crashed and left files behind.
 static u32 dylib_process_id() {
-  static const u32 id = static_cast<u32>(SDL_GetTicksNS() ^ static_cast<u64>(wall_clock())) | 1;
+  static const u32 id = static_cast<u32>(now_ns() ^ static_cast<u64>(wall_clock())) | 1;
   return id;
 }
 
@@ -65,7 +64,7 @@ Result<Library> Library::load_copy(Str path, u64 stale_after_ns) {
   Allocator h = heap();
 
   char marker[16]; // "<id>-", shared by every copy this process makes
-  SDL_snprintf(marker, sizeof(marker), "%08x-", dylib_process_id());
+  std::snprintf(marker, sizeof(marker), "%08x-", dylib_process_id());
   dylib_sweep_stale_copies(path, marker, stale_after_ns);
 
   // "dir/game.dll" -> "dir/game.live-<id>-<n>.dll". The extension is kept
@@ -77,19 +76,16 @@ Result<Library> Library::load_copy(Str path, u64 stale_after_ns) {
   copy.append(ext, h);
 
   detail::CStr cpath(path);
-  if (!SDL_CopyFile(cpath.get(), copy.c_str())) {
-    detail::set_error_text(SDL_GetError());
-    SDL_PathInfo info;
-    bool missing = !SDL_GetPathInfo(cpath.get(), &info);
-    SDL_RemovePath(copy.c_str()); // a failed copy can leave a partial file
+  if (!detail::copy_file(cpath.get(), copy.c_str())) {
+    bool missing = !exists(path);
+    detail::remove_keeping_error(copy.view()); // a failed copy can leave a partial file
     copy.free(h);
     return err(missing ? Error::NotFound : Error::Io);
   }
-  SDL_SharedObject* object = SDL_LoadObject(copy.c_str());
+  LibraryHandle* object = detail::load_object(copy.c_str());
   if (!object) {
     // Most often a library the linker has not finished writing.
-    detail::set_error_text(SDL_GetError());
-    SDL_RemovePath(copy.c_str());
+    detail::remove_keeping_error(copy.view());
     copy.free(h);
     return err(Error::InvalidArgument);
   }
@@ -102,16 +98,14 @@ Result<Library> Library::load_copy(Str path, u64 stale_after_ns) {
 
 void* Library::symbol(const char* name) {
   OAT_ASSERT(handle != nullptr);
-  SDL_FunctionPointer fn = SDL_LoadFunction(handle, name);
-  if (!fn) detail::set_error_text(SDL_GetError());
-  return reinterpret_cast<void*>(fn);
+  return detail::find_symbol(handle, name);
 }
 
 void Library::unload() {
-  if (handle) SDL_UnloadObject(handle);
+  if (handle) detail::unload_object(handle);
   handle = nullptr;
   if (copy_path) {
-    SDL_RemovePath(copy_path);
+    (void)remove(copy_path);
     Allocator h = heap();
     h.free(copy_path, copy_path_size);
     copy_path = nullptr;

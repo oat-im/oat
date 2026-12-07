@@ -1,15 +1,14 @@
 // oat/os/file.h - file I/O.
 //
-// Error codes are a best guess made by inspecting the path after SDL reports
-// a failure; see the note at the top of os/fs.h.
+// Error codes: see the note at the top of os/fs.h.
 #pragma once
 
 #include "../base.h"
 #include "../memory.h"
 
-struct SDL_IOStream;
-
 namespace oat::os {
+
+struct FileHandle; // defined by the backend
 
 // Reads a whole file. The buffer is allocated from `a` with one extra zero
 // byte after the end, so text can be used as a C string. Free it with
@@ -36,7 +35,7 @@ enum class OpenMode : u8 {
 enum class SeekFrom : u8 { Start, Current, End };
 
 struct File {
-  SDL_IOStream* handle = nullptr;
+  FileHandle* handle = nullptr;
 
   [[nodiscard]] static Result<File> open(Str path, OpenMode mode);
 

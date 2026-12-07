@@ -1,4 +1,4 @@
-#include "os_internal.h"
+#include "sdl3_internal.h"
 
 namespace oat::os {
 
@@ -27,65 +27,69 @@ Result<Thread> Thread::start(const char* name, Fn fn, void* ctx) {
     return detail::fail(Error::Unknown);
   }
   Thread t;
-  t.handle = thread;
+  t.handle = reinterpret_cast<ThreadHandle*>(thread);
   return t;
 }
 
 i32 Thread::join() {
   OAT_ASSERT(handle != nullptr);
   int status = 0;
-  SDL_WaitThread(handle, &status);
+  SDL_WaitThread(detail::sdl(handle), &status);
   handle = nullptr;
   return status;
 }
 
-const char* Thread::name() const { return handle ? SDL_GetThreadName(handle) : ""; }
+const char* Thread::name() const { return handle ? SDL_GetThreadName(detail::sdl(handle)) : ""; }
 
 Mutex Mutex::create() {
   Mutex m;
-  m.handle = SDL_CreateMutex();
+  m.handle = reinterpret_cast<MutexHandle*>(SDL_CreateMutex());
   OAT_CHECK(m.handle != nullptr);
   return m;
 }
 void Mutex::destroy() {
-  SDL_DestroyMutex(handle);
+  SDL_DestroyMutex(detail::sdl(handle));
   handle = nullptr;
 }
-void Mutex::lock() { SDL_LockMutex(handle); }
-bool Mutex::try_lock() { return SDL_TryLockMutex(handle); }
-void Mutex::unlock() { SDL_UnlockMutex(handle); }
+void Mutex::lock() { SDL_LockMutex(detail::sdl(handle)); }
+bool Mutex::try_lock() { return SDL_TryLockMutex(detail::sdl(handle)); }
+void Mutex::unlock() { SDL_UnlockMutex(detail::sdl(handle)); }
 
 CondVar CondVar::create() {
   CondVar c;
-  c.handle = SDL_CreateCondition();
+  c.handle = reinterpret_cast<CondVarHandle*>(SDL_CreateCondition());
   OAT_CHECK(c.handle != nullptr);
   return c;
 }
 void CondVar::destroy() {
-  SDL_DestroyCondition(handle);
+  SDL_DestroyCondition(detail::sdl(handle));
   handle = nullptr;
 }
-void CondVar::wait(Mutex& mutex) { SDL_WaitCondition(handle, mutex.handle); }
-bool CondVar::wait_timeout(Mutex& mutex, i32 timeout_ms) {
-  return SDL_WaitConditionTimeout(handle, mutex.handle, timeout_ms);
+void CondVar::wait(Mutex& mutex) {
+  SDL_WaitCondition(detail::sdl(handle), detail::sdl(mutex.handle));
 }
-void CondVar::signal() { SDL_SignalCondition(handle); }
-void CondVar::broadcast() { SDL_BroadcastCondition(handle); }
+bool CondVar::wait_timeout(Mutex& mutex, i32 timeout_ms) {
+  return SDL_WaitConditionTimeout(detail::sdl(handle), detail::sdl(mutex.handle), timeout_ms);
+}
+void CondVar::signal() { SDL_SignalCondition(detail::sdl(handle)); }
+void CondVar::broadcast() { SDL_BroadcastCondition(detail::sdl(handle)); }
 
 Semaphore Semaphore::create(u32 initial_value) {
   Semaphore s;
-  s.handle = SDL_CreateSemaphore(initial_value);
+  s.handle = reinterpret_cast<SemaphoreHandle*>(SDL_CreateSemaphore(initial_value));
   OAT_CHECK(s.handle != nullptr);
   return s;
 }
 void Semaphore::destroy() {
-  SDL_DestroySemaphore(handle);
+  SDL_DestroySemaphore(detail::sdl(handle));
   handle = nullptr;
 }
-void Semaphore::wait() { SDL_WaitSemaphore(handle); }
-bool Semaphore::try_wait() { return SDL_TryWaitSemaphore(handle); }
-bool Semaphore::wait_timeout(i32 timeout_ms) { return SDL_WaitSemaphoreTimeout(handle, timeout_ms); }
-void Semaphore::signal() { SDL_SignalSemaphore(handle); }
+void Semaphore::wait() { SDL_WaitSemaphore(detail::sdl(handle)); }
+bool Semaphore::try_wait() { return SDL_TryWaitSemaphore(detail::sdl(handle)); }
+bool Semaphore::wait_timeout(i32 timeout_ms) {
+  return SDL_WaitSemaphoreTimeout(detail::sdl(handle), timeout_ms);
+}
+void Semaphore::signal() { SDL_SignalSemaphore(detail::sdl(handle)); }
 
 u32 core_count() {
   int n = SDL_GetNumLogicalCPUCores();

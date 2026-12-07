@@ -1,0 +1,39 @@
+{
+  "name": "oat-vcpkg-consumer",
+  "version-string": "0",
+  "dependencies": [
+    {
+      "name": "oat",
+      "features": [
+        "tui"
+      ]
+    },
+    {
+      "name": "oat",
+      "features": [
+        "sdl3"
+      ],
+      "platform": "windows"
+    },
+    {
+      "name": "oat",
+      "features": [
+        "posix"
+      ],
+      "platform": "!windows"
+    }
+  ],
+  "features": {
+    "posix-everywhere": {
+      "description": "Asks for oat[posix] on every platform. CI uses it to check that the port refuses on Windows.",
+      "dependencies": [
+        {
+          "name": "oat",
+          "features": [
+            "posix"
+          ]
+        }
+      ]
+    }
+  }
+}
