@@ -40,7 +40,7 @@ A type that says copying it needs code is refused:
 ```cpp decl
 struct Name {
   char* text;
-  Name(const Name& other);   // makes its own copy of the text
+  Name(const Name& other);   // copies the text
 };
 ```
 
@@ -56,7 +56,7 @@ A type with a destructor is refused as well, because a container never runs one:
 ```cpp decl
 struct Texture {
   u32 id;
-  ~Texture();                // releases the texture
+  ~Texture();   // releases the texture
 };
 ```
 
@@ -220,7 +220,7 @@ If a type must have a destructor, perhaps a class from another library that clos
 | `Array<u32> b = a;` copies three fields | Two structs, one block. One of them owns it. |
 | `c.push_many(a.span(), h)` | A real copy with its own block. |
 | Growth moves elements with `memcpy` | Elements must be plain data: no copy constructor, no destructor. |
-| `template <> constexpr bool oat::is_relocatable<T> = true;` | Opts a type in when you know its bytes can be moved. |
+| `oat::is_relocatable<T>` | Specialize it to `true` to opt a type in, when you know its bytes can be moved. |
 | A pointer into itself | Compiles, and is wrong. Use an offset. |
 | Owning types get `free(Allocator&)` or `destroy()` | You call it before the element goes away. |
 

@@ -146,7 +146,9 @@ stock.insert(names.intern("potion"), 3, h);
 Str typed = "potoin";
 Option<Sym> item = names.find(typed);
 u32* count = item ? stock.find(*item) : nullptr;
-if (!count) printf("you have no %.*s\n", static_cast<int>(typed.size()), typed.data());
+if (!count) {
+  printf("you have no %.*s\n", static_cast<int>(typed.size()), typed.data());
+}
 ```
 
 `Option<Sym>` is tested like a pointer and read with `*`, as a `Result` is. `typed` is printed with `%.*s` because it did not come from the table.

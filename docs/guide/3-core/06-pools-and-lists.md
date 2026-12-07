@@ -52,8 +52,9 @@ struct Missile {
 };
 
 static void fly(const Missile& m, Pool<Enemy>& enemies) {
-  printf("  missile -> slot %u, generation %u: ", m.target.index, m.target.generation);
-  Enemy* e = enemies.get(m.target);
+  Handle<Enemy> t = m.target;
+  printf("  missile -> slot %u, generation %u: ", t.index, t.generation);
+  Enemy* e = enemies.get(t);
   if (!e) {
     printf("target is gone\n");
     return;

@@ -81,7 +81,7 @@ using namespace oat::math;
 
 static constexpr u32 N = 2048;      // samples per transform
 static constexpr u32 BANDS = 64;    // bars on screen: 8 octaves, 8 bands to each
-static constexpr u32 HISTORY = 48;  // spectra the waterfall remembers: two seconds
+static constexpr u32 HISTORY = 48;  // spectra the waterfall keeps: two seconds
 static constexpr f32 RATE = 48000;  // samples per second
 static constexpr f32 LO_HZ = 55, HI_HZ = 14080;
 static constexpr f32 TAU = 6.2831853f;
@@ -111,7 +111,7 @@ static void synthesize(Model& m) {
   static const f32 LOUDNESS[4] = {0.5f, 0.4f, 0.15f, 0.1f};
   for (u32 i = 0; i < N; ++i, ++m.sample) {
     f32 seconds = static_cast<f32>(m.sample) / RATE;
-    f32 note = TUNE[(m.sample / 24000) % 6];         // a new note every half second
+    f32 note = TUNE[(m.sample / 24000) % 6];         // changes every half second
     f32 siren = 4000 * exp2f(sinf(seconds * 0.9f));  // between 2 and 8 kHz
     f32 hz[4] = {110, note, 2 * note, siren};
     f32 v = 0.02f * (m.rng.next_f32() - 0.5f);
@@ -163,8 +163,8 @@ static void view(const Model& m, Buffer& f) {
   // Both charts get the same whole number of columns per band, so a bar and
   // the trail it leaves in the waterfall sit in the same columns.
   Rect screen = f.area();
-  u32 columns = max(u32{screen.w}, BANDS + 2) - 2;   // what fits inside the borders
-  u16 bar = static_cast<u16>(columns / BANDS);       // columns per band, at least 1
+  u32 columns = max(u32{screen.w}, BANDS + 2) - 2;  // inside the borders
+  u16 bar = static_cast<u16>(columns / BANDS);      // columns per band, at least 1
   Rect page = centered(screen, static_cast<u16>(bar * BANDS + 2), screen.h);
 
   Constraint heights[] = {Constraint::fixed(1), Constraint::fill(2),
@@ -207,7 +207,7 @@ int main() {
   Application app;
   if (!app.open({.tick_ns = 1'000'000'000ull * N / 48000}, h)) return 1;
 
-  static Model m;   // too large for the stack
+  static Model m;   // 40 KB that need not be on the stack
   m.fft = Fft::create(N, h);
   for (u32 i = 0; i < HISTORY; ++i) step(m);   // start with a full waterfall
 
@@ -225,7 +225,7 @@ int main() {
 
 ## Reading it
 
-**`Model`** holds everything the program knows, in arrays of fixed size. After `Fft::create` nothing allocates. It is about 40 KB, so `main` makes it `static` to keep it off the stack.
+**`Model`** holds everything the program knows, in arrays of fixed size. After `Fft::create` nothing allocates. It is about 40 KB, so `main` makes it `static` rather than a local variable on the stack.
 
 **`synthesize`** stands in for a microphone. Each tone keeps a `phase`, its position in its cycle, and moves it forward a little for every sample. That is what lets a tone change frequency without a click: the tune steps and the siren glides, and each carries on from where it was.
 

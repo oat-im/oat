@@ -36,7 +36,8 @@ int main() {
   Allocator h = heap();
 
   // What the party picked up, in the order it happened.
-  Str loot[] = {"potion", "arrow", "potion", "gem", "arrow", "arrow", "potion", "key"};
+  Str loot[] = {"potion", "arrow", "potion", "gem",
+                "arrow",  "arrow", "potion", "key"};
 
   Map<Str, u32> counts;
   OAT_DEFER(counts.free(h));
@@ -45,7 +46,8 @@ int main() {
   printf("%u different items\n", counts.len());
   for (auto& entry : counts) {
     Str name = entry.key;
-    printf("  %-7.*s x%u\n", static_cast<int>(name.size()), name.data(), entry.value);
+    printf("  %-7.*s x%u\n", static_cast<int>(name.size()), name.data(),
+           entry.value);
   }
 
   if (u32* arrows = counts.find("arrow")) *arrows -= 2;
@@ -53,7 +55,8 @@ int main() {
   printf("shields: %s\n", counts.find("shield") ? "some" : "none");
 
   bool was_new = counts.insert("gem", 10, h);
-  printf("insert(gem, 10): %s key, now %u\n", was_new ? "new" : "old", *counts.find("gem"));
+  printf("insert(gem, 10): %s key, now %u\n", was_new ? "new" : "old",
+         *counts.find("gem"));
 
   bool removed = counts.remove("key");
   bool again = counts.remove("key");
@@ -163,7 +166,8 @@ item_at.insert(Slot{0, 3}, 501, h);
 ```
 
 ```console
-error: static assertion failed: raw-byte hash keys must have no padding and no floats; specialize oat::KeyTraits for this key type
+error: static assertion failed: raw-byte hash keys must have no padding and
+  no floats; specialize oat::KeyTraits for this key type
 ```
 
 The same message appears for a `f32` or `f64` key, because `0.0` and `-0.0` are equal but have different bytes. There are two fixes. The first is to remove the padding: make `bag` a `u32`. The second is to tell the map how to hash and compare the type, by specializing `KeyTraits` for it:

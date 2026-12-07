@@ -6,7 +6,7 @@ oat has eleven containers and no more. This chapter is the map: it does not teac
 
 ## Start from what you have
 
-![A chart from four questions to eleven containers. A list of things leads to Array, FixedArray and RingBuffer; looking things up by key leads to Map, Set and BitSet; things that others refer to lead to Pool and IntrusiveList; text leads to Str, StrBuf and StrTable.](../../images/guide/core-choose.svg "Four questions cover nearly every case. When two answers fit, take the one higher up: it is the plainer one.")
+![A chart from four questions to the types that answer them. A list of things leads to Array, FixedArray and RingBuffer; finding by key leads to Map, Set and BitSet; things that others refer to lead to Pool with Handle and to IntrusiveList; text leads to Str, StrBuf and StrTable with Sym.](../../images/guide/core-choose.svg "Four questions cover nearly every case. When two answers fit, take the one higher up: it is the plainer one.")
 
 The same chart as a table, with the chapter that covers each:
 

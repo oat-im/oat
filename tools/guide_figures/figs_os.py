@@ -94,7 +94,7 @@ def jobs():
     f = Figure("os-jobs", 960, 540, "A job system: jobs wait in one queue, workers take them from the front, and a "
                "thread that waits for a group runs jobs too")
     f.add(f.text(40, 54, "One queue, a few workers", 26, weight=700),
-          f.code(920 - 35 * 9.6, 52, "jobs.submit(fn, &ctx, &group);", 16),
+          f.code(920 - 30 * 9.6, 52, "jobs.submit(fn, &ctx, &group);", 16),
           f.text(40, 122, "the queue", 16, "tx2"), f.text(520, 122, "the threads", 16, "tx2"))
     names = ["worker 1", "worker 2", "worker 3", "main thread"]
     ys = [140, 206, 272, 362]
@@ -113,10 +113,10 @@ def jobs():
     for i, (queue, doing, colours, pending, sentence) in enumerate(plan):
         values = [f"job {q}" if q else "" for q in queue]
         states = ["honey" if q else "empty" for q in queue]
-        out = f.cells(40, 140, values[:3], w=120, h=52, states=states[:3], size=16, font="sans")
-        out += f.cells(40, 206, values[3:], w=120, h=52, states=states[3:], size=16, font="sans")
-        out += f.text(40, 300, "front of the queue: top left", 16, "tx3")
-        out += f.chip(40, 362, f"group.pending = {pending}", "sky" if pending else "matcha", 17)
+        out = f.cells(40, 140, values, w=74, h=52, states=states, size=16, font="sans",
+                      index=["front", "", "", "", "", "back"], index_below=True)
+        out += f.chip(40, 250, f"group.pending = {pending}", "sky" if pending else "matcha", 17)
+        out += f.lines(40, 322, ["Jobs still to finish in the group.", "wait() returns when it reaches 0."], 16, color="tx3")
         for name, y, what, colour in zip(names, ys, doing, colours):
             box = f.box(520, y, 400, 52, color=colour, dashed=what == "asleep")
             out += box + f.text(540, y + 32, name, 17, "ink", weight=600)
@@ -141,7 +141,7 @@ def hot_reload():
     def lib(row, name, body, colour=None, sub=None, dashed=False, gone=False):
         x, y = rows[row]
         if gone:
-            return f.cells(x, y, [name], h=68, widths=[420], states=["freed"], size=16)
+            return f.cells(x, y, [name], h=68, widths=[420], states=["freed"], size=16, shadow=False)
         out = f.box(x, y, 420, 68, color=colour, dashed=dashed)
         out += f.text(x + 18, y + 28, name, 16, "ink", "mono", 600)
         out += f.text(x + 18, y + 52, sub or "", 16, "tx2")
@@ -183,7 +183,7 @@ def hot_reload():
 
 
 def event_loop():
-    f = Figure("os-event-loop", 960, 560, "A poll loop: wait() sleeps until a watched descriptor is ready, the program "
+    f = Figure("os-event-loop", 960, 530, "A poll loop: wait() sleeps until a watched descriptor is ready, the program "
                "reads and writes what it can, adjusts its interest, and waits again")
     f.add(f.text(40, 54, "One thread, one loop", 26, weight=700),
           f.text(920, 52, "posix::Poller", 16, "tx2", "mono", anchor="end"))
@@ -208,7 +208,7 @@ def event_loop():
          "read() takes 5 bytes; write() sends 3 back and the socket is full."),
         (4, [("Read", "", None), ("Read", "", None), ("ReadWrite", "writing", "hi")], 3,
          "The next wait() says client 2 is writable. The last 2 bytes go."),
-        (1, [("Read", "", None), ("Read", "", None), ("Read", "", None)], 5,
+        (1, [("Read", "", None), ("Read", "", None), ("Read", "", None)], None,
          "Nothing is owed, so interest goes back to Read, and wait() sleeps."),
     ]
     names = ["listener", "client 1", "client 2"]
@@ -226,14 +226,14 @@ def event_loop():
             states = ["freed" if k < sent else "honey" for k in range(5)]
             out += f.cells(520, 374, list("hello"), w=52, h=46, states=states)
             out += f.text(800, 404, f"sent = {sent}", 16, "ink", "mono")
-        out += caption(f, 510, i + 1, sentence)
+        out += caption(f, 482, i + 1, sentence)
         frames.append(out)
     f.add(f.steps(frames, 3.6, rest=2))
     return f
 
 
 def net_queue():
-    f = Figure("os-net-queue", 960, 500, "A TcpStream queues what write() is given: the queue drains as the other side "
+    f = Figure("os-net-queue", 960, 470, "A TcpStream queues what write() is given: the queue drains as the other side "
                "reads, grows without limit if it does not, and is thrown away by close()")
     f.add(f.text(40, 54, "write() only queues", 26, weight=700),
           f.text(920, 52, "net::TcpStream", 16, "tx2", "mono", anchor="end"))
@@ -241,13 +241,13 @@ def net_queue():
     peer = f.box(730, 150, 190, 84, "the other side")
     f.add(program, peer, f.text(300, 132, "the stream's queue", 16, "tx2"))
     plan = [
-        (["2 KB", "2 KB", "", "", "", ""], "honey", "stream.write(snapshot);", True, True,
+        (["", "", "", "", "2 KB", "2 KB"], "honey", "stream.write(snapshot);", True, True,
          "pending_writes() is 4,096", "write() adds to the queue and returns at once. It never waits."),
         (["", "", "", "", "", ""], "honey", "stream.pending_writes()", False, True,
          "pending_writes() is 0", "The system sends the bytes as the other side makes room."),
         (["2 KB"] * 6, "berry", "stream.write(snapshot);", True, False,
          "pending_writes() keeps growing", "A slow reader: nothing leaves, and the queue has no limit. Hold back."),
-        (["bye", "", "", "", "", ""], "matcha", "stream.drain(1000);", False, True,
+        (["", "", "", "", "", "bye"], "matcha", "stream.drain(1000);", False, True,
          "then stream.close()", "close() throws the queue away. drain() first, so the last write arrives."),
     ]
     frames = []
@@ -260,12 +260,12 @@ def net_queue():
         out += f.arrow(queue.right + 5, queue.my, peer.left - 4, peer.my, "ink" if flowing else "berry", flow=flowing,
                        dashed=not flowing)
         if not flowing:
-            out += f.text((queue.right + peer.left) / 2, queue.my - 14, "full", 16, "berry", anchor="middle")
+            out += f.text(peer.mx, peer.bottom + 28, "reads slowly", 16, "berry", anchor="middle")
         if i == 2:
-            out += f.text(queue.right - 4, queue.bottom + 28, "... and more behind these", 16, "berry", anchor="end")
-        out += f.code(40, 300, code, 17)
+            out += f.text(queue.left + 4, queue.bottom + 28, "... and more behind these", 16, "berry")
+        out += f.code(40, 306, code, 17)
         out += f.chip(40, 326, label, colour, 16, font="sans")
-        out += caption(f, 452, i + 1, sentence)
+        out += caption(f, 424, i + 1, sentence)
         frames.append(out)
     f.add(f.steps(frames, 3.6, rest=2))
     return f

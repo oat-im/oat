@@ -181,8 +181,9 @@ f32 loud = decibels(0.8f);     // -1.9
 f32 quiet = decibels(0.003f);  // -50.5
 f32 silent = decibels(0);      // -120: the floor, as 0 has no logarithm
 
+// Four magnitudes in, four levels out: 1, 0.667, 0.333 and 0.
 f32 levels[4] = {1.0f, 0.1f, 0.01f, 0.001f};
-to_levels(levels, -60);        // now 1, 0.667, 0.333, 0
+to_levels(levels, -60);
 ```
 
 `decibels` never returns less than its second argument, the floor, which is -120 unless you pass another. `to_levels` is what a display wants: it converts a whole span in place to values from 0 to 1, where 0 is the floor you pass and 1 is a magnitude of 1, evenly spaced in decibels between. Everything in [the last chapter of this guide](03-spectrum-analyzer.md) is drawn from levels.
@@ -193,10 +194,8 @@ to_levels(levels, -60);        // now 1, 0.667, 0.333, 0
 
 `Fft::create` and `spectrum` check their arguments with asserts. A wrong size stops a debug build at once, with a line on the terminal that names a file and line in oat's source and then says `oat assert failed:` and one of these:
 
-| Message | Cause |
-| --- | --- |
-| `Fft::create: the size must be a power of two` | `Fft::create(1000, h)`, or any size that is not 1, 2, 4, 8 and so on. |
-| `samples.size() == n && work.size() >= n && out.size() >= n / 2` | A buffer handed to `spectrum` is too small: `samples` must be exactly `fft.n` long, `work` at least that, `out` at least half. |
+- **`Fft::create: the size must be a power of two`** comes from `Fft::create(1000, h)`, or any other size that is not 1, 2, 4, 8 and so on.
+- **`samples.size() == n && work.size() >= n && out.size() >= n / 2`** means a buffer handed to `spectrum` has the wrong length: `samples` must be exactly `fft.n` long, `work` at least that, and `out` at least half of it.
 
 > [!WARNING]
 > Asserts are compiled out of release builds. There a wrong size is not caught: the transform reads and writes outside your buffers. Run a debug build first.

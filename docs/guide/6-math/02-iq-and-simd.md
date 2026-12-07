@@ -94,7 +94,7 @@ int main() {
     bool peak = mags[k] > 0.05f && mags[k] > mags[k - 1] && mags[k] >= mags[k + 1];
     if (!peak) continue;
     f32 offset_khz = (static_cast<f32>(k) - N / 2) * RATE / N / 1000;
-    printf("out[%u]  %+4.0f kHz  %.2f MHz  amplitude %.2f\n", k, offset_khz,
+    printf("out[%u]  %+4.0f kHz  %6.2f MHz  amplitude %.2f\n", k, offset_khz,
            CENTRE_MHZ + offset_khz / 1000, mags[k]);
   }
   return 0;
@@ -103,7 +103,7 @@ int main() {
 
 ```console run=math-iq
 $ ./build/iq
-out[482]   -30 kHz  99.97 MHz  amplitude 0.50
+out[482]   -30 kHz   99.97 MHz  amplitude 0.50
 out[612]  +100 kHz  100.10 MHz  amplitude 0.20
 ```
 
@@ -190,7 +190,7 @@ That was the machine this guide was written on; yours may say something else.
 | 16 | AVX-512 | Recent server and some desktop x86-64 processors. |
 | 8 | AVX2 with FMA | Most x86-64 processors since about 2013. |
 | 4 | SSE2, NEON | Every x86-64 processor; every 64-bit ARM one, Apple silicon included. |
-| 0 | none: plain C++ | Other processors, and any build configured with `-DOAT_SIMD=OFF`. |
+| 0 | none: plain C++ | Other processors, and any build with the CMake option `OAT_SIMD` set to `OFF`. |
 
 You configure nothing. On x86-64 one build of oat holds all four sets, so the same program runs on an old laptop and uses AVX-512 on a new server.
 
@@ -210,7 +210,8 @@ Fft fft = Fft::create(4096, h);
 Fft plain = fft;   // a copy shares the tables with the original
 plain.lanes = 0;   // the plain C++ kernels
 // ... plain.forward(data) and fft.forward(data) agree to about six digits ...
-fft.destroy(h);    // once: `plain` must not be used or destroyed after this
+// Destroy one of the two, once. The copy must not be used after that.
+fft.destroy(h);
 ```
 
 That is for finding out whether a strange result comes from your code or from one kernel. The widths round differently in the last digits, so compare with a tolerance, never with `==`.
@@ -250,12 +251,13 @@ The same holds for `spectrum` and `spectrum_iq`: share the `Fft`, give each thre
 
 ## When it goes wrong
 
+A span that is not exactly `fft.n` long stops a debug build with `oat assert failed: Fft: the data must have the size the Fft was created for`. Make one `Fft` for each size you need. The other mistakes are silent:
+
 | What you see | Cause |
 | --- | --- |
-| `oat assert failed: Fft: the data must have the size the Fft was created for` | The span given to `forward` or `inverse` is not exactly `fft.n` long. Make one `Fft` per size you need. |
-| Magnitudes a thousand times too large | `forward` is unscaled: divide by `n`, or use `spectrum_iq`. |
-| A signal at the wrong end of the display | Bins read in the transform's order as if they ran from negative to positive. `spectrum_iq` reorders; after `forward` the swap is yours to do. |
-| A crash on exit, or a double free under a sanitizer | An `Fft` and its copy were both destroyed. A copy owns nothing. |
+| Magnitudes a thousand times too large. | `forward` is unscaled: divide by `n`, or use `spectrum_iq`. |
+| A signal at the wrong end of the display. | Bins in the transform's order were read as if they ran from negative to positive. `spectrum_iq` reorders them; after `forward` the swap is yours to do. |
+| A crash on exit, or a double free under a sanitizer. | An `Fft` and its copy were both destroyed. A copy owns nothing. |
 
 ## When not to use it
 

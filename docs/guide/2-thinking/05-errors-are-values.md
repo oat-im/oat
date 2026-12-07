@@ -205,7 +205,7 @@ throw Error::Io;
 error: exception handling disabled, use '-fexceptions' to enable
 ```
 
-The reason is the first chapter of this guide. Nothing in oat frees itself, so cleanup is a line you write, and a line you write only runs if control reaches it. With exceptions, any call might leave the function by a path that is not in its text. Without them, the only ways out are the `return`s you can see, including the one inside `OAT_TRY`, and `OAT_DEFER` covers all of them. The function's type also tells the whole truth: if it can fail it returns a `Result`, and the compiler notices when you ignore one.
+The reason is the first chapter of this guide. Nothing in oat frees itself, so cleanup is a line you write, and a line you write only runs if control reaches it. With exceptions, any call might leave the function by a path that is not in its text. Without them, the only ways out are the `return` statements you can see, including the one inside `OAT_TRY`, and `OAT_DEFER` covers all of them. The function's type also tells the whole truth: if it can fail it returns a `Result`, and the compiler notices when you ignore one.
 
 ## Asserts are for bugs
 

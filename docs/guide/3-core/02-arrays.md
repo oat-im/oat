@@ -138,7 +138,7 @@ A `for (i32& v : hp)` loop cannot do this: it has no index to hand to `remove_sw
 
 ```console
 $ ./build/arrays
-/home/you/arrays/build/_deps/oat-src/include/oat/array.h:133: oat assert failed: i < len
+/tmp/arrays/build/_deps/oat-src/include/oat/array.h:133: oat assert failed: i < len
 Aborted
 ```
 
@@ -189,7 +189,8 @@ int main() {
     f32 sum = 0;
     for (f32 v : recent) sum += v;
     f32 average = sum / static_cast<f32>(recent.len);
-    printf("frame %4.1f ms   average of last %u: %5.2f ms\n", ms, recent.len, average);
+    printf("frame %4.1f ms   average of last %u: %5.2f ms\n", ms, recent.len,
+           average);
   }
 
   printf("oldest %.1f, newest %.1f\n", recent.front(), recent.back());
@@ -234,10 +235,12 @@ seen.set(39);
 seen.unset(12);
 
 printf("%u of %u tiles seen:", seen.count(), seen.len());
-for (u32 i = seen.find_set(); i != U32_MAX; i = seen.find_set(i + 1)) printf(" %u", i);
+for (u32 i = seen.find_set(); i != U32_MAX; i = seen.find_set(i + 1)) {
+  printf(" %u", i);
+}
 ```
 
-That prints `3 of 40 tiles seen: 3 13 39`. The loop on the last line is the way to visit the set bits: `find_set(from)` returns the position of the first set bit at or after `from`, or `U32_MAX` when there are no more.
+That prints `3 of 40 tiles seen: 3 13 39`. The loop at the end is the way to visit the set bits: `find_set(from)` returns the position of the first set bit at or after `from`, or `U32_MAX` when there are no more.
 
 The other calls are `test(i)`, `toggle(i)`, `assign(i, on)`, `set_all()` and `clear_all()`. `resize` keeps the bits that are still in range and clears the new ones. `FixedBitSet<N>` is the same with the size in the type: no allocator, no `free`, and it fits in a struct.
 

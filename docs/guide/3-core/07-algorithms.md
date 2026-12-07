@@ -58,7 +58,8 @@ int main() {
   show("by points", scores);
 
   // Group by team, keeping the order inside each team.
-  sort_stable(scores, [](const Score& x, const Score& y) { return x.team < y.team; }, h);
+  auto by_team = [](const Score& x, const Score& y) { return x.team < y.team; };
+  sort_stable(scores, by_team, h);
   show("by team, then points", scores);
 
   // Sprites to draw, and how far each is from the camera.
@@ -202,7 +203,7 @@ struct Entry {
   const char* player;
 };
 
-// The position of the first entry with at least `points`, in a span sorted by points.
+// The first entry with at least `points`, in a span sorted by points.
 u32 first_with(Span<const Entry> by_points, u32 points) {
   return lower_bound(by_points, points,
                      [](const Entry& e, u32 key) { return e.points < key; });

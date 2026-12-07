@@ -83,16 +83,16 @@ cmake --build build-asan
 ```
 
 ```console
-==20826==ERROR: AddressSanitizer: heap-use-after-free on address 0x50600000003c
+==20826==ERROR: AddressSanitizer: heap-use-after-free ...
 READ of size 4 at 0x50600000003c thread T0
     #0 0x55644ee83d32 in main /home/you/dangle/src/main.cpp:21
     ...
 freed by thread T0 here:
     #0 0x7f06304fc778 in realloc
     ...
-    #5 0x55644ee87033 in oat::detail::array_grow(...) src/core/array.cpp:21
-    #6 0x55644ee848e1 in oat::Array<Enemy>::grow(unsigned long, oat::Allocator&)
-    #7 0x55644ee8420c in oat::Array<Enemy>::push(Enemy const&, oat::Allocator&)
+    #5 0x55644ee87033 in oat::detail::array_grow(...)
+    #6 0x55644ee848e1 in oat::Array<Enemy>::grow(...)
+    #7 0x55644ee8420c in oat::Array<Enemy>::push(...)
     #8 0x55644ee83ce0 in main /home/you/dangle/src/main.cpp:20
 ```
 
@@ -201,10 +201,10 @@ for (u32 i = 0; i < enemies.len; ++i) {
 enemies.free(h);
 ```
 
-**Pushing an element of an array into the same array.** `a.push(a[0], h)` passes a reference to `a[0]`, and growth would free it before it is copied. A debug build stops with a message naming the mistake:
+**Pushing an element of an array into the same array.** `a.push(a[0], h)` passes a reference to `a[0]`, and growth would free it before it is copied. A debug build stops with a message naming the mistake (the full path to `array.h` is left out here):
 
 ```console
-.../oat/array.h:44: oat assert failed: pushing an element of an Array into itself
+array.h:44: oat assert failed: pushing an element of an Array into itself
 Aborted
 ```
 

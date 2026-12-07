@@ -152,7 +152,7 @@ $ ./build/leak
 still allocated: 0 block(s), 0 bytes
 ```
 
-Several `OAT_DEFER`s in one scope run newest first, so `line` is freed before `scores`. Freeing an empty container is allowed and does nothing, which is why the defer can come before the first `push`.
+Deferred statements in one scope run newest first, so `line` is freed before `scores`. Freeing an empty container is allowed and does nothing, which is why the defer can come before the first `push`.
 
 ![A function body with two declarations, each followed by its OAT_DEFER line. When the function reaches its closing brace, the deferred frees run in reverse order: line first, then scores, and the count of live blocks goes from two to zero.](../../images/guide/thinking-defer.svg "Deferred statements run when the scope ends, newest first.")
 

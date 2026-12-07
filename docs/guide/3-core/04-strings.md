@@ -48,7 +48,7 @@ If there is no separator, `split_once` returns `false`, puts the whole of `s` in
 Str text = "first\nsecond\nthird";
 for (bool more = true; more;) {
   Str line;
-  more = split_once(text, '\n', &line, &text);   // line: up to the newline; text: the rest
+  more = split_once(text, '\n', &line, &text);   // one line off the front of text
   printf("[%.*s]\n", static_cast<int>(line.size()), line.data());
 }
 ```
@@ -127,7 +127,8 @@ static Result<void> apply(Str key, Str value, Settings* out) {
 // Reads "key = value" lines. Blank lines and lines that start with # are
 // skipped. Returns how many settings were read; on an error, `problem` says
 // which line it was.
-static Result<u32> parse_settings(Str text, Settings* out, StrBuf* problem, Allocator& a) {
+static Result<u32> parse_settings(Str text, Settings* out, StrBuf* problem,
+                                  Allocator& a) {
   u32 count = 0;
   u32 line_no = 0;
   for (bool more = true; more;) {
@@ -161,8 +162,9 @@ static void load(Str text, Allocator& a) {
     return;
   }
   printf("%u settings: \"%.*s\", %lld x %lld, volume %.2f\n", *n,
-         static_cast<int>(s.title.size()), s.title.data(), static_cast<long long>(s.width),
-         static_cast<long long>(s.height), s.volume);
+         static_cast<int>(s.title.size()), s.title.data(),
+         static_cast<long long>(s.width), static_cast<long long>(s.height),
+         s.volume);
 }
 
 int main() {
@@ -213,7 +215,7 @@ OAT_DEFER(b.free(h));
 b.append("score ", h);              // a Str or a literal
 b.append_int(-12, h);
 b.append_char(' ', h);
-b.append_float(0.1, h);             // the shortest text that parses back to the same value
+b.append_float(0.1, h);             // the shortest text that parses back to 0.1
 b.appendf(h, " (%5.1f%%)", 99.5);   // printf formats; the allocator comes first
 
 printf("%s\n", b.c_str());          // score -12 0.1 ( 99.5%)
@@ -239,7 +241,7 @@ oat treats text as UTF-8 and does not look inside it. `size()` and `len` count b
 Str word = "caf\xc3\xa9";             // "café": the é is two bytes
 u32 letters = 0;
 for (u32 i = 0; i < word.size();) {
-  u32 code_point = utf8_decode(word, &i);   // returns the character, moves i past it
+  u32 code_point = utf8_decode(word, &i);   // one character; i moves past it
   ++letters;
 }
 // word.size() is 5; letters is 4

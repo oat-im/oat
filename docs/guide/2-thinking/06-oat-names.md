@@ -2,7 +2,7 @@
 
 The few standard types oat keeps, the names it gives them, and what to reach for in place of everything else.
 
-By now you have seen the ideas: memory is passed in, containers are plain data, indices outlive pointers, errors are values. This last chapter of the guide is the practical summary. If you have used `std::vector` and `std::string`, it tells you what each familiar thing is called here, and why your source files never say `std::` at all.
+By now you have seen the ideas: memory is passed in, lifetimes come in groups, containers are plain data, indices outlive pointers, errors are values. This last chapter of the guide is the practical summary. If you have used `std::vector` and `std::string`, it tells you what each familiar thing is called here, and why your source files never say `std::` at all.
 
 ## The names oat keeps
 
@@ -28,7 +28,7 @@ With `LINT` on the `oat_use` line, a build stops if a source file contains `std:
 
 **One vocabulary.** A codebase where half the functions take `std::vector<Enemy>&` and half take `Array<Enemy>&` has two of everything, and code to convert between them. The lint keeps a project on one set of types.
 
-**The standard containers break oat's rules.** They allocate with `new` out of sight, they run constructors and destructors, and they report failure by throwing, which this program cannot do. Each one that slips in is a place where the four ideas of this guide stop being true.
+**The standard containers break oat's rules.** They allocate with `new` out of sight, they run constructors and destructors, and they report failure by throwing, which this program cannot do. Each one that slips in is a place where the ideas of this guide stop being true.
 
 **Build time.** Every standard header a file includes is thousands of lines for the compiler to read. oat's headers pull in only the few they are built on, once, in the precompiled header.
 
@@ -191,7 +191,7 @@ Everything in this guide that is a rule, and what enforces it. The repository's 
 
 ## In short
 
-| Remember | |
+| Remember | Why |
 | --- | --- |
 | `Str`, `Span`, `Option`, `Result`, `Atomic` | Standard types under oat's names. Use these names. |
 | `u32`, `i64`, `f32`, `usize` | The numeric types. |
