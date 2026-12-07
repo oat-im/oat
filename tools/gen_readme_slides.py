@@ -219,11 +219,8 @@ def shot(index, name, title, lines, where):
     out = f'<clipPath id="clip{index}"><rect x="{ix}" y="130" width="660" height="440" rx="10"/></clipPath>'
     out += f'<image x="{ix}" y="130" width="660" height="440" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip{index})" href="data:image/jpeg;base64,{data}"/>'
     out += f'<rect x="{ix}" y="130" width="660" height="440" rx="10" class="frame"/>'
-    y = 250
-    for line in title:
-        out += text(tx, y, line, 36, "tx", "sans", 700)
-        y += 44
-    y += 6
+    out += text(tx, 280, title, 30, "tx", "sans", 700)
+    y = 326
     for line in lines:
         out += text(tx, y, line, 21, "tx2")
         y += 31
@@ -231,10 +228,10 @@ def shot(index, name, title, lines, where):
 
 
 SHOTS = [
-    lambda: shot(0, "sdr", ["A receiver", "display"], ["IQ samples through the FFT", "into a spectrum, a waterfall,", "a constellation and an eye", "diagram."], "examples/sdr"),
-    lambda: shot(1, "charts", ["Charts from", "spans of f32"], ["Bars, lines, dots, a waveform,", "a spectrum, a heatmap, an eye", "diagram, a histogram, candles."], "<oat/tui/charts.h>"),
-    lambda: shot(2, "dashboard", ["Images in", "the terminal"], ["Pixel art through Kitty", "graphics, Sixel or half blocks,", "beside tables, gauges and a log."], "examples/tui_dashboard"),
-    lambda: shot(3, "fractal", ["Two pixels", "to a cell"], ["A heatmap in half blocks and", "truecolor. Only the cells that", "changed are sent."], "draw_heatmap"),
+    lambda: shot(0, "sdr", "A receiver display", ["IQ samples through the FFT", "into a spectrum, a waterfall,", "a constellation and an eye", "diagram."], "examples/sdr"),
+    lambda: shot(1, "charts", "Charts of Span", ["Bars, lines, dots, a waveform,", "a spectrum, a heatmap, an eye", "diagram, a histogram, candles."], "<oat/tui/charts.h>"),
+    lambda: shot(2, "dashboard", "Images in the terminal", ["Pixel art through Kitty graphics,", "Sixel or half blocks, beside", "tables, gauges and a log."], "examples/tui_dashboard"),
+    lambda: shot(3, "fractal", "Two pixels to a cell", ["A heatmap in half blocks and", "truecolor. Only the cells that", "changed are sent."], "draw_heatmap"),
 ]
 
 
