@@ -1,6 +1,6 @@
 {
   "name": "oat",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "A fast-compiling, game-ready replacement for the parts of the C++ standard library a game uses.",
   "homepage": "https://github.com/oat-im/oat",
   "license": "BSD-3-Clause",

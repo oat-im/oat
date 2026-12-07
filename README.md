@@ -141,7 +141,7 @@ oat is not in the vcpkg registry; it comes as an overlay port that you copy into
    oat_use(server os tui math LINT src)
    ```
 
-The copied port builds the tag `v0.2.3`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
+The copied port builds the tag `v0.2.4`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
 
 ## Performance
 
