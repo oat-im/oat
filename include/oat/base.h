@@ -204,6 +204,22 @@ using std::move;
     if (!oat_try_void_) return ::std::unexpected(oat_try_void_.error());                           \
   } while (0)
 
+namespace oat::detail {
+template <class F>
+struct Defer {
+  F run;
+  ~Defer() { run(); }
+};
+template <class F>
+Defer(F) -> Defer<F>;
+} // namespace oat::detail
+
+// OAT_DEFER(enemies.free(h));   runs the statement when the enclosing scope
+// ends, on every way out of it; several in one scope run newest first. It
+// refers to the variables it names, so it sees them as they are at the end.
+#define OAT_DEFER(...)                                                                             \
+  ::oat::detail::Defer OAT_CONCAT(oat_defer_, __LINE__) { [&] { __VA_ARGS__; } }
+
 namespace oat {
 
 // ---------------------------------------------------------------------------
