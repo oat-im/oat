@@ -7,11 +7,19 @@ static constexpr char DETECT_QUERY[] = "\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b
                                        "\x1b[16t"
                                        "\x1b[c";
 
+// The largest cell size taken from a reply or a hint. A bigger one is not a
+// real font, and would make Sixel images of absurd size.
+static constexpr u16 DETECT_MAX_CELL = 256;
+
+static bool detect_cell_ok(u16 w, u16 h) {
+  return w > 0 && h > 0 && w <= DETECT_MAX_CELL && h <= DETECT_MAX_CELL;
+}
+
 static bool detect_starts_with(Str s, Str prefix) { return s.substr(0, prefix.size()) == prefix; }
 
 static void detect_finish(Detect& d) {
   Caps& c = d.caps;
-  if (c.cell_w == 0 || c.cell_h == 0) {
+  if ((c.cell_w == 0 || c.cell_h == 0) && detect_cell_ok(d.hint_cell_w, d.hint_cell_h)) {
     c.cell_w = d.hint_cell_w;
     c.cell_h = d.hint_cell_h;
   }
@@ -50,7 +58,7 @@ bool Detect::on_msg(const Msg& msg, u64 now_ns) {
     if (r.image_id == DETECT_KITTY_ID) caps.kitty = r.ok;
     break;
   case ReplyKind::CellSize:
-    if (r.cell_w > 0 && r.cell_h > 0) {
+    if (detect_cell_ok(r.cell_w, r.cell_h)) {
       caps.cell_w = r.cell_w;
       caps.cell_h = r.cell_h;
     }

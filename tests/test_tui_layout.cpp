@@ -60,3 +60,17 @@ TEST(tui_layout_vertical_and_helpers) {
   CHECK((centered(Rect{0, 0, 10, 5}, 4, 1) == Rect{3, 2, 4, 1}));
   CHECK((centered(Rect{2, 2, 3, 3}, 9, 9) == Rect{2, 2, 3, 3}));
 }
+
+// Found by fuzz_render: an area running past column 65535 gave rects that
+// wrapped to the left edge, outside the area.
+TEST(tui_layout_area_past_u16) {
+  Constraint cs[3] = {Constraint::fixed(22), Constraint::min(0), Constraint::fixed(0)};
+  Rect out[3];
+  Rect area{65534, 33, 31, 19};
+  split(area, Direction::Horizontal, Span<const Constraint>(cs, 3), Span<Rect>(out, 3), 2);
+  for (const Rect& r : out) {
+    CHECK(r.x >= area.x && static_cast<u32>(r.x) + r.w <= 0xffff);
+    CHECK(r.y == 33 && r.h == 19);
+  }
+  CHECK(out[0].w == 1);
+}

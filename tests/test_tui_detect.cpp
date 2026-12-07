@@ -211,3 +211,20 @@ TEST(tui_detect_hint_strings_not_kept) {
   CHECK(d.caps.depth == ColorDepth::TrueColor);
   CHECK(!d.on_msg(Msg::make_tick(1), 1));
 }
+
+// Found by fuzz_placement: a terminal could claim a 65535-pixel cell, which
+// Sixel placements are drawn at. Sizes above 256 are ignored, as are hints
+// with a zero side.
+TEST(tui_detect_absurd_cell_size) {
+  Session s(hints("xterm-256color"));
+  s.reply("\x1b[6;65535;65535t" + XTERMJS_DA1, 0);
+  CHECK(s.detect.done && s.detect.caps.cell_w == 0 && s.detect.caps.graphics == Graphics::None);
+
+  Session t(hints("xterm-256color", "", 300, 20));
+  t.reply("\x1b[6;20;300t" + XTERMJS_DA1, 0);
+  CHECK(t.detect.done && t.detect.caps.cell_w == 0 && t.detect.caps.graphics == Graphics::None);
+
+  Session u(hints("xterm-256color", "", 10, 20));
+  u.reply("\x1b[6;256;256t" + XTERMJS_DA1, 0);
+  CHECK(u.detect.caps.cell_w == 256 && u.detect.caps.graphics == Graphics::Sixel);
+}

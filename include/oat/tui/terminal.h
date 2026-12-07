@@ -122,7 +122,7 @@ struct Terminal {
   // 128) show the default background, or with half blocks what view drew.
   // Placements shown in the same frame must not overlap. One that is empty
   // or not wholly on screen, for example after a resize, is not shown until
-  // it is.
+  // it is; nor is a Sixel one more than 65535 pixels wide or high.
 
   // Copies `px` (not empty) and returns its id, 1 upward. Ids are never reused.
   u32 add_image(Pixels px, Allocator& a);

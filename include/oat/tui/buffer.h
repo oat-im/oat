@@ -9,7 +9,8 @@ namespace oat::tui {
 
 // One terminal cell: a grapheme cluster as inline UTF-8 and its style. A wide
 // glyph takes two cells; the right one is a continuation with width 0 and no
-// text. A cluster longer than the inline capacity is stored as U+FFFD.
+// text. A cluster longer than the inline capacity, or one that is not valid
+// UTF-8, is stored as U+FFFD.
 struct Cell {
   static constexpr u32 CAPACITY = 20;
 

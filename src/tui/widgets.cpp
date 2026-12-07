@@ -25,6 +25,7 @@ Rect draw_block(Buffer& buf, Rect area, const BlockData& block) {
       {"\xe2\x95\x90", "\xe2\x95\x91", "\xe2\x95\x94", "\xe2\x95\x97", "\xe2\x95\x9a", "\xe2\x95\x9d"},
       {"\xe2\x94\x81", "\xe2\x94\x83", "\xe2\x94\x8f", "\xe2\x94\x93", "\xe2\x94\x97", "\xe2\x94\x9b"},
   };
+  area = layout_clamp(area);
   if (area.empty()) return Rect{};
   const Str* g = GLYPHS[static_cast<u8>(block.type)];
   u8 b = block.borders;
