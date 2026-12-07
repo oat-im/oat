@@ -44,8 +44,8 @@ static Result<Str> read_text(Str path, Allocator& a) {
 static Result<Str> backup_name(u32 level, Allocator& a) {
   OAT_TRY(t, os::to_calendar(os::wall_clock()));
   StrBuf name;
-  name.appendf(a, "backup/level%u-%04d%02d%02d-%02d%02d%02d.sav", level, t.year, t.month,
-               t.day, t.hour, t.minute, t.second);
+  name.appendf(a, "backup/level%u-%04d%02d%02d-%02d%02d%02d.sav", level, t.year,
+               t.month, t.day, t.hour, t.minute, t.second);
   return name.view();
 }
 
@@ -75,8 +75,10 @@ static Result<void> play(Str dir, Allocator& a) {
   printf("saved level %u; saves/ holds:\n", level);
 
   OAT_TRY(entries, os::list_dir(dir, a));
-  for (const os::DirEntry& e : entries)
-    printf("  %s%s\n", e.name.data(), e.kind == os::PathKind::Directory ? "/" : "");
+  for (const os::DirEntry& e : entries) {
+    bool folder = e.kind == os::PathKind::Directory;
+    printf("  %s%s\n", e.name.data(), folder ? "/" : "");
+  }
   return {};
 }
 
@@ -115,8 +117,8 @@ int main(int argc, char**) {
   }
   if (!done) {
     Str why = os::last_error_text();
-    printf("failed: %s (%.*s)\n", error_name(done.error()), static_cast<int>(why.size()),
-           why.data());
+    int size = static_cast<int>(why.size());
+    printf("failed: %s (%.*s)\n", error_name(done.error()), size, why.data());
     return 1;
   }
   return 0;
@@ -192,8 +194,9 @@ The price is the step in the middle. Forcing data to disk takes tens of millisec
 It returns a `Result<void>`, and ignoring it is how a full disk goes unnoticed. The compiler warns:
 
 ```console
-warning: ignoring return value of 'oat::Result<void> oat::os::write_entire_file(oat::Str,
-oat::Str)', declared with attribute 'nodiscard' [-Wunused-result]
+warning: ignoring return value of 'oat::Result<void>
+oat::os::write_entire_file(oat::Str, oat::Str)', declared with attribute
+'nodiscard' [-Wunused-result]
 ```
 
 ## A file a piece at a time

@@ -59,7 +59,9 @@ inline oat::u64 tag_of(oat::Handle<Conn> c) {
   return (static_cast<oat::u64>(c.generation) << 32) | c.index;
 }
 inline oat::Handle<Conn> handle_of(oat::u64 tag) {
-  return oat::Handle<Conn>{static_cast<oat::u32>(tag), static_cast<oat::u32>(tag >> 32)};
+  oat::u32 index = static_cast<oat::u32>(tag);
+  oat::u32 generation = static_cast<oat::u32>(tag >> 32);
+  return oat::Handle<Conn>{index, generation};
 }
 
 // Takes every connection that is waiting on the listener.
@@ -67,7 +69,7 @@ inline oat::Result<void> accept_waiting(Server& s, oat::Allocator& a) {
   using namespace oat;
   for (;;) {
     Result<posix::Accepted> in = posix::accept(s.listener);
-    if (!in && in.error() == Error::WouldBlock) return {};   // nobody else is waiting
+    if (!in && in.error() == Error::WouldBlock) return {};   // nobody else waiting
     if (!in) return err(in.error());
     Handle<Conn> c = s.conns.add(Conn{in->fd, {}, 0, 0}, a);
     OAT_TRY_VOID(s.poller.watch(in->fd, posix::Interest::Read, tag_of(c), a));
@@ -90,7 +92,8 @@ inline oat::Result<void> send_pending(Server& s, Conn& c) {
     c.sent = 0;
   }
   // Ask about Write only while something is waiting to go.
-  return s.poller.modify(c.fd, owed ? posix::Interest::ReadWrite : posix::Interest::Read);
+  posix::Interest interest = owed ? posix::Interest::ReadWrite : posix::Interest::Read;
+  return s.poller.modify(c.fd, interest);
 }
 
 // Reads what has arrived and queues it to go straight back.
@@ -116,7 +119,9 @@ inline void drop(Server& s, oat::Handle<Conn> handle, oat::Allocator& a) {
 
 // Closes everything. Safe on a server that is only half set up.
 inline void shut_down(Server& s, oat::Allocator& a) {
-  for (auto it = s.conns.begin(); it != s.conns.end(); ++it) drop(s, it.handle(), a);
+  for (auto it = s.conns.begin(); it != s.conns.end(); ++it) {
+    drop(s, it.handle(), a);   // removing the current element is allowed
+  }
   if (s.listener != -1) {
     (void)s.poller.unwatch(s.listener);
     oat::posix::close(s.listener);
@@ -133,7 +138,8 @@ The second file is the loop. So that the program can be run with nothing else to
 
 using namespace oat;
 
-const u64 LISTENER = 0;      // tags for the two descriptors that are not connections
+// Tags for the two descriptors that are not connections.
+const u64 LISTENER = 0;
 const u64 TEST_CLIENT = 1;
 const Str TEST_LINE = "hello, oat\n";
 
@@ -144,7 +150,7 @@ struct TestClient {
   u32 got = 0;
 };
 
-static Result<void> test_client_event(Server& s, TestClient& t, const posix::Event& e) {
+static Result<void> test_event(Server& s, TestClient& t, const posix::Event& e) {
   u8 buffer[64];
   if (e.writable) {   // connected: send, then wait for the echo
     const u8* line = reinterpret_cast<const u8*>(TEST_LINE.data());
@@ -188,7 +194,7 @@ static Result<void> serve(u16 port, Allocator& a) {
       if (e.tag == LISTENER) {
         OAT_TRY_VOID(accept_waiting(s, a));
       } else if (e.tag == TEST_CLIENT) {
-        OAT_TRY_VOID(test_client_event(s, test, e));
+        OAT_TRY_VOID(test_event(s, test, e));
       } else if (Conn* c = s.conns.get(handle_of(e.tag))) {
         Result<void> ok;
         if (e.readable) ok = receive(s, *c, a);
@@ -209,8 +215,8 @@ int main(int argc, char** argv) {
   Result<void> done = serve(port, h);
   if (!done) {
     Str why = os::last_error_text();
-    printf("failed: %s (%.*s)\n", error_name(done.error()), static_cast<int>(why.size()),
-           why.data());
+    int size = static_cast<int>(why.size());
+    printf("failed: %s (%.*s)\n", error_name(done.error()), size, why.data());
     return 1;
   }
   return 0;
@@ -270,8 +276,8 @@ A socket is ready for writing nearly all the time. Leave `Write` interest on wit
 Closing has an order: `unwatch`, then `close`, then forget the connection. Close a descriptor that is still watched and a debug build stops at the next `wait()`:
 
 ```console
-build/_deps/oat-src/src/os/posix/poll.cpp:98: oat assert failed: a watched descriptor was
-closed before unwatch()
+build/_deps/oat-src/src/os/posix/poll.cpp:98: oat assert failed: a watched
+descriptor was closed before unwatch()
 ```
 
 > [!NOTE]

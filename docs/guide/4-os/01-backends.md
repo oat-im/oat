@@ -68,7 +68,8 @@ From source, which is what oat's own tests do:
 
 ```bash
 git clone --depth 1 --branch release-3.2.0 https://github.com/libsdl-org/SDL.git
-cmake -S SDL -B SDL/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/sdl3
+cmake -S SDL -B SDL/build -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX=$HOME/sdl3
 cmake --build SDL/build --config Release --parallel
 cmake --install SDL/build --config Release
 ```
@@ -88,8 +89,8 @@ int main() {
 
   u64 start = os::now_ns();
   os::sleep_ns(20 * 1000 * 1000);   // 20 milliseconds
-  u64 waited_ms = (os::now_ns() - start) / 1000000;
-  printf("slept 20 ms, and the clock moved on: %s\n", waited_ms >= 15 ? "yes" : "no");
+  bool moved = os::now_ns() - start >= 15 * 1000 * 1000;   // timers are not exact
+  printf("slept 20 ms, and the clock moved on: %s\n", moved ? "yes" : "no");
 
   Result<os::File> file = os::File::open("no-such-file.txt", os::OpenMode::Read);
   if (!file) {

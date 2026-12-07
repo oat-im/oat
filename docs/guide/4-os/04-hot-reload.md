@@ -43,7 +43,8 @@ add_executable(os-reload src/main.cpp)
 oat_use(os-reload os LINT src)
 target_precompile_headers(os-reload PRIVATE <stdio.h>)
 add_dependencies(os-reload game)
-target_compile_definitions(os-reload PRIVATE GAME_LIBRARY="$<TARGET_FILE_NAME:game>")
+target_compile_definitions(os-reload PRIVATE
+  GAME_LIBRARY="$<TARGET_FILE_NAME:game>")
 ```
 
 Three lines are new. `add_library(game SHARED ...)` builds the library, and `oat_use(game)` lets it use the core. `add_dependencies` makes building the host build the library as well. The last line hands the host the library's file name, which differs by system (`libgame.so`, `libgame.dylib`, `game.dll`), as the text `GAME_LIBRARY`. The host does *not* link the library: it loads it at run time.
@@ -208,9 +209,9 @@ Unloading a library throws away its code and everything stored inside it. That d
 Leave out the `CMAKE_POSITION_INDEPENDENT_CODE` line and the library does not link on Linux. GNU ld says:
 
 ```console
-/usr/bin/ld: _deps/oat-build/liboat.a(oat.cpp.o): relocation R_X86_64_TPOFF32 against
-`_ZZN3oatL18arena_thread_tokenEvE5token' can not be used when making a shared object;
-recompile with -fPIC
+/usr/bin/ld: _deps/oat-build/liboat.a(oat.cpp.o): relocation R_X86_64_TPOFF32
+against `_ZZN3oatL18arena_thread_tokenEvE5token' can not be used when making a
+shared object; recompile with -fPIC
 ```
 
 Code that goes into a shared library must be compiled so that it can be loaded at any address. CMake does that for the library's own sources, but oat is compiled separately, as a static library, and needs to be told. The line has to come before `FetchContent_MakeAvailable`.

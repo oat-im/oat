@@ -78,8 +78,8 @@ Every callback in oat has this shape: a function pointer and a `void* ctx`. A la
 
 ```cpp fails="Thread::Fn"
 u32 total = 0;
-Result<os::Thread> t =
-    os::Thread::start("adder", [&](void*) -> i32 { total += 1; return 0; }, nullptr);
+auto add = [&](void*) -> i32 { total += 1; return 0; };   // captures `total`
+Result<os::Thread> t = os::Thread::start("adder", add, nullptr);
 ```
 
 GCC 14 words it `cannot convert 'f()::<lambda(void*)>' to 'oat::os::Thread::Fn' {aka 'int (*)(void*)'}`. Pass `&total` as the context and cast it back inside, as `count_up` does. What the context points at must outlive the thread, which `join` before the end of the scope guarantees.
@@ -128,7 +128,7 @@ The most common use needs no queue handling at all. `parallel_for(count, batch, 
 ```cpp file=os-jobs/src/main.cpp
 using namespace oat;
 
-// A slow function of one number, standing in for real work: a height from 0 to 255.
+// A slow function of one number, standing in for real work.
 static u8 terrain(u32 i) {
   u64 v = i;
   for (u32 round = 0; round < 16; ++round) v = hash_u64(v);
@@ -167,11 +167,11 @@ int main(int argc, char**) {
 
   start = os::now_ns();
   jobs.parallel_for(count, 4096, fill, &heights);   // batches of 4,096
-  u32 parallel_ms = static_cast<u32>((os::now_ns() - start) / 1000000);
+  u32 all_ms = static_cast<u32>((os::now_ns() - start) / 1000000);
   printf("all threads: checksum %u\n", checksum(heights));
 
   u32 threads = jobs.workers.len + 1;   // the workers, and this one
-  if (argc > 1) printf("%u ms on one thread, %u ms on %u\n", serial_ms, parallel_ms, threads);
+  if (argc > 1) printf("%u ms on one thread, %u ms on %u\n", serial_ms, all_ms, threads);
   return 0;
 }
 ```

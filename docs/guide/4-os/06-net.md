@@ -106,7 +106,8 @@ Two things follow, and both are yours to handle.
 ```cpp decl
 // False if this client is too far behind to be sent more right now.
 static bool send_snapshot(net::TcpStream& stream, Span<const u8> snapshot) {
-  if (stream.pending_writes() > 256 * 1024) return false;   // skip it, or drop the client
+  const u32 limit = 256 * 1024;
+  if (stream.pending_writes() > limit) return false;   // skip it, or drop the client
   return stream.write(snapshot).has_value();
 }
 ```
@@ -134,7 +135,7 @@ static Result<void> echo_server(const Atomic<bool>& running, Allocator& a) {
   OAT_TRY(listener, net::TcpListener::listen(7000, &loopback));
   OAT_DEFER(listener.close());
   Array<net::TcpStream> clients;
-  OAT_DEFER(for (net::TcpStream& client : clients) client.close(); clients.free(a));
+  OAT_DEFER(for (net::TcpStream& c : clients) c.close(); clients.free(a));
   Array<net::Socket> sockets;
   OAT_DEFER(sockets.free(a));
 
@@ -175,8 +176,8 @@ static void echo_packets(net::UdpSocket& socket) {
   for (;;) {
     Result<net::Datagram> packet = socket.receive(buffer);
     if (!packet) return;   // WouldBlock: none left this frame
-    if (!packet->truncated)
-      (void)socket.send(packet->from, packet->port, Span<const u8>(buffer, packet->size));
+    Span<const u8> bytes(buffer, packet->size);
+    if (!packet->truncated) (void)socket.send(packet->from, packet->port, bytes);
     packet->from.release();   // every received packet, on every path
   }
 }
