@@ -162,6 +162,12 @@ void Terminal::emit_frame_begin(Allocator& a) {
   pen_moved = false;
 }
 
+void Terminal::set_caps(const Caps& c) {
+  if (caps.graphics == Graphics::Kitty && c.graphics != Graphics::Kitty) kitty_stale = true;
+  caps = c;
+  full_redraw = true;
+}
+
 void Terminal::emit_delete_all(Allocator& a) { emit("\x1b_Ga=d,d=A,q=2\x1b\\", a); }
 
 void Terminal::emit_text_diff(Allocator& a) {
@@ -210,7 +216,8 @@ void Terminal::emit_frame_end(Allocator& a) { emit("\x1b[?2026l", a); }
 void Terminal::end_frame(Allocator& a) {
   out.clear();
   emit_frame_begin(a);
-  if (full_redraw && caps.graphics == Graphics::Kitty) emit_delete_all(a);
+  if (full_redraw && (caps.graphics == Graphics::Kitty || kitty_stale)) emit_delete_all(a);
+  kitty_stale = false;
   prepare_placements(a);
   emit_text_diff(a);
   emit_placements(a);

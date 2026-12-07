@@ -11,8 +11,7 @@ static Rect widget_row(Rect area, u32 row) {
   return Rect{area.x, static_cast<u16>(area.y + row), area.w, 1};
 }
 
-// The first row shown so that `selected` is on screen.
-static u32 widget_scroll(u32 offset, Option<u32> selected, u32 rows) {
+u32 scroll_to_show(u32 offset, Option<u32> selected, u32 rows) {
   if (!selected || rows == 0) return offset;
   if (*selected < offset) return *selected;
   if (*selected - offset >= rows) return *selected - rows + 1;
@@ -89,7 +88,7 @@ void draw_paragraph(Buffer& buf, Rect area, const ParagraphData& p) {
 }
 
 u32 draw_list(Buffer& buf, Rect area, const ListData& list) {
-  u32 offset = widget_scroll(list.offset, list.selected, area.h);
+  u32 offset = scroll_to_show(list.offset, list.selected, area.h);
   area = intersect(area, buf.area());
   if (area.empty()) return offset;
   buf.fill(area, " ", list.style);
@@ -115,7 +114,7 @@ u32 draw_table(Buffer& buf, Rect area, const TableData& t) {
   OAT_ASSERT(t.header.empty() || t.header.size() == ncols);
   bool has_header = !t.header.empty();
   u32 body = area.h > (has_header ? 1u : 0u) ? area.h - (has_header ? 1u : 0u) : 0;
-  u32 offset = widget_scroll(t.offset, t.selected, body);
+  u32 offset = scroll_to_show(t.offset, t.selected, body);
   area = intersect(area, buf.area());
   if (area.empty() || ncols == 0) return offset;
   buf.fill(area, " ", t.style);
@@ -152,6 +151,17 @@ void draw_tabs(Buffer& buf, Rect area, const TabsData& tabs) {
     x = buf.put(x, row.y, " ", tabs.style, row);
     if (i + 1 < tabs.titles.size()) x = buf.put(x, row.y, tabs.divider, tabs.style, row);
   }
+}
+
+Option<u32> tab_at(Rect area, const TabsData& tabs, u16 x, u16 y) {
+  if (area.empty() || y != area.y || x < area.x || x >= area.right()) return none;
+  u32 at = area.x;
+  for (u32 i = 0; i < tabs.titles.size() && at <= x; ++i) {
+    u32 end = at + 2 + text_width(tabs.titles[i]);
+    if (x < end) return i;
+    at = end + text_width(tabs.divider);
+  }
+  return none;
 }
 
 void draw_gauge(Buffer& buf, Rect area, const GaugeData& gauge) {

@@ -148,6 +148,30 @@ TEST(tui_widget_tabs) {
   draw_tabs(c.b, Rect{}, tabs);
 }
 
+TEST(tui_widget_tab_at) {
+  Str titles[] = {"a", "bc"};
+  TabsData tabs;
+  tabs.titles = titles;
+  Rect area{2, 1, 9, 1}; // "   a | bc  " from column 2
+  for (u16 x = 2; x <= 4; ++x) CHECK(tab_at(area, tabs, x, 1) == 0u);
+  CHECK(!tab_at(area, tabs, 5, 1)); // the divider
+  for (u16 x = 6; x <= 9; ++x) CHECK(tab_at(area, tabs, x, 1) == 1u);
+  CHECK(!tab_at(area, tabs, 10, 1) && !tab_at(area, tabs, 1, 1) && !tab_at(area, tabs, 11, 1));
+  CHECK(!tab_at(area, tabs, 3, 0) && !tab_at(area, tabs, 3, 2));
+  CHECK(tab_at(Rect{2, 1, 5, 1}, tabs, 6, 1) == 1u && !tab_at(Rect{2, 1, 5, 1}, tabs, 7, 1));
+  CHECK(!tab_at(Rect{}, tabs, 0, 0));
+  tabs.titles = {};
+  CHECK(!tab_at(area, tabs, 3, 1));
+}
+
+TEST(tui_widget_scroll_to_show) {
+  CHECK(scroll_to_show(4, none, 3) == 4);
+  CHECK(scroll_to_show(4, 2u, 3) == 2);  // above: the selection becomes the first row
+  CHECK(scroll_to_show(4, 6u, 3) == 4);  // already shown
+  CHECK(scroll_to_show(4, 7u, 3) == 5);  // below: it becomes the last row
+  CHECK(scroll_to_show(4, 9u, 0) == 4);  // no rows to show it in
+}
+
 TEST(tui_widget_gauge) {
   Canvas c(4, 2);
   GaugeData g;

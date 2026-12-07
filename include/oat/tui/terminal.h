@@ -55,7 +55,8 @@ struct Terminal {
   void* sink_ctx = nullptr;
   Array<u8> out;    // one frame's bytes, reused between frames
   Array<u8> flags;  // one per cell, row-major, cell_flag bits
-  bool full_redraw = true; // set by create, resize and invalidate
+  bool full_redraw = true; // set by create, resize, invalidate and set_caps
+  bool kitty_stale = false; // set_caps left Kitty: its images are deleted by the next frame
   Array<TermImage> images;
   Array<Placement> placements;
   Array<u32> free_placements; // ids whose slot can be reused
@@ -83,11 +84,15 @@ struct Terminal {
   // Reallocates both buffers; the next frame is a full redraw.
   void resize(u16 cols, u16 rows, Allocator& a);
   void invalidate() { full_redraw = true; }
+  // Draws with other capabilities from the next frame on, a full redraw: once
+  // detection has answered, or when the user picks another graphics mode.
+  // Images and placements stay; leaving Kitty deletes what the terminal holds.
+  void set_caps(const Caps& c);
 
   // The back buffer, cleared to blank default-style cells.
   Buffer& begin_frame();
   // Diffs, emits to the sink in one call and swaps the buffers. The steps:
-  //   emit_frame_begin, emit_delete_all (full redraw with Kitty graphics),
+  //   emit_frame_begin, emit_delete_all (full redraw with or just after Kitty),
   //   prepare_placements, emit_text_diff, emit_placements, emit_style_reset,
   //   emit_cursor, emit_frame_end.
   void end_frame(Allocator& a);

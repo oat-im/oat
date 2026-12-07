@@ -223,9 +223,7 @@ static void on_detected(Model& m, u64 p) {
 
 static void keep_selection_visible(Model& m) {
   u32 rows = layout(m.cols, m.rows).table_rows.h;
-  if (rows == 0) return;
-  if (m.selected < m.table_offset) m.table_offset = m.selected;
-  else if (m.selected - m.table_offset >= rows) m.table_offset = m.selected - rows + 1;
+  m.table_offset = scroll_to_show(m.table_offset, m.selected, rows);
 }
 
 static void select_row(Model& m, i32 delta) {
@@ -315,15 +313,14 @@ static void on_key(Model& m, const KeyMsg& k, Array<Command>& commands, Allocato
   }
 }
 
-static Option<u32> tab_at(const Layout& l, u16 x) {
-  // The same arithmetic as draw_tabs: " title " and a one-column divider.
-  u32 at = l.tabs.x;
-  for (u32 i = 0; i < TAB_COUNT; ++i) {
-    u32 end = at + 2 + text_width(TAB_TITLES[i]);
-    if (x >= at && x < end) return i;
-    at = end + 1;
-  }
-  return none;
+// The header's tabs: view draws them and on_mouse asks which one was clicked.
+static TabsData header_tabs(const Model& m) {
+  TabsData tabs;
+  tabs.titles = Span<const Str>(TAB_TITLES, TAB_COUNT);
+  tabs.selected = static_cast<u32>(m.tab);
+  tabs.style = Style{Color{}, BAR_BG, 0};
+  tabs.selected_style = Style{Color::rgb(10, 10, 10), ACCENT, attr::Bold};
+  return tabs;
 }
 
 static void on_mouse(Model& m, const MouseMsg& mm) {
@@ -344,8 +341,8 @@ static void on_mouse(Model& m, const MouseMsg& mm) {
   }
   if (mm.kind != MouseKind::Press || mm.button != MouseButton::Left) return;
 
-  if (l.tabs.contains(mm.x, mm.y)) {
-    if (Option<u32> t = tab_at(l, mm.x)) m.tab = static_cast<Tab>(*t);
+  if (Option<u32> t = tab_at(l.tabs, header_tabs(m), mm.x, mm.y)) {
+    m.tab = static_cast<Tab>(*t);
   } else if (dash && l.table_rows.contains(mm.x, mm.y)) {
     u32 row = m.table_offset + (mm.y - l.table_rows.y);
     if (row < SERVER_COUNT) m.selected = row;
@@ -462,12 +459,7 @@ static BlockData block(Str title, bool focused = false) {
 static void view_header(const Model& m, Buffer& f, const Layout& l) {
   Style bar{Color{}, BAR_BG, 0};
   f.fill(Rect{0, 0, f.w, 1}, " ", bar);
-  TabsData tabs;
-  tabs.titles = Span<const Str>(TAB_TITLES, TAB_COUNT);
-  tabs.selected = static_cast<u32>(m.tab);
-  tabs.style = bar;
-  tabs.selected_style = Style{Color::rgb(10, 10, 10), ACCENT, attr::Bold};
-  draw_tabs(f, l.tabs, tabs);
+  draw_tabs(f, l.tabs, header_tabs(m));
 
   char caps[96];
   char cell[24] = "cell ?";

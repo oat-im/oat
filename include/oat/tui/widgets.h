@@ -45,6 +45,11 @@ void draw_paragraph(Buffer& buf, Rect area, const ParagraphData& p);
 // The number of rows `text` takes when wrapped to `width` columns.
 u32 wrapped_height(Str text, u16 width);
 
+// The scroll offset that shows `selected` in `rows` rows: `offset`, moved just
+// far enough. draw_list and draw_table apply it; an application that draws its
+// own rows, or needs the offset before it draws, calls it directly.
+u32 scroll_to_show(u32 offset, Option<u32> selected, u32 rows);
+
 struct ListData {
   Span<const Str> items;
   Option<u32> selected;
@@ -82,6 +87,8 @@ struct TabsData {
 
 // One row: " a │ b │ c ", the selected title in selected_style.
 void draw_tabs(Buffer& buf, Rect area, const TabsData& tabs);
+// The tab draw_tabs shows at (x, y), for mouse clicks; none on a divider.
+Option<u32> tab_at(Rect area, const TabsData& tabs, u16 x, u16 y);
 
 struct GaugeData {
   f64 ratio = 0;       // clamped to 0..1

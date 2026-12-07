@@ -138,13 +138,11 @@ static void sync_scene(Scene& s, Terminal& term, const Model& m, Allocator& a) {
   }
 }
 
-// A full redraw deletes Kitty images only when it is drawn with Kitty, so
-// leaving Kitty deletes them here; every other change is the full redraw.
-static void sync_graphics(Terminal& term, Graphics g, Allocator& a) {
+static void sync_graphics(Terminal& term, Graphics g) {
   if (term.caps.graphics == g) return;
-  if (term.caps.graphics == Graphics::Kitty) kitty_clear(a);
-  term.caps.graphics = g;
-  term.invalidate();
+  Caps caps = term.caps;
+  caps.graphics = g;
+  term.set_caps(caps);
 }
 
 // ---------------------------------------------------------------------------
@@ -235,7 +233,7 @@ static void run(const Options& opt) {
     commands.clear();
 
     if (have_term && dirty && !quit) {
-      sync_graphics(term, model.graphics, a);
+      sync_graphics(term, model.graphics);
       sync_scene(scene, term, model, a);
       view(model, term.begin_frame());
       term.end_frame(a);

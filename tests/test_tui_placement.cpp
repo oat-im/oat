@@ -220,6 +220,38 @@ TEST(tui_placement_kitty_full_redraw) {
         frame(DELETE_ALL CSI "1;1H     " CSI "1;4H" + upload(img, id2) + kplace(id2, p2, 2, 1)));
 }
 
+TEST(tui_placement_set_caps) {
+  Fixture f(4, 1, kitty_caps());
+  Img img = pattern(3, 3, 4);
+  u32 id = f.t.add_image(img.px(), f.h);
+  u32 p = f.t.place(id, Rect{0, 0, 2, 1}, f.h);
+  f.frame();
+
+  // Leaving Kitty deletes what the terminal holds, once, and draws half blocks.
+  Caps plain;
+  plain.depth = ColorDepth::TrueColor;
+  f.t.set_caps(plain);
+  std::string out = f.frame();
+  CHECK(out.find(DELETE_ALL) == sizeof(SYNC_ON) - 1 && out.find("\x1b_G", out.find(DELETE_ALL) + 1) == std::string::npos);
+  CHECK(f.t.front.at(0, 0).str() == UPPER || f.t.front.at(0, 0).str() == LOWER);
+  CHECK(f.frame() == frame(""));
+  f.t.invalidate();
+  CHECK(f.frame().find("\x1b_G") == std::string::npos);
+
+  // And back: the image is uploaded again and placed.
+  f.t.set_caps(kitty_caps());
+  CHECK(f.frame() ==
+        frame(DELETE_ALL CSI "1;1H    " CSI "1;1H" + upload(img, id) + kplace(id, p, 2, 1)));
+  CHECK(f.frame() == frame(""));
+
+  // Kitty to Sixel deletes too; Sixel to none has nothing to delete.
+  f.t.set_caps(sixel_caps());
+  out = f.frame();
+  CHECK(out.find(DELETE_ALL) != std::string::npos && out.find("\x1bP") != std::string::npos);
+  f.t.set_caps(plain);
+  CHECK(f.frame().find("\x1b_G") == std::string::npos);
+}
+
 TEST(tui_placement_kitty_text_under_and_beside) {
   Fixture f(6, 1, kitty_caps(), "abcdef");
   Img img = pattern(2, 2, 5);
