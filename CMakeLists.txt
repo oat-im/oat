@@ -238,6 +238,9 @@ endif()
 
 if(OAT_BUILD_EXAMPLES)
   add_subdirectory(examples/consumer)
+  if(OAT_BUILD_TUI)
+    add_subdirectory(examples/tui_dashboard)
+  endif()
 endif()
 
 # ---------------------------------------------------------------------------
