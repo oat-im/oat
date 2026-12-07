@@ -1,26 +1,40 @@
 name: ci
 
+# Runs for pushes to main and for pull requests, not for tags, and not when
+# only documentation changed. A newer push to the same branch cancels the run
+# before it. The benchmarks are in bench.yml.
 on:
   push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   SDL3_REF: release-3.2.0
   SDL3_NET_REF: release-3.2.0
 
+# A matrix entry with os: macos runs on the project's own arm64 Mac, except
+# for a pull request from a fork, which gets a hosted runner: a fork's code
+# never runs on that machine.
 jobs:
   # Build, tests and lint for the libraries that need nothing from the
   # system, the core and the terminal UI, on every supported compiler.
   core:
     name: core and tui / ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os != 'macos' && matrix.os || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'macos-latest' || fromJSON('["self-hosted", "macOS", "ARM64"]') }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: gcc,         os: ubuntu-24.04, cxx: g++-14 }
           - { name: clang,       os: ubuntu-24.04, cxx: clang++-19 }
-          - { name: apple-clang, os: macos-latest, cxx: clang++ }
+          - { name: apple-clang, os: macos,        cxx: clang++ }
           - { name: msvc,        os: windows-latest, cxx: "" }
     steps:
       - uses: actions/checkout@v4
@@ -83,14 +97,14 @@ jobs:
   # from source and cached.
   backends:
     name: backends / ${{ matrix.preset }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os != 'macos' && matrix.os || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'macos-latest' || fromJSON('["self-hosted", "macOS", "ARM64"]') }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { preset: linux-gcc,    os: ubuntu-24.04 }
           - { preset: linux-clang,  os: ubuntu-24.04 }
-          - { preset: macos,        os: macos-latest }
+          - { preset: macos,        os: macos }
           - { preset: windows-msvc, os: windows-latest }
     steps:
       - uses: actions/checkout@v4
@@ -99,13 +113,13 @@ jobs:
         run: |
           if [ "${{ matrix.preset }}" = "linux-clang" ]; then sudo apt-get update && sudo apt-get install -y clang-19; fi
           if [ "$RUNNER_OS" = "Linux" ]; then sudo apt-get install -y ninja-build; fi
-          if [ "$RUNNER_OS" = "macOS" ]; then brew install ninja; fi
+          if [ "$RUNNER_OS" = "macOS" ]; then command -v ninja || brew install ninja; fi
       - name: Cache SDL
         id: sdl
         uses: actions/cache@v4
         with:
           path: sdl-install
-          key: sdl-${{ matrix.os }}-${{ env.SDL3_REF }}-${{ env.SDL3_NET_REF }}
+          key: sdl-${{ matrix.os }}-${{ runner.environment }}-${{ env.SDL3_REF }}-${{ env.SDL3_NET_REF }}
       - name: Build SDL3 and SDL3_net
         if: steps.sdl.outputs.cache-hit != 'true'
         shell: bash
@@ -164,7 +178,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: sdl-install
-          key: sdl-ubuntu-24.04-${{ env.SDL3_REF }}-${{ env.SDL3_NET_REF }}
+          key: sdl-ubuntu-24.04-github-hosted-${{ env.SDL3_REF }}-${{ env.SDL3_NET_REF }}
       - name: Build SDL3 and SDL3_net
         if: steps.sdl.outputs.cache-hit != 'true'
         run: |
@@ -246,11 +260,11 @@ jobs:
 
   vcpkg:
     name: vcpkg / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os != 'macos' && matrix.os || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'macos-latest' || fromJSON('["self-hosted", "macOS", "ARM64"]') }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos, windows-latest]
     env:
       VCPKG_BINARY_SOURCES: clear
     steps:
@@ -334,50 +348,3 @@ jobs:
         with:
           path: compile-time-baseline.json
           key: compile-time-baseline-v2
-
-  # Not a gate: runs the benchmarks on each platform and puts the tables in the
-  # run summary. Hosted runners are noisy, so read these as rough comparisons.
-  benchmarks:
-    name: benchmarks / ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: linux-gcc,   os: ubuntu-24.04,   cxx: g++-14 }
-          - { name: linux-clang, os: ubuntu-24.04,   cxx: clang++-19 }
-          - { name: macos,       os: macos-latest,   cxx: clang++ }
-          - { name: msvc,        os: windows-latest, cxx: "" }
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Clang 19
-        if: matrix.cxx == 'clang++-19'
-        run: sudo apt-get update && sudo apt-get install -y clang-19
-      - name: Build
-        shell: bash
-        run: |
-          if [ -n "${{ matrix.cxx }}" ]; then export CXX=${{ matrix.cxx }}; fi
-          build() {
-            rm -rf build-bench
-            cmake -S . -B build-bench -DCMAKE_BUILD_TYPE=Release -DOAT_BUILD_BENCH=ON -DOAT_BUILD_OS=OFF \
-                  -DOAT_BUILD_TESTS=OFF -DOAT_BUILD_EXAMPLES=OFF -DOAT_BENCH_EASTL=$1 &&
-            cmake --build build-bench --config Release --target oat_bench_O0 oat_bench_O2
-          }
-          # EASTL may not build on every compiler; fall back to oat against std.
-          build ON || { echo "EASTL did not build here; benchmarking against std only" >> "$GITHUB_STEP_SUMMARY"; build OFF; }
-      - name: Run
-        shell: bash
-        run: |
-          echo "## Benchmarks: ${{ matrix.name }}" >> "$GITHUB_STEP_SUMMARY"
-          for opt in O0 O2; do
-            exe=$(find build-bench -type f \( -name "oat_bench_$opt" -o -name "oat_bench_$opt.exe" \) | head -1)
-            "$exe" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo >> "$GITHUB_STEP_SUMMARY"
-          done
-      - name: Compile time
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/compile_time.py --compiler ${{ matrix.cxx }} --runs 3 | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
