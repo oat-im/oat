@@ -26,6 +26,11 @@
 - [Documentation](#documentation)
 - [License](#license)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/oat-shots-dark.svg">
+  <img src="docs/images/oat-shots-light.svg" alt="oat: animated screenshots of the terminal UI">
+</picture>
+
 ## Design goals
 
 - **Builds fast.** Templates are thin typed wrappers. Growth, rehashing and formatting live in non-template code that compiles once.
@@ -170,11 +175,6 @@ tui::draw_spectrum(frame, area, spec);
 ```
 
 There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a waterfall heatmap, an eye diagram, a histogram and candles.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/oat-shots-dark.svg">
-  <img src="docs/images/oat-shots-light.svg" alt="oat: animated screenshots of the terminal UI">
-</picture>
 
 [`examples/sdr`](examples/sdr) is the receiver display and [`examples/tui_dashboard`](examples/tui_dashboard) the dashboard with images.
 
