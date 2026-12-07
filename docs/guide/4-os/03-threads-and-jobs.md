@@ -82,7 +82,7 @@ auto add = [&](void*) -> i32 { total += 1; return 0; };   // captures `total`
 Result<os::Thread> t = os::Thread::start("adder", add, nullptr);
 ```
 
-GCC 14 words it `cannot convert 'f()::<lambda(void*)>' to 'oat::os::Thread::Fn' {aka 'int (*)(void*)'}`. Pass `&total` as the context and cast it back inside, as `count_up` does. What the context points at must outlive the thread, which `join` before the end of the scope guarantees.
+GCC 14 words it `cannot convert 'main()::<lambda(void*)>' to 'oat::os::Thread::Fn' {aka 'int (*)(void*)'}`. Pass `&total` as the context and cast it back inside, as `count_up` does. What the context points at must outlive the thread, which `join` before the end of the scope guarantees.
 
 ## Other ways to wait and to share
 
@@ -156,7 +156,7 @@ int main(int argc, char**) {
 
   u64 start = os::now_ns();
   fill(&heights, 0, count);                         // one thread, one batch
-  u32 serial_ms = static_cast<u32>((os::now_ns() - start) / 1000000);
+  u32 one_ms = static_cast<u32>((os::now_ns() - start) / 1000000);
   printf("one thread:  checksum %u\n", checksum(heights));
 
   os::JobSystem jobs;
@@ -171,7 +171,9 @@ int main(int argc, char**) {
   printf("all threads: checksum %u\n", checksum(heights));
 
   u32 threads = jobs.workers.len + 1;   // the workers, and this one
-  if (argc > 1) printf("%u ms on one thread, %u ms on %u\n", serial_ms, all_ms, threads);
+  if (argc > 1) {
+    printf("%u ms on one thread, %u ms on %u\n", one_ms, all_ms, threads);
+  }
   return 0;
 }
 ```

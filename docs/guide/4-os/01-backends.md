@@ -67,9 +67,10 @@ oat finds SDL3 with `find_package(SDL3 CONFIG)`, so any installation that CMake 
 From source, which is what oat's own tests do:
 
 ```bash
-git clone --depth 1 --branch release-3.2.0 https://github.com/libsdl-org/SDL.git
+git clone --depth 1 --branch release-3.2.0 \
+    https://github.com/libsdl-org/SDL.git
 cmake -S SDL -B SDL/build -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=$HOME/sdl3
+    -DCMAKE_INSTALL_PREFIX=$HOME/sdl3
 cmake --build SDL/build --config Release --parallel
 cmake --install SDL/build --config Release
 ```
@@ -142,11 +143,11 @@ CMake Error at build/_deps/oat-src/cmake/oatUse.cmake:16 (message):
 
 The fix is in the `set` lines above `FetchContent_Declare`: exactly one of `OAT_BUILD_OS` and `OAT_BUILD_POSIX` is `ON`. The other two messages you can meet here:
 
-| Message | Cause | Fix |
+| What happened | CMake says | Fix |
 | --- | --- | --- |
-| `Could not find a package configuration file provided by "SDL3"` | `OAT_BUILD_OS` is on, which is the default, and SDL3 is not installed where CMake looks. | Install SDL3 and pass `CMAKE_PREFIX_PATH`, or switch to `posix`. |
-| `OAT_BUILD_POSIX is unavailable on Windows` | The `posix` backend was turned on in a Windows build. | Use `sdl3` there, as the `if(WIN32)` above does. |
-| `The INTERFACE_OAT_OS_BACKEND property of "oat_posix" does not agree` | One target links both `oat::sdl3` and `oat::posix`. | Link one. Two programs in one build may use different backends; one program may not. |
+| `OAT_BUILD_OS` is on, which is the default, and SDL3 is not installed where CMake looks. | `Could not find a package configuration file provided by "SDL3"` | Install SDL3 and pass `CMAKE_PREFIX_PATH`, or switch to `posix`. |
+| The `posix` backend was turned on in a Windows build. | `OAT_BUILD_POSIX is unavailable on Windows` | Use `sdl3` there, as the `if(WIN32)` above does. |
+| One target links both `oat::sdl3` and `oat::posix`. | `The INTERFACE_OAT_OS_BACKEND property of "oat_posix" does not agree` | Link one. Two programs in one build may use different backends; one program may not. |
 
 [When it does not build](../1-start/05-when-it-does-not-build.md) lists these with the rest.
 

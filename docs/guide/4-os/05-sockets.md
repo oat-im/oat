@@ -92,8 +92,8 @@ inline oat::Result<void> send_pending(Server& s, Conn& c) {
     c.sent = 0;
   }
   // Ask about Write only while something is waiting to go.
-  posix::Interest interest = owed ? posix::Interest::ReadWrite : posix::Interest::Read;
-  return s.poller.modify(c.fd, interest);
+  return s.poller.modify(c.fd, owed ? posix::Interest::ReadWrite
+                                    : posix::Interest::Read);
 }
 
 // Reads what has arrived and queues it to go straight back.

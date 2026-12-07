@@ -140,7 +140,7 @@ def cells():
           f.brace(row.cell_left(9), row.cell_right(10), row.bottom + 10,
                   "one character, two cells: width 2, then width 0"),
           f.text(40, row.bottom + 44, "column", 16, "tx3"),
-          f.text(40, row.bottom + 96, "The text is 21 bytes and 15 characters, and text_width() says it is 19 columns.",
+          f.text(40, row.bottom + 96, "The text is 21 bytes and 17 characters, and text_width() says it is 19 columns.",
                  17, "tx2"))
     return f
 
@@ -186,8 +186,9 @@ def diff():
 def constraints():
     f = Figure("tui-constraints", 960, 430, "Three constraints, fixed 12, percent 25 and fill, dividing a window "
                "of 60, 40, 20 and then 10 columns")
-    f.add(f.text(40, 54, "Constraints share out the columns", 26, weight=700))
-    unit, left, top, h = 14.0, 60, 196, 78
+    f.add(f.text(40, 54, "Constraints share out the columns", 26, weight=700),
+          f.code(920 - 42 * 9.6, 52, "split(window, Direction::Horizontal, ...);", 16))
+    unit, left, top, h = 14.0, 60, 176, 78
     names = ["fixed(12)", "percent(25)", "fill()"]
     colours = ["honey", "taro", "matcha"]
     plan = [  # window, the three sizes, the caption
@@ -199,8 +200,8 @@ def constraints():
 
     def frame(i):
         window, sizes, sentence = plan[i]
-        out = [f.rect(left - 8, top - 62, window * unit + 16, h + 86, fill=None, stroke="tx3", dashed=True, r=8),
-               f.text(left, top - 34, "the window: %d columns" % window, 16, "tx2")]
+        out = [f.rect(left - 8, top - 14, window * unit + 16, h + 28, fill=None, stroke="tx3", dashed=True, r=8),
+               f.text(left - 8, top - 30, "the window: %d columns" % window, 16, "tx2")]
         x = left
         for k, size in enumerate(sizes):
             wpx = size * unit
@@ -210,9 +211,9 @@ def constraints():
         # The legend keeps its place, so the eye can follow one piece through the steps.
         lx = left
         for k, size in enumerate(sizes):
-            chip = f.chip(lx, top + h + 40, names[k], colours[k], 16)
+            chip = f.chip(lx, top + h + 44, names[k], colours[k], 16)
             out.append(chip)
-            out.append(f.text(chip.right + 10, top + h + 61, "%d" % size, 18, "ink", "mono", 700))
+            out.append(f.text(chip.right + 10, top + h + 65, "%d" % size, 18, "ink", "mono", 700))
             lx = chip.right + 64
         out.append(caption(f, 394, i + 1, sentence))
         return "".join(out)
@@ -284,12 +285,12 @@ def pieces():
                "Terminal sends the difference to a Sink")
     f.add(f.text(40, 54, "The pieces, with the plumbing showing", 26, weight=700))
     w, h, top, low = 150, 70, 118, 280
-    xs = [220, 420, 620]
-    user = f.box(40, top, 140, h + 162 + 0, "the user's", "tan", sub="terminal", dashed=True, shadow=False)
+    xs = [236, 436, 636]
+    user = f.box(40, top, 124, h + 162, "the user's", "tan", sub="terminal", dashed=True, shadow=False)
     inp = f.box(xs[0], top, w, h, "Input", "sky", sub="feed, next")
     det = f.box(xs[1], top, w, h, "Detect", "sky", sub="takes the replies")
     upd = f.box(xs[2], top, w, h, "update", None, sub="yours")
-    model = f.box(800, top + 81, 120, h, "Model", "honey", sub="yours")
+    model = f.box(812, top + 81, 108, h, "Model", "honey", sub="yours")
     vw = f.box(xs[2], low, w, h, "view", None, sub="yours")
     buf = f.box(xs[1], low, w, h, "Buffer", "sky", sub="one frame")
     term_ = f.box(xs[0], low, w, h, "Terminal", "sky", sub="end_frame")

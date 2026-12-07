@@ -107,7 +107,7 @@ Two things follow, and both are yours to handle.
 // False if this client is too far behind to be sent more right now.
 static bool send_snapshot(net::TcpStream& stream, Span<const u8> snapshot) {
   const u32 limit = 256 * 1024;
-  if (stream.pending_writes() > limit) return false;   // skip it, or drop the client
+  if (stream.pending_writes() > limit) return false;   // skip, or drop the client
   return stream.write(snapshot).has_value();
 }
 ```

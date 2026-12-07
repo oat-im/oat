@@ -235,11 +235,17 @@ def highlight(code, lang):
         lexer = get_lexer_by_name({"jsonc": "json", "cpp": "cpp"}.get(lang, lang), stripnl=False, ensurenl=False)
     except ClassNotFound:
         return esc(code)
+    # The C++ lexer only sees a // comment that ends in a newline, so lend it one.
+    lent = not code.endswith("\n")
     out = []
-    for ttype, value in lex(code, lexer):
+    for ttype, value in lex(code + "\n" if lent else code, lexer):
         cls = token_class(ttype, value)
         out.append(f'<span class="{cls}">{esc(value)}</span>' if cls else esc(value))
-    return "".join(out)
+    html = "".join(out)
+    if lent:
+        cut = html.rfind("\n")
+        html = html[:cut] + html[cut + 1:]
+    return html
 
 
 def console_html(code):
