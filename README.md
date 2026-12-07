@@ -57,7 +57,7 @@ find_package(oat CONFIG REQUIRED)          # or: COMPONENTS core posix tui
 target_link_libraries(server PRIVATE oat::core oat::posix oat::tui)
 ```
 
-For vcpkg there is an overlay port in `packaging/vcpkg/ports/oat`, made to be copied into another repository. Its features are `sdl3`, `posix` (not on Windows) and `tui`; with none, it installs the core alone. Inside an oat checkout the port builds that tree; copied elsewhere it downloads the tag `v0.1.0`.
+For vcpkg there is an overlay port in `packaging/vcpkg/ports/oat`, made to be copied into another repository. Its features are `sdl3`, `posix` (not on Windows), `tui` and `math`; with none, it installs the core alone. Inside an oat checkout the port builds that tree; copied elsewhere it downloads the tag `v0.1.0`.
 
 ```jsonc
 // vcpkg-configuration.json
@@ -288,22 +288,24 @@ In `debug/`, covering `Array`, `FixedArray`, `RingBuffer`, `Map`, `Set`, `StrBuf
 
 ## Status
 
-What has been run, and where. Results are from CI (`.github/workflows/ci.yml`) unless marked; the first release's macOS results were also run locally.
+What has been run, and where. Results are from CI (`.github/workflows/ci.yml`) unless marked; the macOS results were also run locally, and for 0.2.0 the macOS backends job (`sdl3`, `posix`, `net`, install) is local only: it did not get a runner.
 
 | | macOS (Apple Clang) | Linux (GCC 14, Clang 19) | Windows (MSVC) |
 | --- | --- | --- | --- |
-| Build warning-free (`-Werror` / `/WX`): core, `sdl3`, `tui`, `net`, the examples | yes | yes | yes |
+| Build warning-free (`-Werror` / `/WX`): core, `sdl3`, `tui`, `math`, `net`, the examples | yes | yes | yes |
 | Build warning-free: `posix` | yes | yes | refused, by design |
-| All tests, Debug; core and tui tests also in Release | yes | yes | yes |
+| All tests, Debug; core, tui and math tests also in Release | yes | yes | yes |
+| `oat_math` on its plain C++ kernels (`OAT_SIMD=OFF`), Release | yes | yes | yes |
+| `oat_math` AVX2 and AVX-512 kernels, run on a processor that has them | n/a | yes (local: Xeon Gold 6154 with GCC 12, Core i9-11900F with GCC 15); CI runs what its runner has | builds; CI runs what its runner has |
 | The OS tests against both backends | yes | yes | `sdl3` only |
 | Sockets, poll loop and posix-only behaviour (`oat_posix_net_tests`) | yes | yes | n/a |
 | `posix` with no SDL3 on the machine | yes | yes | n/a |
-| ASan and UBSan, every test executable | yes (local, first release) | yes | n/a |
-| TSan (threads, jobs, both backends; sockets) | yes (local, first release) | yes | n/a |
+| ASan and UBSan, every test executable | yes (local) | yes | n/a |
+| TSan (threads, jobs, both backends; sockets) | yes (local) | yes | n/a |
 | Fuzzing, seven harnesses under ASan and UBSan | | yes: five minutes each on four cores (local), and a short run in CI | |
 | Lint on oat and the sample consumer | yes | yes | yes |
 | CMake package: install, then `find_package` from another project | yes | yes | yes |
-| vcpkg overlay port: `tests/vcpkg_consumer`, binary caching off | yes (`posix`, `tui`) | yes (`posix`, `tui`) | yes (`sdl3`, `tui`) |
+| vcpkg overlay port: `tests/vcpkg_consumer`, binary caching off | yes (`posix`, `tui`, `math`) | yes (`posix`, `tui`, `math`) | yes (`sdl3`, `tui`, `math`) |
 | The port copied out of the checkout, building its pinned commit from GitHub | | yes (local) | |
 | `oat[posix]` and `OAT_BUILD_POSIX` refused with a clear message | n/a | n/a | yes |
 | `CMakePresets.json` | `macos` | `linux-gcc`, `linux-clang` | `windows-msvc`, `windows-msvc-vcpkg` |
