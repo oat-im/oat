@@ -4,6 +4,7 @@
 #include <chrono>
 #include <climits>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -62,8 +63,12 @@ Result<Array<DirEntry>> list_dir(Str path, Allocator& a) {
     DirEntry entry;
     std::error_code kind_ec;
     entry.kind = fs_kind(it->status(kind_ec).type()); // follows links, like path_info
+    // The name as the system has it: a backslash is an ordinary character in
+    // a file name here, so it is not turned into a separator.
     fs::path name = it->path().filename();
-    entry.name = detail::copy_path(Str(name.native()), a);
+    char* copy = static_cast<char*>(a.alloc(name.native().size() + 1, 1));
+    std::memcpy(copy, name.c_str(), name.native().size() + 1);
+    entry.name = Str(copy, name.native().size());
     entries.push(entry, a);
   }
   if (ec) {
@@ -132,8 +137,12 @@ Result<Str> user_data_dir(Str org, Str app, Allocator& a) {
   StrBuf dir;
 #if defined(__APPLE__)
   // Foundation, which SDL asks, takes the home directory from the user
-  // database rather than from $HOME.
-  passwd* user = getpwuid(getuid());
+  // database rather than from $HOME. getpwuid_r, because getpwuid answers in
+  // storage every thread shares.
+  passwd entry;
+  passwd* user = nullptr;
+  char strings[4096];
+  if (getpwuid_r(getuid(), &entry, strings, sizeof(strings), &user) != 0) user = nullptr;
   const char* home = user ? user->pw_dir : std::getenv("HOME");
   if (!home || !*home) return detail::fail(Error::NotFound, "no home directory");
   dir.append(home, h);

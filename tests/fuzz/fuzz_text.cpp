@@ -129,7 +129,12 @@ extern "C" int LLVMFuzzerTestOneInput(const u8* data, usize size) {
       u16 x = fuzz::coord(r), y = fuzz::coord(r);
       Style s = style(r);
       Str text = r.str(r.byte());
-      for (u32 i = 0; i < text.size();) buf.set(x, y, next_cluster(text, &i), s);
+      if (op & 8) {
+        // A cluster made by hand: any bytes, with a width that may not be theirs.
+        buf.set(x, y, Cluster{text, static_cast<u8>((op >> 4) % 3)}, s);
+      } else {
+        for (u32 i = 0; i < text.size();) buf.set(x, y, next_cluster(text, &i), s);
+      }
       break;
     }
     case 3: {

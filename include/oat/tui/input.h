@@ -14,7 +14,10 @@
 //
 // Nothing allocates, and every sequence is bounded: a CSI longer than 64
 // bytes or a string (DCS, OSC, APC, SOS, PM) longer than 256 is skipped
-// through its end and produces nothing.
+// through its end and produces nothing. If the end never comes, flush() gives
+// up on it the same way: esc_timeout_ns after its last byte, input is read
+// normally again. A paste is different: it lasts until its end marker however
+// long that takes, since giving up would turn the rest of a slow paste into keys.
 #pragma once
 
 #include "msg.h"
@@ -43,6 +46,7 @@ struct Input {
   Mode mode = Mode::Normal;
   bool skip_esc = false; // SkipString saw an ESC at the end of a feed
   bool skip_bel = false; // SkipString ends at BEL too (OSC)
+  u64 skip_ns = 0;       // when the skipped sequence last got a byte
 
   // The unfinished sequence from an earlier feed.
   u8 pending[PENDING] = {};
@@ -62,8 +66,11 @@ struct Input {
   // Resolves a sequence that has waited longer than esc_timeout_ns. Call
   // next() until it returns false afterwards.
   void flush(u64 now_ns);
-  // True while an unfinished sequence waits for more bytes.
-  bool has_pending() const { return pending_len > 0; }
+  // True while an unfinished sequence waits for more bytes, so while flush()
+  // has something to give up on: wake within esc_timeout_ns to call it.
+  bool has_pending() const {
+    return pending_len > 0 || mode == Mode::SkipCsi || mode == Mode::SkipString;
+  }
 };
 
 } // namespace oat::tui

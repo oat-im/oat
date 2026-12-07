@@ -29,6 +29,16 @@ To check a crash file, pass it instead of the corpus; add
 so it counts as a finding. A fix gets a regression test in the matching
 `tests/test_*.cpp`, with the minimized input written out as bytes.
 
+## What they cannot find
+
+A harness reports a crash, a sanitizer error, or a check written in it, and
+nothing else. A parser that stops producing messages but stays well behaved
+passes unless a check asks for the message. They run one thread on one
+system, so they say nothing about races or about what macOS does
+differently, and they cover `oat::tui` and the address checks, not the rest
+of the posix backend. When a defect turns up some other way, ask which
+property would have caught it and add that property here.
+
 ## What each checks
 
 The first bytes of an input configure the run and the rest is a script or
@@ -40,7 +50,8 @@ data. The harnesses only make calls that meet the documented preconditions.
   scalar values, mouse fields in range); paste bytes lie in the feed, the
   parser or the end marker, never total more than `paste_cap`, and a paste
   ends with exactly one `last` chunk before any other message. A late flush
-  leaves nothing pending. Fed whole or split, with no time passing, the
+  leaves nothing pending, and then, outside a paste, a key fed to the parser
+  comes back as that key: whatever came before, it is listening again. Fed whole or split, with no time passing, the
   bytes give the same messages.
 - `fuzz_detect`: the same stream through `Input` and `tui::Detect`, with
   `TERM`, `COLORTERM` and cell hints chosen by the input. Once done the caps
@@ -50,7 +61,8 @@ data. The harnesses only make calls that meet the documented preconditions.
   `text_width` (the sum of the clusters), `wrap_next_line` (advances; a line
   is no wider than the wrap width unless it is one wider cluster), `intersect`
   against its definition, and `Buffer::put`, `set`, `fill`, `set_style` with
-  positions and clips anywhere. After every call each cell holds at most 20
+  positions and clips anywhere, `set` also with clusters made by hand from
+  any bytes. After every call each cell holds at most 20
   bytes of valid UTF-8 with no control, and wide glyphs are whole.
 - `fuzz_render`: frames for `Terminal` of any size from 0, with text, every
   widget and `split` on rects anywhere (also past column 65535), cursor moves,

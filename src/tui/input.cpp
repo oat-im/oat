@@ -331,6 +331,7 @@ static bool input_paste(Input& s, Msg& out) {
 
 // Consumes the rest of an over-long sequence without keeping it.
 static void input_skip(Input& s) {
+  if (s.in_pos < s.in_len) s.skip_ns = s.feed_ns;
   while (s.in_pos < s.in_len) {
     u8 c = s.in[s.in_pos];
     if (s.mode == Input::Mode::SkipCsi) {
@@ -378,6 +379,15 @@ void Input::feed(Span<const u8> bytes, u64 now_ns) {
 
 void Input::flush(u64 now_ns) {
   OAT_ASSERT_MSG(!draining, "Input::flush before next() returned false");
+  if (mode == Mode::SkipCsi || mode == Mode::SkipString) {
+    // The end of an over-long sequence never came. Without this, every key
+    // after it would be swallowed.
+    if (now_ns >= skip_ns && now_ns - skip_ns >= esc_timeout_ns) {
+      mode = Mode::Normal;
+      skip_esc = false;
+    }
+    return;
+  }
   if (pending_len == 0 || mode != Mode::Normal) return;
   if (now_ns < pending_ns || now_ns - pending_ns < esc_timeout_ns) return;
   forcing = true;
@@ -445,11 +455,15 @@ bool Input::next(Msg& out) {
       paste_truncated = false;
       hold_len = 0;
       break;
-    case InputTok::SkipCsi: mode = Mode::SkipCsi; break;
+    case InputTok::SkipCsi:
+      mode = Mode::SkipCsi;
+      skip_ns = feed_ns;
+      break;
     case InputTok::SkipString:
       mode = Mode::SkipString;
       skip_esc = false;
       skip_bel = r.bel;
+      skip_ns = feed_ns;
       break;
     case InputTok::Nothing:
     case InputTok::Incomplete: break;

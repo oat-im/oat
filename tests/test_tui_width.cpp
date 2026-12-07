@@ -137,3 +137,22 @@ TEST(tui_width_cell_malformed) {
   CHECK(b.at(4, 0).str() == FFFD && b.at(4, 0).width == 1);
   b.destroy(h);
 }
+
+// Found in review: put never passes a control character on, but set took a
+// hand-made cluster as it came, ESC and all.
+TEST(tui_width_cell_control) {
+  Allocator h = heap();
+  Buffer b = Buffer::create(6, 1, h);
+  Str controls[] = {"\x1b", "\x07", "\x7f", "\xc2\x9b", "a\x1b[31m"};
+  for (u16 x = 0; x < 5; ++x) {
+    b.set(x, 0, Cluster{controls[x], 1}, Style{});
+    CHECK(b.at(x, 0).str() == FFFD && b.at(x, 0).width == 1);
+  }
+  b.set(4, 0, Cluster{Str("\x1b]0;x\x07"), 2}, Style{}); // a wide one: U+FFFD and a blank
+  CHECK(b.at(4, 0).str() == FFFD && b.at(5, 0).str() == " ");
+  b.set(0, 0, Cluster{Str("\xc2\xa0"), 1}, Style{}); // U+00A0 is the first that is not a control
+  CHECK(b.at(0, 0).str() == "\xc2\xa0");
+  b.set(0, 0, Cluster{Str(), 1}, Style{}); // no text: nothing is written
+  CHECK(b.at(0, 0).str() == "\xc2\xa0");
+  b.destroy(h);
+}

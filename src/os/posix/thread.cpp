@@ -47,14 +47,23 @@ static void free_handle(T* p) {
 
 static void* thread_entry(void* data) {
   ThreadHandle* t = static_cast<ThreadHandle*>(data);
+  // Both systems refuse a name that is too long instead of cutting it:
+  // Linux past 15 bytes, macOS past 63.
 #if defined(__APPLE__)
-  pthread_setname_np(t->name); // macOS can only name the calling thread
+  char short_name[64];
 #else
-  char short_name[16]; // Linux refuses names longer than 15 characters
+  char short_name[16];
+#endif
   usize n = std::strlen(t->name);
-  if (n > 15) n = 15;
+  if (n > sizeof(short_name) - 1) {
+    n = sizeof(short_name) - 1;
+    while (n > 0 && (static_cast<u8>(t->name[n]) & 0xc0) == 0x80) --n; // not inside a UTF-8 character
+  }
   std::memcpy(short_name, t->name, n);
   short_name[n] = '\0';
+#if defined(__APPLE__)
+  pthread_setname_np(short_name); // macOS can only name the calling thread
+#else
   pthread_setname_np(pthread_self(), short_name);
 #endif
   i32 status = t->fn(t->ctx);
@@ -208,11 +217,13 @@ bool Semaphore::wait_timeout(i32 timeout_ms) {
   pthread_mutex_unlock(&handle->mutex);
   return got;
 }
+// Signals before it unlocks. The other order would touch the semaphore after
+// a waiter can have returned, and a waiter may destroy it as soon as it does.
 void Semaphore::signal() {
   pthread_mutex_lock(&handle->mutex);
   ++handle->count;
-  pthread_mutex_unlock(&handle->mutex);
   pthread_cond_signal(&handle->cond);
+  pthread_mutex_unlock(&handle->mutex);
 }
 
 u32 core_count() {

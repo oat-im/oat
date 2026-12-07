@@ -410,6 +410,66 @@ TEST(tui_input_esc_timeout) {
   CHECK(!in.next(m));
 }
 
+// Found in review: a string or CSI too long to keep whose end never came left
+// the parser skipping for good, so every later key was swallowed.
+TEST(tui_input_unterminated_skip_recovers) {
+  auto bytes = [](const std::string& s) {
+    return Span<const u8>(reinterpret_cast<const u8*>(s.data()), s.size());
+  };
+  std::string openers[] = {ESC + "]" + std::string(300, 'x'), ESC + "P" + std::string(300, 'x'),
+                           CSI + std::string(100, '1')};
+  for (const std::string& opener : openers) {
+    Input in;
+    Msg m;
+    in.feed(bytes(opener), 1000);
+    CHECK(!in.next(m));
+    CHECK(in.has_pending()); // so the loop wakes up to flush
+    in.flush(1000 + in.esc_timeout_ns - 1);
+    CHECK(!in.next(m) && in.has_pending());
+
+    // More of it restarts the wait.
+    std::string more = "1";
+    in.feed(bytes(more), 2000);
+    CHECK(!in.next(m));
+    in.flush(1000 + in.esc_timeout_ns);
+    CHECK(!in.next(m) && in.has_pending());
+
+    in.flush(2000 + in.esc_timeout_ns);
+    CHECK(!in.next(m) && !in.has_pending());
+    std::string keys = "k" + CSI + "A";
+    in.feed(bytes(keys), 3000 + in.esc_timeout_ns);
+    Transcript t;
+    while (in.next(m)) t.take(m);
+    CHECK(t.out == C('k') + K(Key::Up));
+  }
+
+  // An ESC that might have started the terminator goes with the string.
+  Input in;
+  Msg m;
+  std::string cut = ESC + "_" + std::string(300, 'x') + ESC;
+  in.feed(bytes(cut), 0);
+  CHECK(!in.next(m));
+  in.flush(in.esc_timeout_ns);
+  CHECK(!in.next(m) && !in.has_pending());
+  std::string key = "k";
+  in.feed(bytes(key), in.esc_timeout_ns + 1);
+  CHECK(in.next(m) && m.key == (KeyMsg{Key::Char, 0, 'k'}));
+  CHECK(!in.next(m));
+
+  // A paste has no such timeout: it lasts until its end marker.
+  in = Input{};
+  std::string start = CSI + "200~abc";
+  in.feed(bytes(start), 0);
+  Transcript t;
+  while (in.next(m)) t.take(m);
+  in.flush(1000ull * 1000 * 1000 * 1000);
+  while (in.next(m)) t.take(m);
+  std::string rest = "k" + CSI + "201~";
+  in.feed(bytes(rest), 1000ull * 1000 * 1000 * 1000);
+  while (in.next(m)) t.take(m);
+  CHECK(t.out == P("abck"));
+}
+
 #if OAT_DEBUG
 TEST(tui_input_feed_precondition) {
   // feed and flush need the previous input drained: next() must have returned false.

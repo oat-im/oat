@@ -56,19 +56,23 @@ void Buffer::clear(Style s) {
   for (u32 i = 0, n = count(); i < n; ++i) cells[i] = blank;
 }
 
-// Malformed UTF-8 is never sent to the terminal: such a cluster is stored as U+FFFD.
-static bool buffer_valid_utf8(Str s) {
+// Malformed UTF-8 and control characters are never sent to the terminal: a
+// cluster with either is stored as U+FFFD.
+static bool buffer_drawable(Str s) {
   for (u32 i = 0; i < s.size();) {
     u32 at = i;
-    if (utf8_decode(s, &i) == 0xfffd && s.substr(at, i - at) != "\xef\xbf\xbd") return false;
+    u32 cp = utf8_decode(s, &i);
+    if (text_is_control(cp)) return false;
+    if (cp == 0xfffd && s.substr(at, i - at) != "\xef\xbf\xbd") return false;
   }
   return true;
 }
 
 void Buffer::set(u16 x, u16 y, Cluster c, Style s) {
-  if (x >= w || y >= h || c.width == 0) return;
+  OAT_ASSERT(c.width <= 2);
+  if (x >= w || y >= h || c.width == 0 || c.text.empty()) return;
   if (c.width == 2 && x + 1 >= w) c = Cluster{Str(" "), 1};
-  bool storable = c.text.size() <= Cell::CAPACITY && buffer_valid_utf8(c.text);
+  bool storable = c.text.size() <= Cell::CAPACITY && buffer_drawable(c.text);
   if (!storable && c.width == 2) {
     // Terminals draw U+FFFD one column wide: the second column gets a blank.
     set(x, y, Cluster{Str("\xef\xbf\xbd"), 1}, s);

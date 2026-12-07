@@ -2,8 +2,9 @@
 //
 // Layout: config byte, split count, (length, action) per split, then the
 // bytes. Checks that every message is well formed, that pastes are bounded and
-// properly ended, that a late flush leaves nothing pending, and that feeding
-// the bytes whole or split gives the same messages.
+// properly ended, that a late flush leaves nothing pending and the parser
+// reading keys again, and that feeding the bytes whole or split gives the
+// same messages.
 #include "fuzz.h"
 
 #include <string>
@@ -120,10 +121,20 @@ struct Run {
     drain({});
   }
 
-  // Resolves whatever is left; nothing may stay pending.
+  // Resolves whatever is left; nothing may stay pending. Then the parser must
+  // be listening again: outside a paste, which lasts until its end marker, a
+  // key typed now arrives as that key.
   void finish(u64 now) {
     flush(now + in.esc_timeout_ns + 1);
     FUZZ_CHECK(!in.has_pending());
+    if (in.mode == Input::Mode::Paste) return;
+    FUZZ_CHECK(in.mode == Input::Mode::Normal);
+    usize before = events.size();
+    const u8 key = 'a';
+    feed(Span<const u8>(&key, 1), now + in.esc_timeout_ns + 2);
+    FUZZ_CHECK(events.size() == before + 1);
+    const Msg& m = events.back().msg;
+    FUZZ_CHECK(m.kind == MsgKind::Key && m.key == (KeyMsg{Key::Char, 0, 'a'}));
   }
 };
 

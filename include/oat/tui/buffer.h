@@ -9,9 +9,9 @@ namespace oat::tui {
 
 // One terminal cell: a grapheme cluster as inline UTF-8 and its style. A wide
 // glyph takes two cells; the right one is a continuation with width 0 and no
-// text. A cluster longer than the inline capacity, or one that is not valid
-// UTF-8, is stored as U+FFFD, one column wide; if the cluster was a wide one,
-// a blank follows it.
+// text. A cluster longer than the inline capacity, one that is not valid
+// UTF-8, or one with a C0 or C1 control character in it is stored as U+FFFD,
+// one column wide; if the cluster was a wide one, a blank follows it.
 struct Cell {
   static constexpr u32 CAPACITY = 20;
 
@@ -63,9 +63,11 @@ struct Buffer {
   // Every cell blank with style s.
   void clear(Style s = {});
 
-  // Writes one cluster (see next_cluster; width 0 writes nothing) at (x, y).
-  // Writing over either half of a wide glyph blanks the other half; a wide
-  // cluster in the last column becomes a space. Outside the buffer: nothing.
+  // Writes one cluster (see next_cluster; width 0 or no text writes nothing)
+  // at (x, y). Writing over either half of a wide glyph blanks the other
+  // half; a wide cluster in the last column becomes a space. Outside the
+  // buffer: nothing. A cluster made by hand is checked like any other for
+  // what it may hold (see Cell), but its width, at most 2, is taken on trust.
   void set(u16 x, u16 y, Cluster c, Style s);
 
   // Writes `text` on row y from column x, one cluster per cell, clipped to
