@@ -1,0 +1,85 @@
+name: docs
+
+# The guides in docs/guide and the site at library.oat.im that is built from
+# them. Runs when the documentation changes, or anything it is checked against:
+# the headers and the build files the samples compile with. A pull request gets
+# the checks and a build; a push to main also publishes. ci.yml ignores
+# documentation-only changes, so this is the only workflow they start.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '*.md'
+      - 'tools/site/**'
+      - 'tools/guide_check.py'
+      - 'include/**'
+      - 'src/**'
+      - 'cmake/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - '*.md'
+      - 'tools/site/**'
+      - 'tools/guide_check.py'
+      - 'include/**'
+      - 'src/**'
+      - 'cmake/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Every code sample in the guides compiles, every program in them builds
+  # against this checkout and prints what the page says it prints.
+  samples:
+    name: guide samples
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Check the samples
+        run: python3 tools/guide_check.py --compiler g++-14
+
+  # The site itself. The build fails on a link to a page, heading or file that
+  # does not exist, and on a chapter list that is out of date.
+  site:
+    name: site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          pip install -r tools/site/requirements.txt
+          python3 tools/site/build.py --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publish:
+    name: publish to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [samples, site]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

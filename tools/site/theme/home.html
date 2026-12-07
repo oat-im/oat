@@ -1,0 +1,38 @@
+<style>
+/* The terminal on the front page: one 16-second loop, a keyframe per line. */
+.hero pre .l { display: block; opacity: 0; animation: 16s linear infinite; }
+.hero pre .t { display: inline-block; width: 0; overflow: hidden; white-space: nowrap; vertical-align: bottom; animation: 16s infinite; }
+.hero pre .a0 { animation-name: a0; } .hero pre .a10 { animation-name: a10; } .hero pre .a15 { animation-name: a15; }
+.hero pre .a25 { animation-name: a25; } .hero pre .a28 { animation-name: a28; } .hero pre .a31 { animation-name: a31; }
+.hero pre .a36 { animation-name: a36; } .hero pre .a44 { animation-name: a44; }
+.hero pre .t1 { animation-name: t1; animation-timing-function: steps(19); }
+.hero pre .t2 { animation-name: t2; animation-timing-function: steps(19); }
+.hero pre .t3 { animation-name: t3; animation-timing-function: steps(13); }
+@keyframes a0 { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes a10 { 0%, 9.9% { opacity: 0; } 10%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes a15 { 0%, 14.9% { opacity: 0; } 15%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes a25 { 0%, 24.9% { opacity: 0; } 25%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes a28 { 0%, 27.9% { opacity: 0; } 28%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes a31 { 0%, 30.9% { opacity: 0; } 31%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes a36 { 0%, 35.9% { opacity: 0; } 36%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes a44 { 0%, 43.9% { opacity: 0; } 44%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes t1 { 0%, 1% { width: 0; } 8.5%, 100% { width: 19ch; } }
+@keyframes t2 { 0%, 16% { width: 0; } 23.5%, 100% { width: 19ch; } }
+@keyframes t3 { 0%, 37% { width: 0; } 42%, 100% { width: 13ch; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero pre .l { animation: none; opacity: 1; }
+  .hero pre .t { animation: none; width: auto; }
+}
+</style>
+<section class="hero">
+  <div>
+    <h1>{{mark}}Learn oat<i></i></h1>
+    <p class="lede">Seven guides that take you from an empty folder to a game or a server built on oat: what to type, what you should see, and why the library is shaped the way it is.</p>
+    <div class="go"><a class="button" href="{{first}}">Start here</a><a class="button plain" href="#guides">Browse the guides</a></div>
+  </div>
+  <div class="code term" aria-hidden="true">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="name">hello — the first project</span></div>
+<pre><code><span class="l a0"><span class="pr">$</span> <span class="cmd t t1">cmake -S . -B build</span></span><span class="l a10">-- Build files have been written to: build</span><span class="l a15"><span class="pr">$</span> <span class="cmd t t2">cmake --build build</span></span><span class="l a25">[1/7] oat lint: src</span><span class="l a28">[4/7] Linking CXX static library liboat.a</span><span class="l a31">[7/7] Linking CXX executable hello</span><span class="l a36"><span class="pr">$</span> <span class="cmd t t3">./build/hello</span></span><span class="l a44">hello from oat: 1 4 9 16 25</span></code></pre>
+  </div>
+</section>
+<section class="howto doc">{{intro}}</section>

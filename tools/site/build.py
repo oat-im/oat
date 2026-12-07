@@ -1,0 +1,751 @@
+#!/usr/bin/env python3
+"""Builds the documentation site from the markdown in docs/ into a directory
+of static files, which .github/workflows/docs.yml publishes to GitHub Pages.
+
+    pip install -r tools/site/requirements.txt
+    python3 tools/site/build.py --out build/site
+    python3 -m http.server -d build/site        # then open localhost:8000
+
+What goes in is in tools/site/site.toml: the guides (a directory each, one
+chapter per numbered .md file) and the pages that already exist in the
+repository. The markdown is written to read well on GitHub too, so there is no
+front matter: a page's title is its first heading, and links between pages are
+ordinary relative links to .md files, which are rewritten here. A link to any
+other file in the repository becomes a link to it on GitHub.
+
+The chapter lists in docs/guide/README.md and in each guide's README.md are
+generated, between the `<!-- chapters -->` and `<!-- /chapters -->` markers.
+The build fails when one is out of date; --sync-index rewrites them. It also
+fails on a link to a page, heading or file that does not exist.
+"""
+import argparse
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import tomllib
+
+from markdown_it import MarkdownIt
+from pygments import lex
+from pygments.lexers import get_lexer_by_name
+from pygments.token import Token
+from pygments.util import ClassNotFound
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+THEME = os.path.join(HERE, "theme")
+esc = html.escape
+
+errors = []
+
+
+def fail(message):
+    errors.append(message)
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return f.read()
+
+
+# ---------------------------------------------------------------------------
+# Pixel icons: '#' is the colour, '+' the same at half strength.
+# ---------------------------------------------------------------------------
+
+ICONS = {
+    "sprout": """
+............
+.###....###.
+#####..#####
+#####..#####
+.####.+####.
+..###.+###..
+...##++##...
+....+++.....
+.....++.....
+.....++.....
+.....++.....
+...######...""",
+    "bulb": """
+...######...
+..########..
+.###++#####.
+.##++######.
+.##+#######.
+.##########.
+..########..
+...######...
+....####....
+....++++....
+....####....
+.....##.....""",
+    "bricks": """
+............
+.#####......
+.#+++#......
+.#+++#......
+.#####.####.
+.......#++#.
+.#####.#++#.
+.#+++#.####.
+.#+++#......
+.#####.####.
+.......#++#.
+.......####.""",
+    "disk": """
+###########.
+#.#+++++#.##
+#.#+++++#..#
+#.#+++++#..#
+#.#######..#
+#..........#
+#.########.#
+#.#++++++#.#
+#.#++++++#.#
+#.#++++++#.#
+#.#++++++#.#
+############""",
+    "prompt": """
+############
+#++++++++++#
+############
+#..........#
+#.##.......#
+#..##......#
+#...##.....#
+#..##......#
+#.##..####.#
+#..........#
+#..........#
+############""",
+    "wave": """
+............
+..###.......
+.##+##......
+.#+++#......
+##+++##....#
+#+++++#...##
+......##+##.
+.......#+#..
+.......###..
+............
+############
+............""",
+    "parcel": """
+............
+..########..
+.##..##..##.
+############
+#....++....#
+#....++....#
+#....++....#
+#..........#
+#..........#
+#..........#
+############
+............""",
+    "book": """
+............
+.####..####.
+#++++##++++#
+#++++##++++#
+#++++##++++#
+#++++##++++#
+#++++##++++#
+#++++##++++#
+#####..#####
+.##########.
+............
+............""",
+}
+
+
+def icon(name, size=24, cls="px"):
+    rows = [r for r in ICONS[name].strip("\n").split("\n")]
+    out = [f'<svg class="{cls}" width="{size}" height="{size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">']
+    for y, row in enumerate(rows):
+        x = 0
+        while x < len(row):
+            c = row[x]
+            if c == ".":
+                x += 1
+                continue
+            run = 1
+            while x + run < len(row) and row[x + run] == c:
+                run += 1
+            opacity = ' opacity=".45"' if c == "+" else ""
+            out.append(f'<rect x="{x}" y="{y}" width="{run}" height="1" fill="currentColor"{opacity}/>')
+            x += run
+    out.append("</svg>")
+    return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Code
+# ---------------------------------------------------------------------------
+
+LANG_NAMES = {"cpp": "C++", "cmake": "CMake", "bash": "shell", "sh": "shell", "console": "terminal",
+              "json": "JSON", "jsonc": "JSON", "powershell": "PowerShell", "toml": "TOML", "yaml": "YAML",
+              "text": "text", "": "text"}
+OAT_SCALARS = {"u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32", "f64", "usize", "isize"}
+
+
+def parse_info(info):
+    """'cpp file=a/b.cpp fails="x y"' -> ('cpp', {'file': 'a/b.cpp', 'fails': 'x y'})"""
+    parts = re.findall(r'[^\s"=]+(?:="[^"]*"|=[^\s"]*)?', info.strip())
+    lang = parts[0] if parts else ""
+    attrs = {}
+    for p in parts[1:]:
+        key, eq, value = p.partition("=")
+        attrs[key] = value.strip('"') if eq else True
+    return lang, attrs
+
+
+def token_class(ttype, value):
+    if ttype in Token.Comment.Preproc or ttype in Token.Comment.PreprocFile:
+        return "pp"
+    if ttype in Token.Comment:
+        return "co"
+    if ttype in Token.Keyword.Type:
+        return "ty"
+    if ttype in Token.Keyword or ttype in Token.Name.Builtin or ttype in Token.Operator.Word:
+        return "kw"
+    if ttype in Token.Literal.String:
+        return "st"
+    if ttype in Token.Literal.Number:
+        return "nu"
+    if ttype in Token.Name.Function:
+        return "fn"
+    if ttype in Token.Name.Class or ttype in Token.Name.Namespace:
+        return "ty"
+    if ttype in Token.Name.Variable:  # ${...} in CMake and shell
+        return "nu"
+    if ttype in Token.Name:
+        if value in OAT_SCALARS or re.fullmatch(r"[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*", value):
+            return "ty"
+        if re.fullmatch(r"[A-Z][A-Z0-9_]{2,}", value):
+            return "mc"
+    return None
+
+
+def highlight(code, lang):
+    try:
+        lexer = get_lexer_by_name({"jsonc": "json", "cpp": "cpp"}.get(lang, lang), stripnl=False, ensurenl=False)
+    except ClassNotFound:
+        return esc(code)
+    out = []
+    for ttype, value in lex(code, lexer):
+        cls = token_class(ttype, value)
+        out.append(f'<span class="{cls}">{esc(value)}</span>' if cls else esc(value))
+    return "".join(out)
+
+
+def console_html(code):
+    out = []
+    for line in code.split("\n"):
+        if line.startswith("$ "):
+            out.append(f'<span class="pr">$</span> <span class="cmd">{esc(line[2:])}</span>')
+        elif line.strip() == "...":
+            out.append('<span class="co">...</span>')
+        else:
+            out.append(esc(line))
+    return "\n".join(out)
+
+
+def render_fence(code, info):
+    lang, attrs = parse_info(info)
+    code = code.rstrip("\n")
+    classes = ["code"]
+    if lang == "console":
+        classes.append("term")
+        body = console_html(code)
+        label = "terminal"
+    else:
+        body = highlight(code, lang)
+        label = LANG_NAMES.get(lang, lang)
+    title = label
+    if isinstance(attrs.get("file"), str):
+        # file=<project>/<path>: readers see the path inside their project.
+        title = attrs["file"].split("/", 1)[-1]
+        classes.append("file")
+    badge = ""
+    if "fails" in attrs:
+        classes.append("fails")
+        badge = '<span class="badge">does not compile</span>'
+    return (f'<div class="{" ".join(classes)}"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+            f'<span class="name">{esc(title)}</span>{badge}<button class="copy" type="button">copy</button></div>'
+            f'<pre><code>{body}</code></pre></div>\n')
+
+
+# ---------------------------------------------------------------------------
+# Markdown
+# ---------------------------------------------------------------------------
+
+ALERTS = {"NOTE": "Note", "TIP": "Tip", "IMPORTANT": "Important", "WARNING": "Watch out", "CAUTION": "Careful"}
+
+
+def slugify(text, used):
+    """The id GitHub gives a heading, so anchors work in both places."""
+    slug = re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+    base, n = slug, 1
+    while slug in used:
+        slug = f"{base}-{n}"
+        n += 1
+    used.add(slug)
+    return slug
+
+
+def inline_text(token):
+    return "".join(c.content for c in token.children or [] if c.type in ("text", "code_inline"))
+
+
+class Page:
+    def __init__(self, src, url, kind, guide=None):
+        self.src, self.url, self.kind, self.guide = src, url, kind, guide
+        self.title = self.html = self.summary = self.summary_md = ""
+        self.toc = []        # (level, id, text)
+        self.ids = set()
+        self.links = []      # (target page src or None, anchor, as written)
+        self.text = ""       # for the search index
+        self.number = 0      # chapter number within its guide
+
+
+class Site:
+    def __init__(self, config):
+        self.config = config
+        self.meta = config["site"]
+        self.guides = []
+        self.pages = {}      # src -> Page
+        self.images = {}     # repo path -> site path
+
+    def add(self, page):
+        self.pages[page.src] = page
+        return page
+
+
+def repo_path(page, target):
+    """A relative link in a page, as a path from the repository root."""
+    return os.path.normpath(os.path.join(os.path.dirname(page.src), target)).replace(os.sep, "/")
+
+
+def relative(from_url, to_url):
+    """The path from one site URL (a directory, '' for the root) to another."""
+    depth = from_url.count("/")
+    return "../" * depth + to_url if depth or to_url else "./"
+
+
+class Renderer:
+    def __init__(self, site):
+        self.site = site
+        self.md = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
+        self.md.add_render_rule("fence", lambda _self, tokens, i, options, env: render_fence(tokens[i].content, tokens[i].info))
+
+    def href(self, page, target):
+        """Rewrites a link target. Returns the new one."""
+        if re.match(r"[a-z][a-z0-9+.-]*:", target) or target.startswith("//"):
+            return target
+        path, _, anchor = target.partition("#")
+        if not path:
+            page.links.append((page.src, anchor, target))
+            return target
+        full = repo_path(page, path)
+        if full in self.site.pages:
+            page.links.append((full, anchor, target))
+            return relative(page.url, self.site.pages[full].url) + (f"#{anchor}" if anchor else "")
+        if not os.path.exists(os.path.join(ROOT, full)):
+            fail(f"{page.src}: link to {target}, which does not exist")
+            return target
+        kind = "tree" if os.path.isdir(os.path.join(ROOT, full)) else "blob"
+        return f'{self.site.meta["repo"]}/{kind}/{self.site.meta["branch"]}/{full}' + (f"#{anchor}" if anchor else "")
+
+    def image(self, page, target):
+        if re.match(r"[a-z][a-z0-9+.-]*:", target):
+            return target, ""
+        full = repo_path(page, target)
+        if not os.path.exists(os.path.join(ROOT, full)):
+            fail(f"{page.src}: image {target} does not exist")
+            return target, ""
+        dest = "assets/img/" + re.sub(r"^docs/images/", "", full)
+        self.site.images[full] = dest
+        size = ""
+        if full.endswith(".svg"):
+            m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', read(full)[:2000])
+            if m:
+                size = f' width="{round(float(m.group(1)))}" height="{round(float(m.group(2)))}"'
+        return relative(page.url, dest), size
+
+    def render(self, page, text):
+        # The chapter lists and the "Next:" line are for GitHub; the site has its own.
+        text = re.sub(r"<!-- chapters -->.*?<!-- /chapters -->", "", text, flags=re.S)
+        text = re.sub(r"\n---\s*\n+Next: .*\s*$", "\n", text)
+        text = re.sub(r"<!-- prelude\n.*?-->", "", text, flags=re.S)
+        tokens = self.md.parse(text)
+
+        out, i, plain = [], 0, []
+        while i < len(tokens):
+            t = tokens[i]
+            if t.type == "heading_open":
+                inline = tokens[i + 1]
+                title = inline_text(inline)
+                if t.tag == "h1" and not page.title:
+                    page.title = title
+                    i += 3
+                    continue
+                hid = slugify(title, page.ids)
+                t.attrSet("id", hid)
+                if t.tag in ("h2", "h3"):
+                    page.toc.append((int(t.tag[1]), hid, title))
+                plain.append(title)
+            elif t.type == "blockquote_open":
+                inline = tokens[i + 2] if i + 2 < len(tokens) else None
+                m = inline and inline.type == "inline" and re.match(r"\[!(\w+)\]\s*\n?", inline.content)
+                if m and m.group(1) in ALERTS:
+                    kind = m.group(1)
+                    inline.content = inline.content[m.end():]
+                    inline.children = self.md.parseInline(inline.content)[0].children
+                    close = i + 1
+                    depth = 1
+                    while depth:
+                        depth += {"blockquote_open": 1, "blockquote_close": -1}.get(tokens[close].type, 0)
+                        close += 1
+                    t.type, t.tag = "html_block", ""
+                    t.content = f'<div class="alert {kind.lower()}"><p class="alert-title">{ALERTS[kind]}</p>'
+                    tokens[close - 1].type, tokens[close - 1].content = "html_block", "</div>\n"
+            if t.type == "inline":
+                self.rewrite_inline(page, t)
+                if not page.summary and tokens[i - 1].type == "paragraph_open" and tokens[i - 1].level == 0:
+                    page.summary = inline_text(t) or t.content
+                    page.summary_md = t.content.replace("\n", " ")
+                plain.append(inline_text(t))
+            elif t.type in ("html_block", "html_inline"):
+                t.content = self.rewrite_html(page, t.content)
+            elif t.type == "fence":
+                plain.append(t.content)
+            out.append(t)
+            i += 1
+        if not page.title:
+            fail(f"{page.src}: no first-level heading")
+        body = self.md.renderer.render(out, self.md.options, {})
+        body = re.sub(r"<table>", '<div class="table"><table>', body).replace("</table>", "</table></div>")
+        page.html = body
+        page.text = re.sub(r"\s+", " ", " ".join(plain))
+
+    def rewrite_inline(self, page, token):
+        children = token.children or []
+        for c in children:
+            if c.type == "link_open":
+                c.attrSet("href", self.href(page, c.attrGet("href")))
+            elif c.type == "image":
+                src, size = self.image(page, c.attrGet("src"))
+                alt = esc(c.content)
+                caption = c.attrGet("title")
+                c.type = "html_inline"
+                c.content = f'<img src="{esc(src)}" alt="{alt}"{size} loading="lazy">'
+                if len([k for k in children if k.type not in ("softbreak",)]) == 1:
+                    c.content = f'<span class="figure">{c.content}' + (f'<span class="caption">{esc(caption)}</span>' if caption else "") + "</span>"
+            elif c.type == "html_inline":
+                c.content = self.rewrite_html(page, c.content)
+
+    def rewrite_html(self, page, text):
+        def attr(m):
+            name, value = m.group(1), m.group(2)
+            if name == "href":
+                return f'href="{esc(self.href(page, value))}"'
+            return f'{name}="{esc(self.image(page, value)[0])}"'
+        return re.sub(r'\b(href|src|srcset)="([^"]+)"', attr, text)
+
+
+# ---------------------------------------------------------------------------
+# What is on the site
+# ---------------------------------------------------------------------------
+
+def chapter_slug(filename):
+    return re.sub(r"^\d+-", "", filename[:-3])
+
+
+def discover(config):
+    site = Site(config)
+    site.home = site.add(Page("docs/guide/README.md", "", "home"))
+    for g in config["guide"]:
+        guide = type("Guide", (), dict(g))()
+        guide.page = site.add(Page(f"{g['dir']}/README.md", f"{g['slug']}/", "guide", guide))
+        guide.chapters = []
+        for name in sorted(os.listdir(os.path.join(ROOT, g["dir"]))):
+            if re.match(r"\d+-.*\.md$", name):
+                page = site.add(Page(f"{g['dir']}/{name}", f"{g['slug']}/{chapter_slug(name)}/", "chapter", guide))
+                guide.chapters.append(page)
+                page.number = len(guide.chapters)
+        site.guides.append(guide)
+    site.extras = [site.add(Page(p["src"], f"{p['slug']}/", "page")) for p in config.get("page", [])]
+    return site
+
+
+def chapter_list(page, chapters, numbered=True):
+    """The generated list between the chapter markers of a README, as markdown."""
+    lines = []
+    for n, c in enumerate(chapters, 1):
+        target = os.path.relpath(os.path.join(ROOT, c.src), os.path.dirname(os.path.join(ROOT, page.src))).replace(os.sep, "/")
+        summary = f": {c.summary_md}" if c.summary and len(c.summary) < 160 else ""
+        lines.append(f"{n}. [{c.title}]({target}){summary}")
+    return "\n".join(lines)
+
+
+def sync_indexes(site, write):
+    """Checks, or with `write` rewrites, the generated chapter lists."""
+    wanted = {}
+    for guide in site.guides:
+        wanted[guide.page.src] = chapter_list(guide.page, guide.chapters)
+    blocks = []
+    for guide in site.guides:
+        target = os.path.relpath(os.path.join(ROOT, guide.page.src), os.path.join(ROOT, "docs/guide")).replace(os.sep, "/")
+        blocks.append(f"### [{guide.page.title}]({target})\n\n{guide.page.summary_md}\n\n" + chapter_list(site.home, guide.chapters))
+    wanted[site.home.src] = "\n\n".join(blocks)
+    for src, body in wanted.items():
+        text = read(src)
+        new = re.sub(r"<!-- chapters -->.*?<!-- /chapters -->", lambda m: f"<!-- chapters -->\n{body}\n<!-- /chapters -->", text, flags=re.S)
+        if "<!-- chapters -->" not in text:
+            fail(f"{src}: no <!-- chapters --> ... <!-- /chapters --> markers for the generated chapter list")
+        elif new != text:
+            if write:
+                with open(os.path.join(ROOT, src), "w", encoding="utf-8") as f:
+                    f.write(new)
+                print("updated", src)
+            else:
+                fail(f"{src}: the chapter list is out of date; run tools/site/build.py --sync-index")
+
+
+# ---------------------------------------------------------------------------
+# HTML
+# ---------------------------------------------------------------------------
+
+MARK = re.search(r' d="([^"]+)"', read("docs/images/oat-mark.svg")).group(1)
+
+
+def mark(size):
+    return f'<svg class="mark" width="{size}" height="{size}" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="{MARK}"/></svg>'
+
+
+def pearls(count, at):
+    """Where a chapter is in its guide: one pearl per chapter."""
+    dots = "".join(f'<i class="{"on" if n < at else "now" if n == at else ""}"></i>' for n in range(1, count + 1))
+    return f'<span class="pearls" aria-hidden="true">{dots}</span>'
+
+
+def sidebar(site, page):
+    r = lambda url: relative(page.url, url)
+    out = ['<nav class="side" id="side" aria-label="Guides">']
+    for g in site.guides:
+        current = page.guide is g
+        out.append(f'<details class="f-{g.flavour}"{" open" if current else ""}><summary>{icon(g.icon, 18)}<span>{esc(g.page.title)}</span></summary><ol>')
+        here = ' aria-current="page"' if page is g.page else ""
+        out.append(f'<li class="about"><a href="{r(g.page.url)}"{here}>About this guide</a></li>')
+        for c in g.chapters:
+            here = ' aria-current="page"' if c is page else ""
+            out.append(f'<li><a href="{r(c.url)}" data-page="{c.url}"{here}><b>{c.number}</b>{esc(c.title)}</a></li>')
+        out.append("</ol></details>")
+    out.append(f'<details class="f-olive"{" open" if page.kind == "page" else ""}><summary>{icon("book", 18)}<span>Reference</span></summary><ol>')
+    for p in site.extras:
+        here = ' aria-current="page"' if p is page else ""
+        out.append(f'<li><a href="{r(p.url)}"{here}>{esc(p.title)}</a></li>')
+    out.append("</ol></details></nav>")
+    return "".join(out)
+
+
+def layout(site, page, main, cls, flavour="olive", toc=""):
+    r = lambda url: relative(page.url, url)
+    meta = site.meta
+    title = meta["title"] if page.kind == "home" else f'{page.title} · {meta["title"]}'
+    description = esc(page.summary or meta["tagline"], quote=True)
+    canonical = f'{meta["url"]}/{page.url}'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{description}">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{canonical}">
+<meta property="og:title" content="{esc(title, quote=True)}">
+<meta property="og:description" content="{description}">
+<meta property="og:image" content="{meta["url"]}/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="{r("assets/favicon.svg")}" type="image/svg+xml">
+<link rel="preload" href="{r("assets/fonts/Geist.woff2")}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{r("assets/style.css")}">
+<script defer src="{r("assets/site.js")}"></script>
+</head>
+<body class="{cls} f-{flavour}" data-root="{r("")}" data-page="{page.url}">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="{r("")}">{mark(30)}<b>oat</b><span class="tag">guides</span></a>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="{r("reference/")}">Reference</a>
+    <a href="{r("rules/")}">Rules</a>
+    <a href="{meta["repo"]}">GitHub</a>
+  </nav>
+</header>
+<div class="frame">
+{sidebar(site, page)}
+<main id="main">
+{main}
+</main>
+{toc}
+</div>
+<footer class="foot">
+  <span>{mark(18)} oat is under the BSD 3-Clause license.</span>
+  <span><a href="{meta["repo"]}">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>
+"""
+
+
+def toc_html(page):
+    if len(page.toc) < 2:
+        return ""
+    items = "".join(f'<li class="l{level}"><a href="#{hid}">{esc(text)}</a></li>' for level, hid, text in page.toc)
+    return f'<aside class="toc" aria-label="On this page"><p>On this page</p><ol>{items}</ol></aside>'
+
+
+def edit_link(site, page):
+    return f'<a class="edit" href="{site.meta["repo"]}/edit/{site.meta["branch"]}/{page.src}">Edit this page on GitHub</a>'
+
+
+def render_chapter(site, page):
+    g = page.guide
+    r = lambda url: relative(page.url, url)
+    flat = [c for guide in site.guides for c in guide.chapters]
+    at = flat.index(page)
+    prev = flat[at - 1] if at else None
+    nxt = flat[at + 1] if at + 1 < len(flat) else None
+
+    def step(p, cls, label):
+        if not p:
+            return f'<span class="step {cls} none"></span>'
+        other = f'<small>{esc(p.guide.page.title)}</small>' if p.guide is not g else ""
+        return f'<a class="step {cls}" href="{r(p.url)}"><em>{label}</em><strong>{esc(p.title)}</strong>{other}</a>'
+
+    head = (f'<p class="crumb"><a href="{r(g.page.url)}">{icon(g.icon, 16)}{esc(g.page.title)}</a>'
+            f'<span>chapter {page.number} of {len(g.chapters)}</span>{pearls(len(g.chapters), page.number)}</p>')
+    main = (f'<article class="doc">{head}<h1>{esc(page.title)}</h1>{page.html}'
+            f'<nav class="steps" aria-label="Chapters">{step(prev, "prev", "Back")}{step(nxt, "next", "Next")}</nav>'
+            f'{edit_link(site, page)}</article>')
+    return layout(site, page, main, "chapter", g.flavour, toc_html(page))
+
+
+def render_guide(site, page):
+    g = page.guide
+    r = lambda url: relative(page.url, url)
+    items = "".join(
+        f'<li><a href="{r(c.url)}" data-page="{c.url}"><b>{c.number}</b><span><strong>{esc(c.title)}</strong>'
+        f'<small>{esc(c.summary)}</small></span></a></li>' for c in g.chapters)
+    start = f'<a class="button" href="{r(g.chapters[0].url)}">Start reading</a>' if g.chapters else ""
+    main = (f'<article class="doc"><p class="crumb"><a href="{r("")}">All guides</a><span>{len(g.chapters)} chapters</span></p>'
+            f'<h1 class="guide-title">{icon(g.icon, 44)}{esc(page.title)}</h1>{page.html}{start}'
+            f'<ol class="chapters">{items}</ol>{edit_link(site, page)}</article>')
+    return layout(site, page, main, "guide", g.flavour)
+
+
+def render_page(site, page):
+    main = f'<article class="doc"><p class="crumb"><a href="{relative(page.url, "")}">All guides</a><span>reference</span></p><h1>{esc(page.title)}</h1>{page.html}{edit_link(site, page)}</article>'
+    return layout(site, page, main, "chapter", "olive", toc_html(page))
+
+
+def render_home(site, page):
+    cards = []
+    for n, g in enumerate(site.guides, 1):
+        chapters = "".join(f'<li><a href="{c.url}" data-page="{c.url}">{esc(c.title)}</a></li>' for c in g.chapters)
+        cards.append(
+            f'<section class="card f-{g.flavour}"><header><span class="num">{n:02d}</span>{icon(g.icon, 36)}'
+            f'<span class="level">{esc(g.level)}</span></header>'
+            f'<h2><a href="{g.page.url}">{esc(g.page.title)}</a></h2><p>{esc(g.page.summary)}</p>'
+            f'<ol>{chapters}</ol><a class="button" href="{g.chapters[0].url if g.chapters else g.page.url}">Open</a></section>')
+    with open(os.path.join(THEME, "home.html"), encoding="utf-8") as f:
+        hero = f.read()
+    first = site.guides[0].chapters[0].url if site.guides and site.guides[0].chapters else ""
+    hero = hero.replace("{{mark}}", mark(72)).replace("{{first}}", first).replace("{{intro}}", re.sub(r"^\s*<p>.*?</p>", "", page.html, count=1, flags=re.S))
+    extras = "".join(f'<li><a href="{p.url}"><strong>{esc(p.title)}</strong><small>{esc(p.summary)}</small></a></li>' for p in site.extras)
+    main = (f'{hero}<h2 class="shelf" id="guides">The guides</h2><div class="cards">{"".join(cards)}</div>'
+            f'<h2 class="shelf" id="reference">Reference</h2><ul class="extras">{extras}</ul>')
+    return layout(site, page, main, "home")
+
+
+def write(out, url, text):
+    path = os.path.join(out, url, "index.html") if not url.endswith(".html") else os.path.join(out, url)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "site"))
+    ap.add_argument("--sync-index", action="store_true", help="rewrite the generated chapter lists in the READMEs")
+    args = ap.parse_args()
+
+    with open(os.path.join(HERE, "site.toml"), "rb") as f:
+        site = discover(tomllib.load(f))
+    renderer = Renderer(site)
+    for page in site.pages.values():
+        renderer.render(page, read(page.src))
+    sync_indexes(site, args.sync_index)
+
+    for page in site.pages.values():
+        for target, anchor, written in page.links:
+            if anchor and anchor not in site.pages[target].ids:
+                fail(f"{page.src}: link to {written}, but {target} has no heading with that anchor")
+
+    out = args.out
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(os.path.join(out, "assets"))
+    for name in ("style.css", "site.js", "fonts"):
+        src = os.path.join(THEME, name)
+        (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(out, "assets", name))
+    with open(os.path.join(out, "assets", "favicon.svg"), "w") as f:
+        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270.93333 270.93333"><style>path{fill:#2d2d1f}'
+                f'@media (prefers-color-scheme:dark){{path{{fill:#f1ece0}}}}</style><path d="{MARK}"/></svg>')
+    site.images["docs/images/oat-social.png"] = "assets/img/oat-social.png"
+    for src, dest in site.images.items():
+        os.makedirs(os.path.dirname(os.path.join(out, dest)), exist_ok=True)
+        shutil.copy(os.path.join(ROOT, src), os.path.join(out, dest))
+
+    render = {"home": render_home, "guide": render_guide, "chapter": render_chapter, "page": render_page}
+    index = []
+    for page in site.pages.values():
+        write(out, page.url, render[page.kind](site, page))
+        if page.kind != "home":
+            index.append({"u": page.url, "t": page.title, "g": page.guide.page.title if page.guide else "Reference",
+                          "h": [text for _, _, text in page.toc], "x": page.text[:6000]})
+    with open(os.path.join(out, "search.json"), "w", encoding="utf-8") as f:
+        json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
+    missing = Page("", "404.html", "page")
+    missing.title, missing.summary = "Nothing here", "This page does not exist."
+    body = '<article class="doc lost"><p class="crumb"><span>404</span></p><h1>Nothing here</h1><p>That page does not exist, or it moved. The guides are all listed on the <a href="/">front page</a>.</p></article>'
+    text = layout(site, missing, body, "chapter")
+    write(out, "404.html", re.sub(r'(href|src)="(?:\./)?(?!https?:|#|/)', r'\1="/', text).replace('data-root="./"', 'data-root="/"'))
+    with open(os.path.join(out, "sitemap.xml"), "w") as f:
+        urls = "".join(f"<url><loc>{site.meta['url']}/{p.url}</loc></url>" for p in site.pages.values())
+        f.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+    with open(os.path.join(out, "robots.txt"), "w") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {site.meta['url']}/sitemap.xml\n")
+    open(os.path.join(out, ".nojekyll"), "w").close()
+
+    if errors:
+        for e in errors:
+            print("error:", e, file=sys.stderr)
+        sys.exit(f"{len(errors)} error(s)")
+    chapters = sum(len(g.chapters) for g in site.guides)
+    print(f"{out}: {len(site.pages)} pages ({len(site.guides)} guides, {chapters} chapters), {len(site.images)} images")
+
+
+if __name__ == "__main__":
+    main()
