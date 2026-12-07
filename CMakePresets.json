@@ -1,0 +1,99 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 29, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "OAT_BUILD_OS": "ON",
+        "OAT_BUILD_TUI": "ON",
+        "OAT_WERROR": "ON"
+      }
+    },
+    {
+      "name": "unix",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja",
+      "cacheVariables": { "OAT_BUILD_POSIX": "ON" }
+    },
+    {
+      "name": "vcpkg",
+      "hidden": true,
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+    },
+    {
+      "name": "linux-gcc",
+      "displayName": "Linux, GCC 14 (SDL3 from CMAKE_PREFIX_PATH)",
+      "inherits": "unix",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "g++-14" }
+    },
+    {
+      "name": "linux-clang",
+      "displayName": "Linux, Clang 19 (SDL3 from CMAKE_PREFIX_PATH)",
+      "inherits": "unix",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++-19" }
+    },
+    {
+      "name": "macos",
+      "displayName": "macOS, Apple Clang (SDL3 from CMAKE_PREFIX_PATH)",
+      "inherits": "unix",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++" }
+    },
+    {
+      "name": "windows-msvc",
+      "displayName": "Windows, MSVC (SDL3 from CMAKE_PREFIX_PATH)",
+      "inherits": "base",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "linux-gcc-vcpkg",
+      "displayName": "Linux, GCC 14 (SDL3 from vcpkg)",
+      "inherits": [ "linux-gcc", "vcpkg" ]
+    },
+    {
+      "name": "linux-clang-vcpkg",
+      "displayName": "Linux, Clang 19 (SDL3 from vcpkg)",
+      "inherits": [ "linux-clang", "vcpkg" ]
+    },
+    {
+      "name": "macos-vcpkg",
+      "displayName": "macOS, Apple Clang (SDL3 from vcpkg)",
+      "inherits": [ "macos", "vcpkg" ]
+    },
+    {
+      "name": "windows-msvc-vcpkg",
+      "displayName": "Windows, MSVC (SDL3 from vcpkg)",
+      "inherits": [ "windows-msvc", "vcpkg" ]
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux-gcc", "configurePreset": "linux-gcc" },
+    { "name": "linux-clang", "configurePreset": "linux-clang" },
+    { "name": "macos", "configurePreset": "macos" },
+    { "name": "windows-msvc", "configurePreset": "windows-msvc", "configuration": "Debug" },
+    { "name": "linux-gcc-vcpkg", "configurePreset": "linux-gcc-vcpkg" },
+    { "name": "linux-clang-vcpkg", "configurePreset": "linux-clang-vcpkg" },
+    { "name": "macos-vcpkg", "configurePreset": "macos-vcpkg" },
+    { "name": "windows-msvc-vcpkg", "configurePreset": "windows-msvc-vcpkg", "configuration": "Debug" }
+  ],
+  "testPresets": [
+    { "name": "test-base", "hidden": true, "output": { "outputOnFailure": true }, "execution": { "timeout": 180 } },
+    { "name": "linux-gcc", "configurePreset": "linux-gcc", "inherits": "test-base" },
+    { "name": "linux-clang", "configurePreset": "linux-clang", "inherits": "test-base" },
+    { "name": "macos", "configurePreset": "macos", "inherits": "test-base" },
+    { "name": "windows-msvc", "configurePreset": "windows-msvc", "inherits": "test-base", "configuration": "Debug" },
+    { "name": "linux-gcc-vcpkg", "configurePreset": "linux-gcc-vcpkg", "inherits": "test-base" },
+    { "name": "linux-clang-vcpkg", "configurePreset": "linux-clang-vcpkg", "inherits": "test-base" },
+    { "name": "macos-vcpkg", "configurePreset": "macos-vcpkg", "inherits": "test-base" },
+    { "name": "windows-msvc-vcpkg", "configurePreset": "windows-msvc-vcpkg", "inherits": "test-base", "configuration": "Debug" }
+  ]
+}
