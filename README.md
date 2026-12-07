@@ -3,12 +3,15 @@
 A fast-compiling, game-ready replacement for the parts of the C++ standard library a game uses.
 
 - **`oat`** (core, no dependencies): containers, memory, strings, algorithms, errors.
-- **`oat_os`** (over SDL3): threads, jobs, files, paths, time, library loading.
-- **`oat_net`** (over SDL3_net): TCP and UDP sockets, address resolution.
+- **An OS backend**: threads, jobs, files, paths, time, library loading, behind one header, `<oat/os.h>`. A program links exactly one:
+  - **`oat_os`** (the `sdl3` backend, over SDL3), for games, on Linux, macOS and Windows.
+  - **`oat_posix`** (the `posix` backend, no dependencies), for headless servers on Linux and macOS. It adds non-blocking TCP sockets and a `poll` loop in `<oat/posix.h>`.
+- **`oat_tui`** (needs only the core): a terminal UI that does no I/O. Cells, a diffing renderer, layout, widgets, an input parser, terminal capability detection, and images through Kitty graphics, Sixel or half blocks.
+- **`oat_net`** (over SDL3_net, with the `sdl3` backend): TCP and UDP sockets, address resolution.
 
-Each is a static library made of one umbrella header and one unity `.cpp`. Templates are thin typed wrappers; growth, rehashing and formatting live in non-template code that compiles once and is optimized even in your debug build. No SDL header is ever included from an oat header.
+Each is a static library made of one umbrella header and one unity `.cpp`. Templates are thin typed wrappers; growth, rehashing and formatting live in non-template code that compiles once and is optimized even in your debug build. No SDL or system header is ever included from an oat header, and the OS headers read the same for both backends, so code above `<oat/os.h>` compiles unchanged against either.
 
-C++23, exceptions and RTTI off, desktop only (Linux, macOS, Windows).
+C++23, exceptions and RTTI off, Linux, macOS and Windows.
 
 ## Using it
 
@@ -20,6 +23,48 @@ oat_enable_lint(game ${CMAKE_SOURCE_DIR}/src)
 ```
 
 With the umbrella headers in the precompiled header, game sources include nothing. `examples/consumer` is a complete project set up this way.
+
+Every library also has a namespaced name, which is what an installed oat exports, so a project written against one works with the other:
+
+| Target | Also | Built when | Default |
+| --- | --- | --- | --- |
+| `oat` | `oat::core` | always | |
+| `oat_os` | `oat::sdl3` | `OAT_BUILD_OS` | `ON` |
+| `oat_posix` | `oat::posix` | `OAT_BUILD_POSIX` | `OFF` |
+| `oat_tui` | `oat::tui` | `OAT_BUILD_TUI` | `OFF` |
+| `oat_net` | `oat::net` | `OAT_BUILD_NET` | `OFF` |
+
+A server links the posix backend instead of SDL3:
+
+```cmake
+set(OAT_BUILD_OS OFF)
+set(OAT_BUILD_POSIX ON)
+set(OAT_BUILD_TUI ON)
+add_subdirectory(third_party/oat)
+target_link_libraries(server PRIVATE oat::core oat::posix oat::tui)
+```
+
+Both backends can be built in one tree, which is how oat's own tests run the same sources against each. Linking both into one target is refused by CMake (`INTERFACE_OAT_OS_BACKEND ... does not agree`); past CMake it would be a duplicate-symbol link error, because both define all of `oat::os`.
+
+### Installed, or from vcpkg
+
+`cmake --install` gives a CMake package with the same targets, and `oat_enable_lint`:
+
+```cmake
+find_package(oat CONFIG REQUIRED)          # or: COMPONENTS core posix tui
+target_link_libraries(server PRIVATE oat::core oat::posix oat::tui)
+```
+
+For vcpkg there is an overlay port in `packaging/vcpkg/ports/oat`, made to be copied into another repository. Its features are `sdl3`, `posix` (not on Windows) and `tui`; with none, it installs the core alone.
+
+```jsonc
+// vcpkg-configuration.json
+{ "overlay-ports": ["ports"] }             // the directory that holds oat/
+// vcpkg.json
+{ "dependencies": [{ "name": "oat", "features": ["posix", "tui"] }] }
+```
+
+Inside an oat checkout the port builds that checkout; anywhere else it downloads the release it pins. `tests/vcpkg_consumer` is a complete project that uses it, and CI builds it on all three platforms.
 
 ```cpp
 using namespace oat;
@@ -45,14 +90,19 @@ enemies.free(h);
 
 | Option | Default | |
 | --- | --- | --- |
-| `OAT_BUILD_OS` | `ON` | Build `oat_os`. Needs SDL3 (`find_package(SDL3 CONFIG)`). |
-| `OAT_BUILD_NET` | `OFF` | Build `oat_net`. Needs SDL3_net. |
+| `OAT_BUILD_OS` | `ON` | Build `oat_os`, the `sdl3` backend. Needs SDL3 (`find_package(SDL3 CONFIG)`). |
+| `OAT_BUILD_POSIX` | `OFF` | Build `oat_posix`, the `posix` backend. Linux and macOS; configuring it on Windows stops with an error. |
+| `OAT_BUILD_TUI` | `OFF` | Build `oat_tui`. |
+| `OAT_BUILD_NET` | `OFF` | Build `oat_net`. Needs SDL3_net and `OAT_BUILD_OS`. |
+| `OAT_INSTALL` | top-level only | Install rules and the CMake package. |
 | `OAT_BUILD_TESTS` | top-level only | Tests, compile-fail tests, lint tests. |
 | `OAT_BUILD_EXAMPLES` | top-level only | The sample consumer. |
 | `OAT_BUILD_BENCH` | `OFF` | Benchmarks; downloads EASTL unless `OAT_BENCH_EASTL=OFF`. |
 | `OAT_OPTIMIZE_IN_DEBUG` | `ON` | Build the oat libraries with `-O2` in Debug (GCC, Clang). |
 | `OAT_SANITIZE` | empty | `address,undefined` or `thread`, for a top-level build. |
 | `OAT_WERROR` | `OFF` | Warnings as errors for oat and its tests. |
+
+`CMakePresets.json` has a preset per platform (`linux-gcc`, `linux-clang`, `macos`, `windows-msvc`) that builds everything the platform supports, with SDL3 found through `CMAKE_PREFIX_PATH`, and a `-vcpkg` variant of each that takes SDL3 from the `vcpkg.json` at the root through `$VCPKG_ROOT`. CLion and Visual Studio pick them up as they are.
 
 The exception and RTTI flags are `PUBLIC`, so everything that links oat builds the same way. On MSVC, remove `/EHsc` from `CMAKE_CXX_FLAGS` in your top-level project (oat does this itself when it is the top-level project).
 
