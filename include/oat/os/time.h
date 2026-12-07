@@ -5,8 +5,8 @@
 
 namespace oat::os {
 
-// Monotonic nanoseconds since the process started using SDL. For measuring
-// intervals; unrelated to the time of day.
+// Monotonic nanoseconds from an arbitrary starting point (process start on
+// sdl3, boot on posix). For measuring intervals; unrelated to the time of day.
 u64 now_ns();
 
 void sleep_ns(u64 ns);

@@ -15,7 +15,7 @@ TEST(os_init) {
   CHECK(os::init().has_value()); // calling it again is fine
 }
 
-#if OAT_DEBUG
+#if OAT_DEBUG && defined(OAT_TEST_BACKEND_SDL3)
 TEST(os_sdl_memory_is_tracked) {
   // An SDL object allocated now shows up in oat's heap statistics.
   HeapStats before = heap_stats();

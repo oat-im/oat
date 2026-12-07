@@ -1,4 +1,4 @@
-#include "os_internal.h"
+#include "sdl3_internal.h"
 
 namespace oat::os {
 

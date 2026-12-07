@@ -1,7 +1,7 @@
 // oat_net: a thin wrapper over SDL3_net.
 #include <oat/net.h>
 
-#include "os/os_internal.h"
+#include "os/sdl3/sdl3_internal.h"
 
 #include <SDL3_net/SDL_net.h>
 

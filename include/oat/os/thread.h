@@ -3,17 +3,18 @@
 
 #include "../base.h"
 
-struct SDL_Thread;
-struct SDL_Mutex;
-struct SDL_Condition;
-struct SDL_Semaphore;
-
 namespace oat::os {
+
+// Defined by the backend.
+struct ThreadHandle;
+struct MutexHandle;
+struct CondVarHandle;
+struct SemaphoreHandle;
 
 struct Thread {
   using Fn = i32 (*)(void* ctx);
 
-  SDL_Thread* handle = nullptr;
+  ThreadHandle* handle = nullptr;
 
   // `name` shows up in debuggers and profilers.
   [[nodiscard]] static Result<Thread> start(const char* name, Fn fn, void* ctx);
@@ -25,7 +26,7 @@ struct Thread {
 
 // Not recursive-safe by contract: do not lock a Mutex the thread already holds.
 struct Mutex {
-  SDL_Mutex* handle = nullptr;
+  MutexHandle* handle = nullptr;
 
   static Mutex create();
   void destroy();
@@ -44,7 +45,7 @@ struct MutexLock {
 };
 
 struct CondVar {
-  SDL_Condition* handle = nullptr;
+  CondVarHandle* handle = nullptr;
 
   static CondVar create();
   void destroy();
@@ -58,7 +59,7 @@ struct CondVar {
 };
 
 struct Semaphore {
-  SDL_Semaphore* handle = nullptr;
+  SemaphoreHandle* handle = nullptr;
 
   static Semaphore create(u32 initial_value);
   void destroy();
