@@ -11,5 +11,6 @@
 #include "tui/kitty.cpp"
 #include "tui/sixel.cpp"
 #include "tui/terminal.cpp"
+#include "tui/placement.cpp"
 #include "tui/input.cpp"
 #include "tui/detect.cpp"

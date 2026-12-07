@@ -64,6 +64,14 @@ void Terminal::destroy(Allocator& a) {
   back.destroy(a);
   out.free(a);
   flags.free(a);
+  for (TermImage& img : images) {
+    a.free(img.rgba, static_cast<usize>(img.w) * img.h * 4);
+    img.cells.free(a);
+  }
+  images.free(a);
+  placements.free(a);
+  free_placements.free(a);
+  freed_images.free(a);
 }
 
 void Terminal::resize(u16 cols, u16 rows, Allocator& a) {
@@ -203,8 +211,9 @@ void Terminal::end_frame(Allocator& a) {
   out.clear();
   emit_frame_begin(a);
   if (full_redraw && caps.graphics == Graphics::Kitty) emit_delete_all(a);
+  prepare_placements(a);
   emit_text_diff(a);
-  // Image placements are emitted here.
+  emit_placements(a);
   emit_style_reset(a);
   emit_cursor(a);
   emit_frame_end(a);
