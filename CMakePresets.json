@@ -48,10 +48,8 @@
     },
     {
       "name": "windows-msvc",
-      "displayName": "Windows, MSVC (SDL3 from CMAKE_PREFIX_PATH)",
+      "displayName": "Windows, MSVC with the newest Visual Studio installed (SDL3 from CMAKE_PREFIX_PATH)",
       "inherits": "base",
-      "generator": "Visual Studio 17 2022",
-      "architecture": "x64",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {

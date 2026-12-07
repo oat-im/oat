@@ -58,6 +58,33 @@ struct SocketAddress {
 };
 
 // A numeric literal; anything with a ':' is IPv6.
+// inet_pton is looser on some systems than on others (macOS takes forms that
+// glibc refuses), so the shape of the literal is checked here first.
+static bool is_ipv4_literal(Str s) {
+  u32 fields = 0;
+  usize i = 0;
+  while (i < s.size()) {
+    usize start = i;
+    u32 value = 0;
+    while (i < s.size() && s[i] >= '0' && s[i] <= '9' && i - start < 3)
+      value = value * 10 + static_cast<u32>(s[i++] - '0');
+    usize digits = i - start;
+    if (digits == 0 || value > 255 || (digits > 1 && s[start] == '0')) return false;
+    ++fields;
+    if (i == s.size()) break;
+    if (s[i] != '.' || ++i == s.size()) return false;
+  }
+  return fields == 4;
+}
+
+static bool is_ipv6_shaped(Str s) {
+  for (char c : s) {
+    bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+    if (!hex && c != ':' && c != '.') return false; // no zone ("%eth0"), no spaces
+  }
+  return true;
+}
+
 static Result<SocketAddress> parse_address(Str address, u16 port) {
   char text[64];
   if (address.size() >= sizeof(text))
@@ -70,14 +97,14 @@ static Result<SocketAddress> parse_address(Str address, u16 port) {
     sockaddr_in6* in6 = reinterpret_cast<sockaddr_in6*>(&out.storage);
     in6->sin6_family = AF_INET6;
     in6->sin6_port = htons(port);
-    if (inet_pton(AF_INET6, text, &in6->sin6_addr) != 1)
+    if (!is_ipv6_shaped(address) || inet_pton(AF_INET6, text, &in6->sin6_addr) != 1)
       return fail(Error::InvalidArgument, "not a numeric IPv4 or IPv6 address");
     out.size = sizeof(sockaddr_in6);
   } else {
     sockaddr_in* in4 = reinterpret_cast<sockaddr_in*>(&out.storage);
     in4->sin_family = AF_INET;
     in4->sin_port = htons(port);
-    if (inet_pton(AF_INET, text, &in4->sin_addr) != 1)
+    if (!is_ipv4_literal(address) || inet_pton(AF_INET, text, &in4->sin_addr) != 1)
       return fail(Error::InvalidArgument, "not a numeric IPv4 or IPv6 address");
     out.size = sizeof(sockaddr_in);
   }

@@ -2,6 +2,7 @@
 # oat_rejects_two_backends with -DOAT_ROOT=<the oat source directory>.
 cmake_minimum_required(VERSION 3.29)
 project(oat_two_backends CXX)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 set(OAT_BUILD_OS ON)
 set(OAT_BUILD_POSIX ON)

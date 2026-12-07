@@ -186,7 +186,13 @@ TEST(posix_socket_peer_close_is_hangup_then_end_of_stream) {
   posix::close(c.client);
   c.client = -1;
 
+  // The data can become readable a moment before the close does; poll is
+  // level-triggered, so asking again until the hang-up shows loses nothing.
   posix::Event e = wait_for(c.server, posix::Interest::Read);
+  for (u64 start = os::now_ns(); !e.hangup && os::now_ns() - start < 5000 * MS;) {
+    os::sleep_ns(MS);
+    e = wait_for(c.server, posix::Interest::Read);
+  }
   CHECK(e.fd == c.server && e.tag == 7);
   CHECK(e.hangup && e.readable);
   u8 buf[10];
@@ -262,9 +268,16 @@ TEST(posix_socket_listen_addresses) {
     std::printf("  (no IPv6 on this system: IPv6 literals not tested)\n");
   }
 
-  for (Str bad : {"localhost", "1.2.3", "256.0.0.1", "::g", "127.0.0.1 ", "fe80::1%nope"}) {
-    CHECK(posix::listen_tcp(bad, 0).error() == Error::InvalidArgument);
-    CHECK(posix::connect_tcp(bad, 80).error() == Error::InvalidArgument);
+  for (const char* bad : {"localhost", "1.2.3", "256.0.0.1", "01.2.3.4", "1.2.3.4.5", "1..3.4",
+                          "0x7f.0.0.1", "::g", "127.0.0.1 ", "fe80::1%nope", ":::"}) {
+    Result<int> listener = posix::listen_tcp(bad, 0);
+    Result<int> client = posix::connect_tcp(bad, 80);
+    bool refused = !listener && listener.error() == Error::InvalidArgument && !client &&
+                   client.error() == Error::InvalidArgument;
+    CHECK(refused);
+    if (!refused) std::printf("  accepted as an address: \"%s\"\n", bad);
+    if (listener) posix::close(*listener);
+    if (client) posix::close(*client);
   }
   CHECK(posix::connect_tcp("", 80).error() == Error::InvalidArgument);
 }
