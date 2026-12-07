@@ -118,7 +118,7 @@ def ring():
 # ----------------------------------------------------------------- chapter 3
 
 def map_probe():
-    f = Figure("core-map-probe", 960, 470, "Linear probing: a key goes to its home slot or the next free one after it, "
+    f = Figure("core-map-probe", 960, 440, "Linear probing: a key goes to its home slot or the next free one after it, "
                "a lookup walks the same way, and removing a key shifts the ones after it back")
     f.add(f.text(40, 54, "Where a key goes", 26, weight=700),
           f.text(920, 52, "Map<Str, u32> with 8 slots", 16, "tx2", "mono", anchor="end"))
@@ -160,7 +160,7 @@ def map_probe():
             out += f.arrow(cells.cx(a), top + h + 8, cells.cx(b), top + h + 8, "matcha" if back else "honey",
                            bend=30 if back else -30, label=label, label_dy=34, label_color="tx2")
         assert len(sentence) <= 76, sentence
-        out += caption(f, 432, i + 1, sentence)
+        out += caption(f, 402, i + 1, sentence)
         frames.append(out)
     f.add(f.steps(frames, seconds, rest=2))
     return f
@@ -260,11 +260,11 @@ def intern():
 # ----------------------------------------------------------------- chapter 6
 
 def pool_generation():
-    f = Figure("core-pool-generation", 960, 500, "A pool slot counts how often it has been emptied; a handle resolves "
+    f = Figure("core-pool-generation", 960, 524, "A pool slot counts how often it has been emptied; a handle resolves "
                "only while its generation matches the slot's, so a handle to a removed element stops working")
     f.add(f.text(40, 54, "How a handle goes stale", 26, weight=700),
           f.text(920, 52, "Pool<Enemy> enemies", 16, "tx2", "mono", anchor="end"))
-    seconds, left, cw, top = 4.0, 255, 150, 128
+    seconds, left, cw, top, hy = 4.0, 255, 150, 152, 356
     plan = [
         ("enemies.get(m.target)", ["bat", "slime", ""], ["used", "matcha", "empty"], [1, 1, 1], None, False,
          "The handle says slot 1, generation 1. The slot agrees: get() returns the slime."),
@@ -273,11 +273,12 @@ def pool_generation():
         ("enemies.get(m.target)", ["bat", "", ""], ["used", "freed", "empty"], [1, 2, 1], None, False,
          "The handle still says generation 1. 1 is not 2: get() returns nullptr."),
         ("enemies.add(ghost, h)", ["bat", "ghost", ""], ["used", "hi", "empty"], [1, 2, 1], None, True,
-         "A new enemy takes slot 1. Its handle carries generation 2; the old one stays stale."),
+         "A new enemy takes slot 1. Its handle says generation 2; the old one stays stale."),
     ]
     frames = []
     for i, (call, values, states, gens, bumped, ghost, sentence) in enumerate(plan):
-        out = f.code(40, 104, call + ";", 18)
+        assert len(sentence) <= 80, sentence
+        out = f.code(40, 102, call + ";", 18)
         slots = f.cells(left, top, values, w=cw, h=56, states=states, index=["slot 0", "slot 1", "slot 2"], font="sans")
         gen_states = ["used"] * 3
         if bumped is not None:
@@ -287,19 +288,19 @@ def pool_generation():
         out += slots + gen
         live = i == 0
         colour = "matcha" if live else "berry"
-        old = f.cells(110, 330, [1, 1], widths=[90, 130], index=["index", "generation"],
+        old = f.cells(110, hy, [1, 1], widths=[90, 130], index=["index", "generation"],
                       states=["used", "matcha" if live else "berry"])
-        out += old + f.text(110, 304 - 22, "the missile's handle", 16, "tx2")
+        out += old + f.text(old.mx, hy + 48 + 28, "the missile's handle", 16, "tx2", anchor="middle")
         if i != 1:
-            out += f.arrow(old.mx + 40, old.top - 30, slots.cx(1) - 24, top + 100, colour, dashed=not live,
-                           label="match" if live else "1 is not 2: nullptr", label_dx=-78 if live else -100, label_dy=10,
-                           label_color="ink")
+            out += f.arrow(old.x + 155, hy - 30, slots.cx(1) - 24, top + 102, colour, dashed=not live,
+                           label="match" if live else "1 is not 2: nullptr", label_dx=-64 if live else -112,
+                           label_dy=10, label_color="ink")
         if ghost:
-            new = f.cells(640, 330, [1, 2], widths=[90, 130], index=["index", "generation"], states=["used", "matcha"])
-            out += new + f.text(640, 304 - 22, "the ghost's handle", 16, "tx2")
-            out += f.arrow(new.mx - 40, new.top - 30, slots.cx(1) + 24, top + 100, "matcha", label="match",
-                           label_dx=62, label_dy=10, label_color="ink")
-        out += caption(f, 462, i + 1, sentence)
+            new = f.cells(640, hy, [1, 2], widths=[90, 130], index=["index", "generation"], states=["used", "matcha"])
+            out += new + f.text(new.mx, hy + 48 + 28, "the ghost's handle", 16, "tx2", anchor="middle")
+            out += f.arrow(new.x + 115, hy - 30, slots.cx(1) + 24, top + 102, "matcha", label="match",
+                           label_dx=72, label_dy=10, label_color="ink")
+        out += caption(f, 486, i + 1, sentence)
         frames.append(out)
     f.add(f.steps(frames, seconds))
     return f

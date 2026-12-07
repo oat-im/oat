@@ -2,7 +2,7 @@
 
 Run the same model, update and view without `Application`: in a test that needs no terminal, or for a user at the far end of a connection.
 
-`Application` is a convenience for one case, the terminal the program was started in. Underneath it are three pieces that do no input or output of their own. This chapter wires them by hand. It assumes the whole guide so far, and [Memory is an argument](../2-thinking/01-memory-is-an-argument.md) for the callback convention.
+`Application` is a convenience for one case, the terminal the program was started in. Underneath it are three pieces that do no input or output of their own. This chapter wires them by hand. It assumes the guide so far.
 
 <!-- prelude
 using namespace oat::tui;
@@ -215,6 +215,7 @@ struct Session {
   Input input;
   Detect detect;
   Model model;
+  bool ready = false; // detect has finished and term has its caps
 };
 
 static void handle(Session& s, u64 now_ns) {
@@ -233,7 +234,10 @@ void session_bytes(Session& s, Span<const u8> bytes, u64 now_ns) {
 void session_frame(Session& s, u64 now_ns, Allocator& a) {
   s.input.flush(now_ns); // a lone Esc that has waited long enough
   handle(s, now_ns);
-  if (s.detect.poll(now_ns) && s.term.caps != s.detect.caps) s.term.set_caps(s.detect.caps);
+  if (!s.ready && s.detect.poll(now_ns)) {
+    s.ready = true;
+    s.term.set_caps(s.detect.caps);
+  }
   view(s.model, s.term.begin_frame());
   s.term.end_frame(a);
 }

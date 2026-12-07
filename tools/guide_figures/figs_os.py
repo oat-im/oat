@@ -44,7 +44,7 @@ def backends():
 
 
 def atomic_write():
-    f = Figure("os-atomic-write", 960, 500, "write_entire_file writes a temporary file, forces it to disk, then renames "
+    f = Figure("os-atomic-write", 960, 450, "write_entire_file writes a temporary file, forces it to disk, then renames "
                "it over the target, so the path always names a complete file")
     f.add(f.text(40, 54, "A save that is never half written", 26, weight=700),
           f.code(920 - 39 * 9.6, 52, 'os::write_entire_file(save, "level 4");', 16),
@@ -77,14 +77,14 @@ def atomic_write():
                  + name(name_b, "slot1.sav.tmp") + data(data_b, "level 4", "honey", "whole, on disk")
                  + link(name_b, data_b, "honey"))
     # 4: the rename swaps the name over
-    steps.append(name(name_a, "slot1.sav") + f.cells(data_a[0], data_a[1], ["level 3"], h=60, widths=[220], states=["freed"], size=17)
+    steps.append(name(name_a, "slot1.sav") + f.cells(data_a[0], data_a[1], ["level 3"], h=60, widths=[220], states=["freed"], size=17, shadow=False)
                  + data(data_b, "level 4", "matcha", "whole")
                  + f.arrow(name_a[0] + name_a[2] + 4, name_a[1] + 26, data_b[0] - 4, data_b[1] + 30, "matcha"))
     sentences = ["Before: the name slot1.sav leads to the old save.",
                  "The new contents go into a second file. The save is not touched.",
                  "That file is forced onto the disk. This is the slow step.",
                  "One rename moves the name across. The old contents are let go."]
-    f.add(f.steps([s + caption(f, 452, i + 1, sentences[i]) for i, s in enumerate(steps)], 3.4))
+    f.add(f.steps([s + caption(f, 404, i + 1, sentences[i]) for i, s in enumerate(steps)], 3.4))
     f.add(f.note(690, 150, 230, ["Before the rename,", "slot1.sav is level 3.", "After it, level 4.", "Never half of either."],
                  "sky", title="If the power fails"))
     return f

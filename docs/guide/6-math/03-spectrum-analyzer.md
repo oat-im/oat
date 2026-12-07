@@ -28,7 +28,7 @@ static f32 levels[64], peaks[64];
 
 ```cpp
 f32 bands[64];
-log_bands(mags, 48000, 55, 14080, bands);  // magnitudes, sample rate, lowest Hz, highest Hz
+log_bands(mags, 48000, 55, 14080, bands);  // spectrum, sample rate, from Hz, to Hz
 to_levels(bands, -60);
 ```
 
@@ -85,7 +85,8 @@ static constexpr u32 HISTORY = 48;  // spectra the waterfall remembers: two seco
 static constexpr f32 RATE = 48000;  // samples per second
 static constexpr f32 LO_HZ = 55, HI_HZ = 14080;
 static constexpr f32 TAU = 6.2831853f;
-static constexpr Color DIM = Color::rgb(140, 135, 115), HONEY = Color::rgb(226, 174, 104);
+static constexpr Color DIM = Color::rgb(140, 135, 115);
+static constexpr Color HONEY = Color::rgb(226, 174, 104);
 
 struct Model {
   bool quit = false;
@@ -110,8 +111,8 @@ static void synthesize(Model& m) {
   static const f32 LOUDNESS[4] = {0.5f, 0.4f, 0.15f, 0.1f};
   for (u32 i = 0; i < N; ++i, ++m.sample) {
     f32 seconds = static_cast<f32>(m.sample) / RATE;
-    f32 note = TUNE[(m.sample / 24000) % 6];              // a new note every half second
-    f32 siren = 4000 * exp2f(sinf(seconds * 0.9f));       // between 2 and 8 kHz
+    f32 note = TUNE[(m.sample / 24000) % 6];         // a new note every half second
+    f32 siren = 4000 * exp2f(sinf(seconds * 0.9f));  // between 2 and 8 kHz
     f32 hz[4] = {110, note, 2 * note, siren};
     f32 v = 0.02f * (m.rng.next_f32() - 0.5f);
     for (u32 s = 0; s < 4; ++s) {
@@ -166,8 +167,8 @@ static void view(const Model& m, Buffer& f) {
   u16 bar = static_cast<u16>(columns / BANDS);       // columns per band, at least 1
   Rect page = centered(screen, static_cast<u16>(bar * BANDS + 2), screen.h);
 
-  Constraint heights[] = {Constraint::fixed(1), Constraint::fill(2), Constraint::fill(3),
-                          Constraint::fixed(1)};
+  Constraint heights[] = {Constraint::fixed(1), Constraint::fill(2),
+                          Constraint::fill(3), Constraint::fixed(1)};
   Rect rows[4];
   split(page, Direction::Vertical, heights, rows);
   f.put(rows[0].x, rows[0].y, " analyzer   48 kHz, 55 Hz to 14 kHz",
@@ -183,9 +184,12 @@ static void view(const Model& m, Buffer& f) {
   bars.gap = 0;
   bars.peak = Color::rgb(240, 236, 224);
   draw_spectrum(f, inner[0], bars);
-  static const Str OCTAVES[] = {"55", "110", "220", "440", "880", "1.8k", "3.5k", "7k"};
-  for (u32 o = 0; o < 8; ++o)
-    f.put(static_cast<u16>(inner[1].x + o * 8 * bar), inner[1].y, OCTAVES[o], Style{DIM, Color{}, 0});
+  static const Str OCTAVES[] = {"55",  "110",  "220",  "440",
+                                "880", "1.8k", "3.5k", "7k"};
+  for (u32 o = 0; o < 8; ++o) {
+    u16 x = static_cast<u16>(inner[1].x + o * 8 * bar);  // 8 bands to the octave
+    f.put(x, inner[1].y, OCTAVES[o], Style{DIM, Color{}, 0});
+  }
 
   HeatmapData fall;
   fall.values = m.waterfall;

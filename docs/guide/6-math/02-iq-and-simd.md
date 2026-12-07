@@ -23,7 +23,8 @@ static constexpr f32 TAU = 6.2831853f;
 Complex v(0.6f, 0.8f);                    // I = 0.6, Q = 0.8
 f32 length = hypotf(v.real(), v.imag());  // 1: its distance from the centre
 f32 angle = atan2f(v.imag(), v.real());   // 0.927 radians: how far round it is
-Complex turned = v * Complex(cosf(TAU / 4), sinf(TAU / 4));  // a quarter turn anticlockwise
+Complex quarter(cosf(TAU / 4), sinf(TAU / 4));  // the point a quarter turn round
+Complex turned = v * quarter;             // v, a quarter turn anticlockwise
 Complex twice = v + v;
 ```
 
@@ -81,14 +82,17 @@ int main() {
   OAT_DEFER(fft.destroy(h));
 
   Complex iq[N];
-  for (u32 i = 0; i < N; ++i) iq[i] = tone(0.5f, -30'000, i) + tone(0.2f, 100'000, i);
+  for (u32 i = 0; i < N; ++i) {
+    iq[i] = tone(0.5f, -30'000, i) + tone(0.2f, 100'000, i);
+  }
 
   Complex work[N];
   f32 mags[N];   // N of them, not N / 2
   spectrum_iq(fft, iq, Window::Hann, work, mags);
 
   for (u32 k = 1; k + 1 < N; ++k) {
-    if (mags[k] < 0.05f || mags[k] <= mags[k - 1] || mags[k] < mags[k + 1]) continue;
+    bool peak = mags[k] > 0.05f && mags[k] > mags[k - 1] && mags[k] >= mags[k + 1];
+    if (!peak) continue;
     f32 offset_khz = (static_cast<f32>(k) - N / 2) * RATE / N / 1000;
     printf("out[%u]  %+4.0f kHz  %.2f MHz  amplitude %.2f\n", k, offset_khz,
            CENTRE_MHZ + offset_khz / 1000, mags[k]);
@@ -132,17 +136,21 @@ int main() {
   OAT_DEFER(fft.destroy(h));
 
   Complex iq[N];
-  for (u32 i = 0; i < N; ++i) iq[i] = tone(0.5f, -30'000, i) + tone(0.2f, 100'000, i);
+  for (u32 i = 0; i < N; ++i) {
+    iq[i] = tone(0.5f, -30'000, i) + tone(0.2f, 100'000, i);
+  }
 
   fft.forward(iq);   // in place: iq now holds bins, not samples
-  printf("bin 100 has length %.1f, bin %u has length %.1f\n", length(iq[100]), N - 30,
-         length(iq[N - 30]));
+  printf("bin 100 has length %.1f, bin %u has length %.1f\n", length(iq[100]),
+         N - 30, length(iq[N - 30]));
 
   iq[100] = Complex(0, 0);   // silence +100 kHz
   fft.inverse(iq);           // bins back to samples
 
   f32 worst = 0;
-  for (u32 i = 0; i < N; ++i) worst = fmaxf(worst, length(iq[i] - tone(0.5f, -30'000, i)));
+  for (u32 i = 0; i < N; ++i) {
+    worst = fmaxf(worst, length(iq[i] - tone(0.5f, -30'000, i)));
+  }
   printf("what is left differs from the first station alone by %s\n",
          worst < 0.0001f ? "less than 0.0001" : "too much");
   return 0;
@@ -234,7 +242,7 @@ static os::JobSystem jobs;
 Fft fft = Fft::create(4096, h);
 Blocks blocks = {&fft, recording};
 u32 count = static_cast<u32>(recording.size() / fft.n);
-jobs.parallel_for(count, 4, transform_blocks, &blocks);  // returns when all are done
+jobs.parallel_for(count, 4, transform_blocks, &blocks);  // returns when all is done
 fft.destroy(h);
 ```
 

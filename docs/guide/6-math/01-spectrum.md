@@ -66,7 +66,8 @@ int main() {
 
   for (u32 k = 1; k + 1 < N / 2; ++k) {
     bool peak = mags[k] > 0.05f && mags[k] > mags[k - 1] && mags[k] >= mags[k + 1];
-    if (peak) printf("bin %3u  %6.1f Hz  amplitude %.2f\n", k, k * RATE / N, mags[k]);
+    if (!peak) continue;
+    printf("bin %3u  %6.1f Hz  amplitude %.2f\n", k, k * RATE / N, mags[k]);
   }
   return 0;
 }
@@ -128,12 +129,14 @@ int main() {
 
   Complex work[N];
   f32 mags[N / 2];
-  const Window windows[] = {Window::None, Window::Hann, Window::Hamming, Window::Blackman};
+  const Window windows[] = {Window::None, Window::Hann, Window::Hamming,
+                            Window::Blackman};
   const char* names[] = {"None", "Hann", "Hamming", "Blackman"};
   printf("window    loud tone reads  quiet tone reads\n");
   for (u32 w = 0; w < 4; ++w) {
     spectrum(fft, samples, windows[w], work, mags);
-    printf("%-9s %10.2f %17.4f\n", names[w], mags[65], mags[84]);  // 508 Hz and 656 Hz
+    // Bin 65 is 508 Hz, the nearest to the loud tone; bin 84 is 656.25 Hz exactly.
+    printf("%-9s %10.2f %17.4f\n", names[w], mags[65], mags[84]);
   }
   return 0;
 }
@@ -176,7 +179,7 @@ using namespace oat::math;
 ```cpp
 f32 loud = decibels(0.8f);     // -1.9
 f32 quiet = decibels(0.003f);  // -50.5
-f32 silent = decibels(0);      // -120: the floor, because the logarithm of 0 is no number
+f32 silent = decibels(0);      // -120: the floor, as 0 has no logarithm
 
 f32 levels[4] = {1.0f, 0.1f, 0.01f, 0.001f};
 to_levels(levels, -60);        // now 1, 0.667, 0.333, 0
