@@ -128,11 +128,12 @@ jobs:
       - name: Install and use the CMake package
         shell: bash
         run: |
-          cmake --install build/${{ matrix.preset }} --config Debug --prefix $PWD/oat-install
+          root=$(cygpath -m "$PWD" 2>/dev/null || echo "$PWD")   # D:/... on Windows: a list of paths is not converted
+          cmake --install build/${{ matrix.preset }} --config Debug --prefix $root/oat-install
           if [ "${{ matrix.preset }}" = "linux-gcc" ]; then export CXX=g++-14; fi
           if [ "${{ matrix.preset }}" = "linux-clang" ]; then export CXX=clang++-19; fi
           cmake -S tests/vcpkg_consumer -B build-package -DCMAKE_BUILD_TYPE=Debug \
-                "-DCMAKE_PREFIX_PATH=$PWD/oat-install;$PWD/sdl-install"
+                "-DCMAKE_PREFIX_PATH=$root/oat-install;$root/sdl-install"
           cmake --build build-package --config Debug
           export PATH="$PWD/sdl-install/bin:$PATH"
           export LD_LIBRARY_PATH="$PWD/sdl-install/lib:$LD_LIBRARY_PATH"
