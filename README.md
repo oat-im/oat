@@ -238,19 +238,32 @@ In `debug/`, covering `Array`, `FixedArray`, `RingBuffer`, `Map`, `Set`, `StrBuf
 
 ## Status
 
-What has been run, and where. Linux and Windows results are from CI (`.github/workflows/ci.yml`); macOS was also run locally.
+What has been run, and where. Results are from CI (`.github/workflows/ci.yml`) unless marked; the first release's macOS results were also run locally.
 
 | | macOS (Apple Clang) | Linux (GCC 14, Clang 19) | Windows (MSVC) |
 | --- | --- | --- | --- |
-| Build warning-free (`-Werror` / `/WX`), all three libraries | yes | yes | yes |
-| All tests, Debug; core tests also in Release | yes | yes | yes |
-| ASan and UBSan | yes (local) | yes | n/a |
-| TSan (threads, jobs) | yes (local) | yes | n/a |
+| Build warning-free (`-Werror` / `/WX`): core, `sdl3`, `tui`, `net`, the examples | yes | yes | yes |
+| Build warning-free: `posix` | yes | yes | refused, by design |
+| All tests, Debug; core and tui tests also in Release | yes | yes | yes |
+| The OS tests against both backends | yes | yes | `sdl3` only |
+| Sockets and poll loop (`oat_posix_net_tests`) | yes | yes | n/a |
+| `posix` with no SDL3 on the machine | yes | yes | n/a |
+| ASan and UBSan, every test executable | yes (local, first release) | yes | n/a |
+| TSan (threads, jobs, both backends; sockets) | yes (local, first release) | yes | n/a |
 | Lint on oat and the sample consumer | yes | yes | yes |
+| CMake package: install, then `find_package` from another project | yes | yes | yes |
+| vcpkg overlay port: `tests/vcpkg_consumer`, binary caching off | yes (`posix`, `tui`) | yes (`posix`, `tui`) | yes (`sdl3`, `tui`) |
+| `oat[posix]` and `OAT_BUILD_POSIX` refused with a clear message | n/a | n/a | yes |
+| `CMakePresets.json` | `macos` | `linux-gcc`, `linux-clang` | `windows-msvc`, `windows-msvc-vcpkg` |
+| `examples/tui_dashboard` builds | yes | yes | yes |
+| `examples/tui_dashboard` driven through a pseudo-terminal (scripted Kitty, Sixel, plain and silent terminals) | | yes (local) | |
+| `examples/tui_dashboard` in real terminals | not yet run | not yet run | not yet run |
 | Benchmarks against std and EASTL | yes | yes | yes |
-| Compile-time gate, baseline recorded | | yes (Clang 19) | |
+| Compile-time gate | | job runs (Clang 19); see below | |
 | LLDB visualizers | yes (local) | | |
 | GDB visualizers, natvis | | written, not yet run | written, not yet run |
+
+The compile-time gate compares against a baseline that CI records on the default branch. The posix, tui and packaging work changed no core header and no probe file, so the measured ratio is the same as before it.
 
 The benchmark tables above are from one Apple Silicon machine. The benchmarks CI job prints the same tables for each platform in its run summary; on hosted runners the map and debug-build results hold on all four compilers, and plain `push` at `-O2` is level with or ahead of `std` on Linux and MSVC.
 
@@ -261,13 +274,24 @@ Things verified against the plan's open questions:
 - SDL's file, time, thread and library functions work without `SDL_Init`; the tests never call it. `os::init()` only installs the allocator.
 - On Windows, paths over 260 characters fail unless long paths are enabled (found by CI), and a load of a file that is not a library can open a system dialog unless the application calls `SetErrorMode` (see `os/dylib.h`).
 - SDL3_net rejects empty datagrams; `UdpSocket::send` returns `InvalidArgument` for one, and for anything over the 65,507-byte UDP payload limit.
-- Error codes from `oat_os` are a best guess, because SDL only reports text: see the note at the top of `os/fs.h`.
+- Error codes from the `sdl3` backend are a best guess, because SDL only reports text: see the note at the top of `os/fs.h`.
 - SDL3_net has no call to read back the port chosen for port 0.
 - `hash_bytes` is wyhash (final version 4.3, public domain under The Unlicense), transcribed without changes and checked against the reference code on 120,000 random inputs plus fixed vectors in the tests. `hash_u64` is the splitmix64 finalizer. Nothing was ported from EASTL.
+- `std::chrono::file_clock::to_sys` is what the posix backend uses for `modified_ns`. In libc++ it is a header-inline template with no availability annotation, and the macOS CI job compiles it and passes the modified-time tests.
+- `user_data_dir` on the posix backend was matched against SDL 3.2's `SDL_GetPrefPath` source: `$XDG_DATA_HOME` or `$HOME/.local/share` on Linux, `~/Library/Application Support` on macOS, then `org/app/` (or `app/` alone), each directory created with mode 0700. On Linux both backends were run with the same arguments and gave the same path. Two deliberate differences: an `XDG_DATA_HOME` that is set but empty counts as unset (SDL reads out of bounds there), and a failed `mkdir` is returned as an error on macOS.
+- The posix backend takes its error codes from `errno`, except where the OS tests pin something else: `create_dirs` over a file is `AlreadyExists`, and opening a directory is `InvalidArgument` in every mode.
+- `inet_pton` on macOS accepts address forms that glibc refuses (found by CI), so `oat::posix` checks the shape of a literal itself before calling it. Linux reports a closed TCP peer to `poll` only through `POLLRDHUP`, which the poller asks for and reports as `hangup`.
+- The width table is generated from Unicode 18.0.0 (`EastAsianWidth.txt` and `DerivedGeneralCategory.txt` dated 2026-06-29, `emoji-data.txt` dated 2026-01-30). The files came from the unicode-org/unicodetools mirror on GitHub, whose development directory has already moved on to 19.0; unicode.org was not reachable from the machine that generated the table, so the release announcement itself was not read.
+- Colour depth: truecolor is assumed when a graphics protocol is detected. No Sixel- or Kitty-capable terminal was found that rejects `38;2` colours; xterm was checked in source (it renders them directly or maps them to its palette), the others from their documentation.
+- Windows Terminal answers `CSI 16 t` with `CSI 6 ; 20 ; 10 t` whatever the font, and lists `4` in its device attributes (read from its source, `adaptDispatch.cpp` and `SixelParser.cpp`, main branch). xterm.js with the image addon answers device attributes with `?62;4;9;22c` and reports the cell size when `enableSizeReports` is on; its Kitty support is described as alpha in its own README. Both reply strings are in the detection tests.
+- Kitty and Ghostty scale a placed image with linear filtering (read from both sources), which blurs pixel art; `scale_nearest` to the placement's pixel size first, as `examples/tui_dashboard` does.
+- A Sixel that ends exactly on the bottom screen row does not scroll the screen in Windows Terminal or in xterm.js's image addon, and both leave the cursor on the image's last row (read from both sources), so placements are not clipped at the bottom row. This has not been watched in a real terminal yet.
+- vcpkg enforces a feature's `"supports"` by itself: asking for `oat[posix]` on Windows stops with "oat[posix] is only supported on '!windows'". With `--allow-unsupported` the port's own check stops the build with "oat[posix] is unavailable on Windows; use oat[sdl3]". CI checks both.
+- GitHub's Windows runners now carry Visual Studio 2026 (MSVC 19.52), which builds everything warning-free; the Windows preset names no Visual Studio version for that reason.
 - Minimum compilers: GCC 14, Visual Studio 2022 17.8, and Clang 19 when Clang is used with libstdc++ (Clang 18 does not enable libstdc++'s `<expected>`). On GCC, `__has_trivial_destructor` is used where Clang and MSVC have `__is_trivially_destructible`.
 
 ## License
 
 oat is under the BSD 3-Clause license; see [LICENSE](LICENSE).
 
-SDL3 and SDL3_net are zlib-licensed and linked `PRIVATE`. EASTL (BSD 3-Clause) is fetched only for the benchmarks and is not part of oat.
+SDL3 and SDL3_net are zlib-licensed and linked `PRIVATE`. The width table in `src/tui/width_table.cpp` is derived from the Unicode Character Database, under the Unicode License. EASTL (BSD 3-Clause) is fetched only for the benchmarks and is not part of oat.
