@@ -84,12 +84,11 @@ A program links exactly one OS backend. Code written above `<oat/os.h>` compiles
 
 ```cmake
 add_subdirectory(third_party/oat)
-target_link_libraries(game PRIVATE oat::core oat::sdl3)
-target_precompile_headers(game PRIVATE <oat/oat.h> <oat/os.h>)
-oat_enable_lint(game ${CMAKE_SOURCE_DIR}/src)
+add_executable(game src/main.cpp)
+oat_use(game os LINT src)
 ```
 
-With the umbrella headers precompiled, game sources include nothing. [`examples/consumer`](examples/consumer) is a complete project set up this way.
+`oat_use` links `oat::core` and the libraries you name (`tui`, `math`, `net`, and `os` for the OS backend), precompiles their umbrella headers so game sources include nothing, and with `LINT` checks the sources in that directory on every build. The targets can also be linked by hand with `target_link_libraries`. [`examples/consumer`](examples/consumer) is a complete project set up this way.
 
 Only the core and the `sdl3` backend are built by default. A server turns the others on:
 
@@ -99,7 +98,7 @@ set(OAT_BUILD_POSIX ON)
 set(OAT_BUILD_TUI ON)
 set(OAT_BUILD_MATH ON)
 add_subdirectory(third_party/oat)
-target_link_libraries(server PRIVATE oat::core oat::posix oat::tui oat::math)
+oat_use(server os tui math LINT src)
 ```
 
 Every option is listed in the [reference](docs/reference.md#build-options).
@@ -110,7 +109,7 @@ Every option is listed in the [reference](docs/reference.md#build-options).
 
 ```cmake
 find_package(oat CONFIG REQUIRED)          # or: COMPONENTS core posix tui math
-target_link_libraries(server PRIVATE oat::core oat::posix oat::tui oat::math)
+oat_use(server os tui math LINT src)
 ```
 
 ### vcpkg
@@ -139,7 +138,7 @@ oat is not in the vcpkg registry; it comes as an overlay port that you copy into
 
    ```cmake
    find_package(oat CONFIG REQUIRED)
-   target_link_libraries(server PRIVATE oat::core oat::posix oat::tui oat::math)
+   oat_use(server os tui math LINT src)
    ```
 
 The copied port builds the tag `v0.2.2`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.

@@ -1,7 +1,7 @@
 oat provides CMake targets:
 
   find_package(oat CONFIG REQUIRED)
-  target_link_libraries(main PRIVATE oat::core)
+  oat_use(main os tui math LINT src)   # or: target_link_libraries(main PRIVATE oat::core)
 
 and, with the matching feature, oat::sdl3 or oat::posix (one OS backend per
 program), oat::tui and oat::math. oat builds with exceptions and RTTI off and passes

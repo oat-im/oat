@@ -72,6 +72,8 @@ oat is built on a handful of standard types. They are aliased in `oat/base.h`, a
 | `OAT_SANITIZE` | empty | `address,undefined` or `thread`, for a top-level build. |
 | `OAT_WERROR` | `OFF` | Warnings as errors for oat and its tests. |
 
+`oat_use(<target> [tui] [math] [net] [os | sdl3 | posix] [LINT <dir>])` sets a target up to use oat: it links `oat::core` and the libraries named, precompiles their umbrella headers, turns off module scanning for the target, and with `LINT` runs the lint over `<dir>` on every build. `os`, and the target `oat::os`, is the OS backend when the build of oat has exactly one. `oat_enable_lint(<target> <dir>)` is the lint alone. The oat targets require C++23 of whatever links them.
+
 `CMakePresets.json` has a preset per platform (`linux-gcc`, `linux-clang`, `macos`, `windows-msvc`) that builds everything the platform supports, with SDL3 found through `CMAKE_PREFIX_PATH`, and a `-vcpkg` variant of each that takes SDL3 from the `vcpkg.json` at the root through `$VCPKG_ROOT`. CLion and Visual Studio pick them up as they are.
 
 The exception and RTTI flags are `PUBLIC`, so everything that links oat builds the same way. On MSVC, remove `/EHsc` from `CMAKE_CXX_FLAGS` in your top-level project (oat does this itself when it is the top-level project).
