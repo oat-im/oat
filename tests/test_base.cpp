@@ -60,6 +60,48 @@ static Result<void> must_be_even(int v) {
   return {};
 }
 
+static int defer_early_return(int v, int& ran) {
+  OAT_DEFER(++ran);
+  if (v < 0) return -1;
+  OAT_DEFER(ran += 10);
+  return v;
+}
+
+TEST(base_defer) {
+  int order[3] = {};
+  int n = 0;
+  {
+    OAT_DEFER(order[n++] = 1);
+    OAT_DEFER(order[n++] = 2);
+    int late = 0;
+    OAT_DEFER(order[n++] = late); // sees the value at the end of the scope
+    late = 3;
+    CHECK(n == 0);
+  }
+  CHECK(n == 3 && order[0] == 3 && order[1] == 2 && order[2] == 1);
+
+  int ran = 0;
+  CHECK(defer_early_return(-5, ran) == -1 && ran == 1);
+  CHECK(defer_early_return(7, ran) == 7 && ran == 12);
+
+  int laps = 0;
+  for (int i = 0; i < 4; ++i) {
+    OAT_DEFER(++laps);
+    if (i % 2) continue;
+  }
+  CHECK(laps == 4);
+
+  Allocator h = heap();
+  HeapStats before = heap_stats();
+  {
+    Array<u32> values;
+    OAT_DEFER(values.free(h));
+    for (u32 i = 0; i < 100; ++i) values.push(i, h);
+    CHECK(heap_stats().live_count == before.live_count + 1);
+  }
+  CHECK(heap_stats().live_count == before.live_count);
+}
+
 TEST(base_result_and_try) {
   Result<int> ok = quarter(12);
   CHECK(ok && *ok == 3);

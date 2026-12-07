@@ -34,7 +34,7 @@
 - **Errors are values.** No exceptions and no RTTI. Functions that can fail return `Result<T>`.
 - **Small pieces.** Each library is a static library with one umbrella header. No SDL or system header is ever included from an oat header.
 
-oat is not a drop-in for `std`. Types must be relocatable, containers must be freed by hand, and nothing holds a pointer across growth. The rules are in [PRECONDITIONS.md](PRECONDITIONS.md).
+oat is not a drop-in for `std`. Types must be relocatable, containers are freed by a call and not by a destructor, and nothing holds a pointer across growth. The rules are in [PRECONDITIONS.md](PRECONDITIONS.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/oat-shots-dark.svg">
@@ -51,6 +51,7 @@ Arena frame = Arena::create(h);
 Allocator temp = frame.allocator();
 
 Array<Enemy> enemies;                 // 16 bytes; the allocator is passed to calls that can grow
+OAT_DEFER(enemies.free(h));           // runs when the scope ends
 enemies.push(Enemy{.hp = 10}, h);
 
 Map<Sym, u32> score;                  // flat, open addressing
@@ -60,7 +61,6 @@ Result<Span<u8>> file = os::read_entire_file("levels/1.txt", temp);
 if (!file) return err(file.error());
 
 frame.reset();                        // everything from `temp` is gone
-enemies.free(h);
 ```
 
 oat is built on a handful of standard types under its own names: `Result<T>` is `std::expected<T, Error>`, `Option<T>` is `std::optional<T>`, `Str` is `std::string_view`, `Span<T>` is `std::span<T>`. Project code uses the oat names, and a lint that ships with the library rejects any `std::`.
