@@ -82,6 +82,7 @@ endfunction()
 
 set(OAT_LINT_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_oat.cmake" CACHE INTERNAL "")
 include(cmake/oatLint.cmake) # oat_enable_lint(<target> <dir>)
+include(cmake/oatUse.cmake)  # oat_use(<target> [libraries] [LINT <dir>])
 
 # ---------------------------------------------------------------------------
 # Libraries
@@ -97,6 +98,7 @@ if(MSVC)
 else()
   target_compile_options(oat PUBLIC -fno-exceptions -fno-rtti)
 endif()
+target_compile_features(oat PUBLIC cxx_std_23)
 oat_internal_library(oat core)
 
 # oat's own headers are linted with a wider allowlist.
@@ -161,6 +163,8 @@ if(OAT_BUILD_NET)
   target_link_libraries(oat_net PUBLIC oat_os PRIVATE SDL3_net::SDL3_net SDL3::SDL3)
   oat_internal_library(oat_net net)
 endif()
+
+oat_internal_define_os()
 
 # ---------------------------------------------------------------------------
 # Tests
@@ -344,6 +348,7 @@ if(OAT_INSTALL)
     "${CMAKE_CURRENT_BINARY_DIR}/oatConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/oatConfigVersion.cmake"
     cmake/oatLint.cmake
+    cmake/oatUse.cmake
     tools/check_oat.cmake
     DESTINATION ${OAT_INSTALL_CMAKEDIR})
 endif()
