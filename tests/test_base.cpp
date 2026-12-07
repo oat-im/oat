@@ -97,7 +97,9 @@ TEST(base_defer) {
     Array<u32> values;
     OAT_DEFER(values.free(h));
     for (u32 i = 0; i < 100; ++i) values.push(i, h);
+#if OAT_DEBUG // the heap counts only in a debug build of oat
     CHECK(heap_stats().live_count == before.live_count + 1);
+#endif
   }
   CHECK(heap_stats().live_count == before.live_count);
 }
