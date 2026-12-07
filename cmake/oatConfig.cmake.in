@@ -18,6 +18,10 @@ include("${CMAKE_CURRENT_LIST_DIR}/oatTargets.cmake")
 
 set(OAT_LINT_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/check_oat.cmake" CACHE INTERNAL "")
 include("${CMAKE_CURRENT_LIST_DIR}/oatLint.cmake") # oat_enable_lint(<target> <dir>)
+include("${CMAKE_CURRENT_LIST_DIR}/oatUse.cmake")  # oat_use(<target> [libraries] [LINT <dir>])
+if(NOT TARGET oat::os)
+  oat_internal_define_os()
+endif()
 
 # find_package(oat CONFIG REQUIRED COMPONENTS core tui posix)
 foreach(component IN ITEMS core sdl3 posix tui math net)
