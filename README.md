@@ -28,13 +28,13 @@
 
 ## Design goals
 
-- **Builds fast.** Templates are thin typed wrappers. Growth, rehashing and formatting live in non-template code that compiles once. A probe that instantiates every container for 20 element types compiles in a tenth of the time of its `std` equivalent.
+- **Builds fast.** Templates are thin typed wrappers. Growth, rehashing and formatting live in non-template code that compiles once.
 - **Fast in a debug build.** The library is optimized even when your game is not, so pushing to an array or inserting into a map at `-O0` is several times faster than `std`.
 - **Says where memory comes from.** An `Allocator` is passed to the calls that can grow. Containers are plain structs that never run destructors, and elements move with `memcpy`.
 - **Errors are values.** No exceptions and no RTTI. Functions that can fail return `Result<T>`.
 - **Small pieces.** Each library is a static library with one umbrella header. No SDL or system header is ever included from an oat header.
 
-What oat does not try to be: a drop-in for `std`. Types must be relocatable, containers must be freed by hand, and nothing holds a pointer across growth. The rules are short and are in [PRECONDITIONS.md](PRECONDITIONS.md).
+oat is not a drop-in for `std`. Types must be relocatable, containers must be freed by hand, and nothing holds a pointer across growth. The rules are in [PRECONDITIONS.md](PRECONDITIONS.md).
 
 ## A quick look
 
@@ -110,7 +110,7 @@ target_link_libraries(server PRIVATE oat::core oat::posix oat::tui oat::math)
 
 ### vcpkg
 
-There is an overlay port in [`packaging/vcpkg/ports/oat`](packaging/vcpkg/ports/oat), made to be copied into your repository. Its features are `sdl3`, `posix` (not on Windows), `tui` and `math`; with none it installs the core alone.
+There is an overlay port in [`packaging/vcpkg/ports/oat`](packaging/vcpkg/ports/oat). Its features are `sdl3`, `posix` (not on Windows), `tui` and `math`; with none it installs the core alone.
 
 ```jsonc
 // vcpkg-configuration.json
@@ -176,7 +176,7 @@ There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a wat
 - Unit tests for every library; containers are checked against a brute-force model under random operations.
 - The OS tests are the specification for a backend: the same sources are linked against `sdl3` and against `posix`.
 - ASan and UBSan over every test executable, TSan over the threaded ones.
-- Seven libFuzzer harnesses for everything that reads bytes from outside the process. They check properties, not only crashes.
+- Seven libFuzzer harnesses for everything that reads bytes from outside the process.
 - Every static-assert rule has a file that must fail to compile.
 - CI builds warning-free with GCC, Clang, Apple Clang and MSVC, and gates on compile time.
 

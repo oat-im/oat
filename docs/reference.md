@@ -47,13 +47,11 @@ oat is built on a handful of standard types. They are aliased in `oat/base.h`, a
 - *Capabilities:* `Detect` asks the terminal once (Kitty graphics, cell size, device attributes) and reads the answers from the same input stream, giving a `Caps` the caller can also fill in or override by hand.
 - *Images:* `Terminal::add_image`, `place`, `move_placement`, `set_placement_image`, `remove_placement`; drawn through Kitty graphics, Sixel or half-block cells, and only placements that changed produce bytes. `scale_nearest` sizes pixel art to whole cells. The encoders (`kitty_upload`, `sixel_encode`, `halfblock`, ...) are public for callers that want the bytes alone.
 
-`examples/tui_dashboard` runs all of it on a real terminal, with the console code (raw mode, resize, Windows console) in the example.
+`examples/tui_dashboard` uses all of it; the console code (raw mode, resize, Windows console) is in the example.
 
 **`math.h`** `Complex` is `std::complex<f32>`, the layout radio and DSP libraries exchange. `Fft` (a power-of-two size; `create` builds its tables, `forward` and `inverse` work in place, allocate nothing and may run on several threads), `Window` (Hann, Hamming, Blackman), `apply_window`, `spectrum` (real samples to n / 2 magnitudes), `spectrum_iq` (IQ samples to n magnitudes, 0 Hz in the middle), `decibels`, `to_levels`, `log_bands`, `peak_hold`. The kernels are written once over a vector type (`src/math/simd.h`) that is 4 floats of NEON or SSE2, 8 of AVX2, 16 of AVX-512, or plain C++. The two wide ones are each a small translation unit of their own, the only ones built with that instruction set on, and `Fft::create` picks by what the processor has: `simd_lanes()` says which, and lowering `Fft::lanes` runs a narrower one.
 
 **`net.h`** `net::resolve` (with a timeout), `TcpListener` (all addresses or one), `TcpStream` (`drain` before `close`, or queued data is dropped), `UdpSocket`, `wait_for_input`. Writes queue without limit, so backpressure is the caller's job (`pending_writes`). A received datagram's sender address must be released; `net::live_address_count()` shows a missing release in debug builds.
-
-The rules every type and call site must follow are in [PRECONDITIONS.md](../PRECONDITIONS.md). The short version: elements are moved with `memcpy`, containers never run destructors, and nothing holds a pointer across growth.
 
 ## Build options
 
