@@ -26,11 +26,6 @@
 - [Documentation](#documentation)
 - [License](#license)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/oat-shots-dark.svg">
-  <img src="docs/images/oat-shots-light.svg" alt="oat: animated screenshots of the terminal UI">
-</picture>
-
 ## Design goals
 
 - **Builds fast.** Templates are thin typed wrappers. Growth, rehashing and formatting live in non-template code that compiles once.
@@ -40,6 +35,11 @@
 - **Small pieces.** Each library is a static library with one umbrella header. No SDL or system header is ever included from an oat header.
 
 oat is not a drop-in for `std`. Types must be relocatable, containers must be freed by hand, and nothing holds a pointer across growth. The rules are in [PRECONDITIONS.md](PRECONDITIONS.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/oat-shots-dark.svg">
+  <img src="docs/images/oat-shots-light.svg" alt="oat: animated screenshots of the terminal UI">
+</picture>
 
 ## A quick look
 
