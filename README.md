@@ -115,16 +115,34 @@ target_link_libraries(server PRIVATE oat::core oat::posix oat::tui oat::math)
 
 ### vcpkg
 
-There is an overlay port in [`packaging/vcpkg/ports/oat`](packaging/vcpkg/ports/oat). Its features are `sdl3`, `posix` (not on Windows), `tui` and `math`; with none it installs the core alone.
+oat is not in the vcpkg registry; it comes as an overlay port that you copy into your project. Its features are `sdl3`, `posix` (not on Windows), `tui` and `math`; with none it installs the core alone.
 
-```jsonc
-// vcpkg-configuration.json
-{ "overlay-ports": ["ports"] }             // the directory that holds oat/
-// vcpkg.json
-{ "dependencies": [{ "name": "oat", "features": ["posix", "tui", "math"] }] }
-```
+1. Copy the directory [`packaging/vcpkg/ports/oat`](packaging/vcpkg/ports/oat) to `ports/oat` in your project.
+2. Next to your `CMakeLists.txt`, tell vcpkg where the port is and what you want from it:
 
-The port builds the tag `v0.2.2`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
+   ```jsonc
+   // vcpkg-configuration.json
+   { "overlay-ports": ["ports"] }
+   // vcpkg.json
+   { "dependencies": [{ "name": "oat", "features": ["posix", "tui", "math"] }] }
+   ```
+
+3. Configure with vcpkg's toolchain file. Without it CMake never runs vcpkg, and `find_package(oat)` fails with "Could not find a package configuration file provided by oat".
+
+   ```
+   cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
+   ```
+
+   In CLion and Visual Studio the same `-DCMAKE_TOOLCHAIN_FILE=...` goes in the CMake options of the build profile.
+
+4. Use it as an installed package:
+
+   ```cmake
+   find_package(oat CONFIG REQUIRED)
+   target_link_libraries(server PRIVATE oat::core oat::posix oat::tui oat::math)
+   ```
+
+The copied port builds the tag `v0.2.2`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
 
 ## Performance
 
