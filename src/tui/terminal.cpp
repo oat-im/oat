@@ -48,6 +48,13 @@ static bool render_single_codepoint(const Cell& c) {
   return c.len == n;
 }
 
+// A cell that would join the cluster before it on screen: an emoji modifier
+// after a letter. It is positioned on its own.
+static bool render_joins_previous(const Cell& c) {
+  u32 i = 0;
+  return c.len > 0 && text_is_modifier(utf8_decode(c.str(), &i));
+}
+
 Terminal Terminal::create(u16 cols, u16 rows, const Caps& caps, Sink sink, void* sink_ctx,
                           Allocator& a) {
   OAT_ASSERT(sink != nullptr);
@@ -120,6 +127,7 @@ void Terminal::emit_move(u16 x, u16 y, Allocator& a) {
 
 void Terminal::emit_style(Style s, Allocator& a) {
   static constexpr u8 CODES[6] = {1, 2, 3, 4, 7, 9}; // the attr:: bits in order
+  s.attrs = static_cast<u8>(s.attrs & 63); // the rest have no code; an empty SGR resets all
   if (s == pen) return;
   if (s == Style{}) {
     emit("\x1b[0m", a);
@@ -175,6 +183,7 @@ void Terminal::emit_text_diff(Allocator& a) {
       if (!dirty && c.width == 2 && x + 1 < w)
         dirty = (flags[i + 1] & cell_flag::Force) || !(back.cells[i + 1] == front.cells[i + 1]);
       if (!dirty) continue;
+      if (render_joins_previous(c)) pen_known = false;
       emit_move(x, y, a);
       emit_style(c.style(), a);
       emit(c.len ? c.str() : Str(" "), a);

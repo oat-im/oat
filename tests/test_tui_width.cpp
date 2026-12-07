@@ -122,3 +122,17 @@ TEST(tui_width_wrap) {
   CHECK((wrap("ab", 0) == V{"a", "b"}));
   CHECK((wrap("e" ACUTE "e" ACUTE "e" ACUTE, 2) == V{"e" ACUTE "e" ACUTE, "e" ACUTE}));
 }
+
+// Found by fuzz_text: malformed bytes were stored as they came, so a lone
+// continuation byte or a raw C1 control (0x9b is CSI) reached the terminal.
+TEST(tui_width_cell_malformed) {
+  Allocator h = heap();
+  Buffer b = Buffer::create(5, 1, h);
+  b.put(0, 0, "\x96" "a\x9b" "\xc3", Style{});
+  CHECK(b.at(0, 0).str() == FFFD && b.at(1, 0).str() == "a");
+  CHECK(b.at(2, 0).str() == FFFD && b.at(3, 0).str() == FFFD && b.at(4, 0).str() == " ");
+  u32 i = 0;
+  b.set(4, 0, next_cluster("\xe4\xb8", &i), Style{});
+  CHECK(b.at(4, 0).str() == FFFD && b.at(4, 0).width == 1);
+  b.destroy(h);
+}

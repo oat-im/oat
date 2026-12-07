@@ -30,6 +30,7 @@ enum class Direction : u8 { Horizontal, Vertical };
 
 // Splits `area` along `dir` into out.size() == constraints.size() rects, with
 // `spacing` cells between neighbours. Each rect spans the full other axis.
+// An area that runs past column or row 65535 is cut there first.
 void split(Rect area, Direction dir, Span<const Constraint> constraints, Span<Rect> out,
            u16 spacing = 0);
 

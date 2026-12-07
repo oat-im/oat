@@ -9,10 +9,14 @@ static Graphics place_mode(const Caps& c) {
 }
 
 // The image the placement should show this frame, or 0.
-static u32 place_wanted(const Placement& p, const Buffer& screen) {
+static u32 place_wanted(const Placement& p, const Buffer& screen, const Caps& caps) {
   if (p.state != Placement::Live || p.rect.empty()) return 0;
   if (static_cast<u32>(p.rect.x) + p.rect.w > screen.w) return 0;
   if (static_cast<u32>(p.rect.y) + p.rect.h > screen.h) return 0;
+  // A Sixel image is at most 65535 pixels either way.
+  if (place_mode(caps) == Graphics::Sixel && (static_cast<u32>(p.rect.w) * caps.cell_w > 0xffff ||
+                                              static_cast<u32>(p.rect.h) * caps.cell_h > 0xffff))
+    return 0;
   return p.image;
 }
 
@@ -112,7 +116,7 @@ void Terminal::prepare_placements(Allocator& a) {
   if (mode == Graphics::Kitty) {
     for (u32 i = 0; i < placements.len; ++i) {
       const Placement& p = placements[i];
-      if (p.shown_image && p.shown_image != place_wanted(p, back))
+      if (p.shown_image && p.shown_image != place_wanted(p, back, caps))
         kitty_remove_placement(p.shown_image, i + 1, out, a);
     }
     for (u32 id : freed_images) kitty_free(id, out, a);
@@ -120,7 +124,7 @@ void Terminal::prepare_placements(Allocator& a) {
   }
 
   for (Placement& p : placements) {
-    u32 want = place_wanted(p, back);
+    u32 want = place_wanted(p, back, caps);
     bool same = want && want == p.shown_image && p.rect == p.shown_rect;
     // Text erases a Sixel, so its old cells are repainted.
     if (mode == Graphics::Sixel && p.shown_image && !same) mark(p.shown_rect, cell_flag::Force);
@@ -146,7 +150,7 @@ void Terminal::emit_placements(Allocator& a) {
   Graphics mode = place_mode(caps);
   for (u32 i = 0; i < placements.len; ++i) {
     Placement& p = placements[i];
-    u32 want = mode == Graphics::None ? 0 : place_wanted(p, back);
+    u32 want = mode == Graphics::None ? 0 : place_wanted(p, back, caps);
     Rect r = p.rect;
     if (want && (want != p.shown_image || r != p.shown_rect)) {
       TermImage& img = images[want - 1];

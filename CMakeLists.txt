@@ -16,6 +16,7 @@ option(OAT_INSTALL "Generate install rules and the oat CMake package" ${PROJECT_
 option(OAT_BUILD_TESTS "Build the oat tests" ${PROJECT_IS_TOP_LEVEL})
 option(OAT_BUILD_EXAMPLES "Build the sample consumer project" ${PROJECT_IS_TOP_LEVEL})
 option(OAT_BUILD_BENCH "Build the benchmarks (downloads EASTL unless OAT_BENCH_EASTL is OFF)" OFF)
+option(OAT_BUILD_FUZZ "Build the libFuzzer harnesses in tests/fuzz (Clang only)" OFF)
 option(OAT_OPTIMIZE_IN_DEBUG "Build the oat libraries with -O2 even in Debug (GCC and Clang)" ON)
 option(OAT_WERROR "Treat warnings in oat and its tests as errors" OFF)
 set(OAT_SANITIZE "" CACHE STRING "Sanitizers for a top-level build, e.g. address,undefined or thread")
@@ -310,4 +311,8 @@ endif()
 
 if(OAT_BUILD_BENCH)
   add_subdirectory(bench)
+endif()
+
+if(OAT_BUILD_FUZZ)
+  add_subdirectory(tests/fuzz)
 endif()

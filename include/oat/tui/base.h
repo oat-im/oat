@@ -29,13 +29,16 @@ struct Rect {
 };
 
 // The part of `a` that is also in `b`; empty (w or h of 0) if they do not meet.
+// Edges are measured in u32, so a rect that runs past column or row 65535 is
+// cut there instead of wrapping.
 constexpr Rect intersect(Rect a, Rect b) {
-  u16 x0 = a.x > b.x ? a.x : b.x;
-  u16 y0 = a.y > b.y ? a.y : b.y;
-  u16 x1 = a.right() < b.right() ? a.right() : b.right();
-  u16 y1 = a.bottom() < b.bottom() ? a.bottom() : b.bottom();
+  u32 x0 = a.x > b.x ? a.x : b.x;
+  u32 y0 = a.y > b.y ? a.y : b.y;
+  u32 x1 = u32{a.x} + a.w < u32{b.x} + b.w ? u32{a.x} + a.w : u32{b.x} + b.w;
+  u32 y1 = u32{a.y} + a.h < u32{b.y} + b.h ? u32{a.y} + a.h : u32{b.y} + b.h;
   if (x1 <= x0 || y1 <= y0) return Rect{};
-  return Rect{x0, y0, static_cast<u16>(x1 - x0), static_cast<u16>(y1 - y0)};
+  return Rect{static_cast<u16>(x0), static_cast<u16>(y0), static_cast<u16>(x1 - x0),
+              static_cast<u16>(y1 - y0)};
 }
 
 enum class ColorKind : u8 { Default, Indexed, Rgb };

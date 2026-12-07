@@ -56,6 +56,15 @@ void Buffer::clear(Style s) {
   for (u32 i = 0, n = count(); i < n; ++i) cells[i] = blank;
 }
 
+// Malformed UTF-8 is never sent to the terminal: such a cluster is stored as U+FFFD.
+static bool buffer_valid_utf8(Str s) {
+  for (u32 i = 0; i < s.size();) {
+    u32 at = i;
+    if (utf8_decode(s, &i) == 0xfffd && s.substr(at, i - at) != "\xef\xbf\xbd") return false;
+  }
+  return true;
+}
+
 void Buffer::set(u16 x, u16 y, Cluster c, Style s) {
   if (x >= w || y >= h || c.width == 0) return;
   if (c.width == 2 && x + 1 >= w) c = Cluster{Str(" "), 1};
@@ -68,7 +77,7 @@ void Buffer::set(u16 x, u16 y, Cluster c, Style s) {
 
   Cell& cell = row[x];
   cell = Cell{};
-  if (c.text.size() <= Cell::CAPACITY) {
+  if (c.text.size() <= Cell::CAPACITY && buffer_valid_utf8(c.text)) {
     std::memcpy(cell.text, c.text.data(), c.text.size());
     cell.len = static_cast<u8>(c.text.size());
   } else {

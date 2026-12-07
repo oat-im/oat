@@ -2,6 +2,13 @@
 
 namespace oat::tui {
 
+// `r` cut at column and row 65535, so its right() and bottom() do not wrap.
+static Rect layout_clamp(Rect r) {
+  r.w = min<u16>(r.w, static_cast<u16>(0xffff - r.x));
+  r.h = min<u16>(r.h, static_cast<u16>(0xffff - r.y));
+  return r;
+}
+
 // Shares `amount` among the constraints of `kind` by weight (or equally),
 // remainders to the earliest.
 static void layout_share(Span<const Constraint> cs, Span<Rect> sizes, ConstraintKind kind,
@@ -27,6 +34,7 @@ static void layout_share(Span<const Constraint> cs, Span<Rect> sizes, Constraint
 void split(Rect area, Direction dir, Span<const Constraint> cs, Span<Rect> out, u16 spacing) {
   OAT_ASSERT(out.size() == cs.size());
   if (cs.empty()) return;
+  area = layout_clamp(area);
   bool horizontal = dir == Direction::Horizontal;
   u32 length = horizontal ? area.w : area.h;
   u32 gaps = static_cast<u32>(spacing) * static_cast<u32>(cs.size() - 1);

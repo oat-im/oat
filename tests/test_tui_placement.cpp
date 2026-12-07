@@ -391,3 +391,15 @@ TEST(tui_placement_no_leak) {
   }
   CHECK(heap_stats().live_bytes == before);
 }
+
+// Found by fuzz_placement: with the cell size a terminal may claim, a
+// placement more than 65535 pixels wide tripped an assert. It is not shown.
+TEST(tui_placement_sixel_too_large) {
+  Fixture f(20, 2, sixel_caps(0xffff, 3));
+  Img a = pattern(3, 3, 1);
+  u32 p = f.t.place(f.t.add_image(a.px(), f.h), Rect{0, 0, 2, 1}, f.h);
+  CHECK(f.frame() == frame(""));
+  f.t.move_placement(p, Rect{0, 0, 1, 1});
+  std::string out = f.frame();
+  CHECK(out.find("\x1bP") != std::string::npos);
+}

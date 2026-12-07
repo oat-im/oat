@@ -21,7 +21,8 @@ struct DetectHints {
   Str term;      // TERM; screen* and tmux* skip the queries
   Str colorterm; // COLORTERM; truecolor or 24bit means 24-bit colour
   // The cell size in pixels from TIOCGWINSZ or an SSH pty-req, often 0.
-  // Used when the terminal does not answer CSI 16 t.
+  // Used when the terminal does not answer CSI 16 t. A size above 256 pixels,
+  // here or in the reply, is ignored.
   u16 cell_w = 0;
   u16 cell_h = 0;
 };

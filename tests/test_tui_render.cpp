@@ -298,3 +298,23 @@ TEST(tui_render_long_cluster) {
   CHECK(row(b, 0) == FFFD "x ");
   CHECK(f.end() == SYNC_ON CSI "1;1H" FFFD CSI "1;3Hx" SYNC_OFF);
 }
+
+// Found by fuzz_render: attribute bits with no SGR code made an empty SGR,
+// which resets the colours too.
+TEST(tui_render_unknown_attrs) {
+  Fixture f;
+  Buffer& b = f.begin();
+  b.put(0, 0, "a", Style{Color{}, Color::indexed(32), 0});
+  b.put(1, 0, "b", Style{Color{}, Color::indexed(32), 128});
+  CHECK(f.end() == SYNC_ON CSI "1;1H" CSI "48;5;32mab" CSI "0m" SYNC_OFF);
+}
+
+// Found by fuzz_render: an emoji modifier right after a letter was sent
+// without a cursor move, so the terminal joined the two into one cluster.
+TEST(tui_render_modifier_after_letter) {
+  Fixture f;
+  Buffer& b = f.begin();
+  b.put(0, 0, "a", Style{});
+  b.put(1, 0, "\xf0\x9f\x8f\xbb", Style{});
+  CHECK(f.end() == SYNC_ON CSI "1;1Ha" CSI "1;2H\xf0\x9f\x8f\xbb" SYNC_OFF);
+}

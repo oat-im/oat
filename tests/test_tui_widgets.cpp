@@ -230,3 +230,18 @@ TEST(tui_widget_sparkline) {
   draw_sparkline(c.b, Rect{0, 0, 4, 2}, s);
   CHECK(c[0] == "    " && c[1] == "    ");
 }
+
+// Found by fuzz_render: a block running past column 65535 put its right
+// corner at the wrapped column, inside the buffer.
+TEST(tui_widget_block_past_u16) {
+  Canvas c(30, 10);
+  CHECK(draw_block(c.b, Rect{32, 2, 65531, 32}, BlockData{}).empty());
+  for (u16 y = 0; y < 10; ++y) CHECK(c[y] == std::string(30, ' '));
+
+  Canvas d(30, 3);
+  Rect inner = draw_block(d.b, Rect{25, 0, 65531, 3}, BlockData{});
+  CHECK((inner == Rect{26, 1, 4, 1}));
+  CHECK(d[0] == std::string(25, ' ') + TL H H H H);
+  CHECK(d[1] == std::string(25, ' ') + V "    ");
+  CHECK(d[2] == std::string(25, ' ') + BL H H H H);
+}
