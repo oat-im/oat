@@ -131,7 +131,7 @@ If you got that line, oat works on your machine. If you got an error instead, fi
 
 ## What the program did
 
-![The array squares is three fields on the stack that point at eight slots on the heap; five of them hold 1, 4, 9, 16 and 25.](../../images/guide/hello-memory.svg "After the loop: `squares` is 16 bytes on the stack, and its elements live in a block that `h` handed out.")
+![The array squares is three fields on the stack that point at eight slots on the heap; five of them hold 1, 4, 9, 16 and 25.](../../images/guide/hello-memory.svg "After the loop: squares is 16 bytes on the stack, and its elements live in a block that h handed out.")
 
 Ten lines, and four of oat's ideas are already in them.
 

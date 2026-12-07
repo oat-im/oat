@@ -444,7 +444,7 @@ class Renderer:
                 c.type = "html_inline"
                 c.content = f'<img src="{esc(src)}" alt="{alt}"{size} loading="lazy">'
                 if len([k for k in children if k.type not in ("softbreak",)]) == 1:
-                    c.content = f'<span class="figure">{c.content}' + (f'<span class="caption">{esc(caption)}</span>' if caption else "") + "</span>"
+                    c.content = f'<span class="figure">{c.content}' + (f'<span class="caption">{inline_code(caption)}</span>' if caption else "") + "</span>"
             elif c.type == "html_inline":
                 c.content = self.rewrite_html(page, c.content)
 
@@ -480,6 +480,11 @@ def discover(config):
         site.guides.append(guide)
     site.extras = [site.add(Page(p["src"], f"{p['slug']}/", "page")) for p in config.get("page", [])]
     return site
+
+
+def inline_code(text):
+    """Escaped text with `spans` as code: for captions, which arrive as a plain title attribute."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(text))
 
 
 def chapter_list(page, chapters, numbered=True):
