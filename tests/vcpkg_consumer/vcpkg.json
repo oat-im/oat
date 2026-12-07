@@ -5,6 +5,7 @@
     {
       "name": "oat",
       "features": [
+        "math",
         "tui"
       ]
     },

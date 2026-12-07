@@ -22,7 +22,8 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
   FEATURES
     sdl3 OAT_BUILD_OS
     posix OAT_BUILD_POSIX
-    tui OAT_BUILD_TUI)
+    tui OAT_BUILD_TUI
+    math OAT_BUILD_MATH)
 
 vcpkg_cmake_configure(
   SOURCE_PATH "${SOURCE_PATH}"

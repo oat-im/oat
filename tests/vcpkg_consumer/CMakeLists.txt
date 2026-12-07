@@ -21,7 +21,7 @@ endif()
 find_package(oat CONFIG REQUIRED)
 
 add_executable(oat_vcpkg_consumer src/main.cpp)
-target_link_libraries(oat_vcpkg_consumer PRIVATE oat::core oat::tui)
+target_link_libraries(oat_vcpkg_consumer PRIVATE oat::core oat::tui oat::math)
 if(WIN32)
   target_link_libraries(oat_vcpkg_consumer PRIVATE oat::sdl3)
 else()

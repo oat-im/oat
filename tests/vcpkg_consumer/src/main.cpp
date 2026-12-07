@@ -1,5 +1,6 @@
 // One call into each oat library this project links, to prove that the
 // installed package compiles, links and runs.
+#include <oat/math.h>
 #include <oat/oat.h>
 #include <oat/os.h>
 #include <oat/tui.h>
@@ -25,6 +26,13 @@ int main() {
 
   // oat::tui: two wide glyphs take four columns.
   ok = ok && tui::text_width("\xe6\x97\xa5\xe6\x9c\xac") == 4;
+
+  // oat::math: an impulse transforms to ones.
+  math::Fft fft = math::Fft::create(64, h);
+  math::Complex impulse[64] = {math::Complex(1, 0)};
+  fft.forward(impulse);
+  ok = ok && impulse[63].real() > 0.999f && impulse[63].real() < 1.001f;
+  fft.destroy(h);
 
 #if CONSUMER_HAS_POSIX
   Result<int> listener = posix::listen_tcp("127.0.0.1", 0);

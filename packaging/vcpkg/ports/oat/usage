@@ -4,5 +4,5 @@ oat provides CMake targets:
   target_link_libraries(main PRIVATE oat::core)
 
 and, with the matching feature, oat::sdl3 or oat::posix (one OS backend per
-program) and oat::tui. oat builds with exceptions and RTTI off and passes
+program), oat::tui and oat::math. oat builds with exceptions and RTTI off and passes
 those flags on to whatever links it.
