@@ -49,4 +49,21 @@ inline std::string row(const oat::tui::Buffer& b, oat::u16 y) {
   return s;
 }
 
+// Row y as it looks: like row(), with a reversed space, a solid cell, as '#'.
+inline std::string look(const oat::tui::Buffer& b, oat::u16 y) {
+  std::string s;
+  for (oat::u16 x = 0; x < b.w; ++x) {
+    const oat::tui::Cell& c = b.at(x, y);
+    if (c.width == 0) continue;
+    if ((c.attrs & oat::tui::attr::Reverse) && c.str() == " ") s += '#';
+    else s.append(c.text, c.len);
+  }
+  return s;
+}
+
+// The braille character with these dot bits (U+2800 + bits).
+inline std::string braille(unsigned bits) {
+  return {'\xe2', static_cast<char>(0xa0 | bits >> 6), static_cast<char>(0x80 | (bits & 0x3f))};
+}
+
 } // namespace tui_test
