@@ -119,7 +119,7 @@ There is an overlay port in [`packaging/vcpkg/ports/oat`](packaging/vcpkg/ports/
 { "dependencies": [{ "name": "oat", "features": ["posix", "tui", "math"] }] }
 ```
 
-The port builds the tag `v0.2.0`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
+The port builds the tag `v0.2.1`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
 
 ## Performance
 
@@ -169,7 +169,14 @@ spec.levels = levels;
 tui::draw_spectrum(frame, area, spec);
 ```
 
-There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a waterfall heatmap, an eye diagram, a histogram and candles. [`examples/tui_dashboard`](examples/tui_dashboard) is a working example.
+There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a waterfall heatmap, an eye diagram, a histogram and candles.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/oat-shots-dark.svg">
+  <img src="docs/images/oat-shots-light.svg" alt="oat: animated screenshots of the terminal UI">
+</picture>
+
+[`examples/sdr`](examples/sdr) is the receiver display and [`examples/tui_dashboard`](examples/tui_dashboard) the dashboard with images.
 
 ## Testing
 
