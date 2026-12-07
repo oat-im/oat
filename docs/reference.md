@@ -47,7 +47,7 @@ oat is built on a handful of standard types. They are aliased in `oat/base.h`, a
 - *Capabilities:* `Detect` asks the terminal once (Kitty graphics, cell size, device attributes) and reads the answers from the same input stream, giving a `Caps` the caller can also fill in or override by hand.
 - *Images:* `Terminal::add_image`, `place`, `move_placement`, `set_placement_image`, `remove_placement`; drawn through Kitty graphics, Sixel or half-block cells, and only placements that changed produce bytes. `scale_nearest` sizes pixel art to whole cells. The encoders (`kitty_upload`, `sixel_encode`, `halfblock`, ...) are public for callers that want the bytes alone.
 
-`examples/tui_dashboard` uses all of it; the console code (raw mode, resize, Windows console) is in the example.
+`examples/tui_dashboard` uses all of it and `examples/sdr` the charts with `oat::math`; the console code (raw mode, resize, Windows console) is in the example.
 
 **`math.h`** `Complex` is `std::complex<f32>`, the layout radio and DSP libraries exchange. `Fft` (a power-of-two size; `create` builds its tables, `forward` and `inverse` work in place, allocate nothing and may run on several threads), `Window` (Hann, Hamming, Blackman), `apply_window`, `spectrum` (real samples to n / 2 magnitudes), `spectrum_iq` (IQ samples to n magnitudes, 0 Hz in the middle), `decibels`, `to_levels`, `log_bands`, `peak_hold`. The kernels are written once over a vector type (`src/math/simd.h`) that is 4 floats of NEON or SSE2, 8 of AVX2, 16 of AVX-512, or plain C++. The two wide ones are each a small translation unit of their own, the only ones built with that instruction set on, and `Fft::create` picks by what the processor has: `simd_lanes()` says which, and lowering `Fft::lanes` runs a narrower one.
 
@@ -65,7 +65,7 @@ oat is built on a handful of standard types. They are aliased in `oat/base.h`, a
 | `OAT_BUILD_NET` | `OFF` | Build `oat_net`. Needs SDL3_net and `OAT_BUILD_OS`. |
 | `OAT_INSTALL` | top-level only | Install rules and the CMake package. |
 | `OAT_BUILD_TESTS` | top-level only | Tests, compile-fail tests, lint tests. |
-| `OAT_BUILD_EXAMPLES` | top-level only | The sample consumer. |
+| `OAT_BUILD_EXAMPLES` | top-level only | The sample consumer, and the terminal examples for the libraries that are built. |
 | `OAT_BUILD_BENCH` | `OFF` | Benchmarks; downloads EASTL unless `OAT_BENCH_EASTL=OFF`. |
 | `OAT_BUILD_FUZZ` | `OFF` | The libFuzzer harnesses in `tests/fuzz`; needs Clang. |
 | `OAT_OPTIMIZE_IN_DEBUG` | `ON` | Build the oat libraries with `-O2` in Debug (GCC, Clang). |

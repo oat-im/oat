@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Writes docs/images/oat-light.svg and oat-dark.svg, the slideshow at the top
-of the README. Each slide is a group that a CSS animation shows in its turn;
+"""Writes the README's two slideshows to docs/images: oat-light.svg and
+oat-dark.svg for the top, and oat-shots-light.svg and oat-shots-dark.svg, which
+shows the screenshots in docs/images/shots. Each slide is a group that a CSS animation shows in its turn;
 GitHub serves SVG images with their styles but without scripts, which is all
 this needs. Run from anywhere:  python3 tools/gen_readme_slides.py
 """
+import base64
 import math
 import os
 import re
@@ -209,10 +211,37 @@ def slide_tests():
 SLIDES = [slide_title, slide_containers, slide_compile, slide_debug, slide_tui, slide_math, slide_use, slide_tests]
 
 
-def chrome(index, count):
+def shot(index, name, title, lines, where):
+    """A screenshot on one side, alternating, and what it shows on the other."""
+    data = base64.b64encode(open(os.path.join(ROOT, "docs", "images", "shots", name + ".jpg"), "rb").read()).decode()
+    left = index % 2 == 1
+    ix, tx = (64, 764) if left else (476, 64)
+    out = f'<clipPath id="clip{index}"><rect x="{ix}" y="130" width="660" height="440" rx="10"/></clipPath>'
+    out += f'<image x="{ix}" y="130" width="660" height="440" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip{index})" href="data:image/jpeg;base64,{data}"/>'
+    out += f'<rect x="{ix}" y="130" width="660" height="440" rx="10" class="frame"/>'
+    y = 250
+    for line in title:
+        out += text(tx, y, line, 36, "tx", "sans", 700)
+        y += 44
+    y += 6
+    for line in lines:
+        out += text(tx, y, line, 21, "tx2")
+        y += 31
+    return out + text(tx, y + 20, where, 19, "tx3", "mono")
+
+
+SHOTS = [
+    lambda: shot(0, "sdr", ["A receiver", "display"], ["IQ samples through the FFT", "into a spectrum, a waterfall,", "a constellation and an eye", "diagram."], "examples/sdr"),
+    lambda: shot(1, "charts", ["Charts from", "spans of f32"], ["Bars, lines, dots, a waveform,", "a spectrum, a heatmap, an eye", "diagram, a histogram, candles."], "<oat/tui/charts.h>"),
+    lambda: shot(2, "dashboard", ["Images in", "the terminal"], ["Pixel art through Kitty", "graphics, Sixel or half blocks,", "beside tables, gauges and a log."], "examples/tui_dashboard"),
+    lambda: shot(3, "fractal", ["Two pixels", "to a cell"], ["A heatmap in half blocks and", "truecolor. Only the cells that", "changed are sent."], "draw_heatmap"),
+]
+
+
+def chrome(index, count, brand=False):
     """What every slide carries: the mark, the address, and where it is in the show."""
     out = ""
-    if index:
+    if index or brand:
         out += mark(60, 52, 44) + text(108, 86, "oat", 30, "tx", "sans", 800)
     out += text(64, 630, "github.com/oat-im/oat", 18, "tx3", "mono") + text(W - 64, 630, f"v{VERSION}", 18, "tx3", "mono", None, "end")
     gap, total = 8, W - 128
@@ -225,9 +254,9 @@ def chrome(index, count):
     return out
 
 
-def build(theme):
+def build(theme, slides, title):
     c = THEMES[theme]
-    n = len(SLIDES)
+    n = len(slides)
     cycle = n * SECONDS
     on = 100.0 / n
     css = f"""
@@ -237,7 +266,7 @@ def build(theme):
 .panel{{fill:{c['panel']};stroke:{c['line']}}} .term{{fill:{c['term']};stroke:{c['termline']}}} .tt{{fill:{c['termtx']}}}
 .chip{{fill:none;stroke:{c['tan']};stroke-width:1.5}} .bar{{fill:{c['accent']}}} .bar2{{fill:{c['tan']}}}
 .dot{{fill:{c['accent']}}} .peak{{fill:{c['termtx']}}} .eye{{fill:none;stroke:#e2ae68;stroke-width:2.5;stroke-opacity:.55}}
-.seg{{fill:{c['dim']}}} .segd{{fill:{c['tx2']}}}
+.frame{{fill:none;stroke:{c['line']};stroke-width:1.5}} .seg{{fill:{c['dim']}}} .segd{{fill:{c['tx2']}}}
 .s{{opacity:0;animation:show {cycle}s linear infinite backwards}}
 .fill{{transform-box:fill-box;transform-origin:left;animation:fill {cycle}s linear infinite backwards;animation-delay:inherit}}
 @keyframes show{{0%{{opacity:0}} 0.5%{{opacity:1}} {on - 0.5:.3f}%{{opacity:1}} {on:.3f}%{{opacity:0}} 100%{{opacity:0}}}}
@@ -245,19 +274,20 @@ def build(theme):
 @media (prefers-reduced-motion:reduce){{.s,.fill{{animation:none}} .s:first-of-type{{opacity:1}}}}
 """
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img">',
-           f"<title>oat: feature slideshow (animated, {n} slides, {SECONDS} s each)</title>",
+           f"<title>oat: {title} (animated, {n} slides, {SECONDS} s each)</title>",
            f"<style>{css}</style>",
            f'<defs><radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="{c["bg"]}"/><stop offset="1" stop-color="{c["bg2"]}"/></radialGradient>'
            '<linearGradient id="ramp" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="300"><stop offset="0" stop-color="#6f9a3a"/><stop offset=".6" stop-color="#e2ae68"/><stop offset="1" stop-color="#d9603a"/></linearGradient></defs>',
            f'<rect width="{W}" height="{H}" fill="url(#bg)"/>']
-    for i, slide in enumerate(SLIDES):
-        out.append(f'<g class="s" style="animation-delay:{i * SECONDS}s">{chrome(i, n)}{slide()}</g>')
+    for i, slide in enumerate(slides):
+        out.append(f'<g class="s" style="animation-delay:{i * SECONDS}s">{chrome(i, n, slides is SHOTS)}{slide()}</g>')
     out.append("</svg>\n")
     return "".join(out)
 
 
 for name in THEMES:
-    path = os.path.join(ROOT, "docs", "images", f"oat-{name}.svg")
-    with open(path, "w") as f:
-        f.write(build(name))
-    print(path, os.path.getsize(path), "bytes")
+    for stem, slides, title in ((f"oat-{name}", SLIDES, "feature slideshow"), (f"oat-shots-{name}", SHOTS, "screenshots")):
+        path = os.path.join(ROOT, "docs", "images", stem + ".svg")
+        with open(path, "w") as f:
+            f.write(build(name, slides, title))
+        print(path, os.path.getsize(path), "bytes")
