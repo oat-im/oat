@@ -57,7 +57,7 @@ find_package(oat CONFIG REQUIRED)          # or: COMPONENTS core posix tui
 target_link_libraries(server PRIVATE oat::core oat::posix oat::tui)
 ```
 
-For vcpkg there is an overlay port in `packaging/vcpkg/ports/oat`, made to be copied into another repository. Its features are `sdl3`, `posix` (not on Windows), `tui` and `math`; with none, it installs the core alone. Inside an oat checkout the port builds that tree; copied elsewhere it downloads the tag `v0.1.0`.
+For vcpkg there is an overlay port in `packaging/vcpkg/ports/oat`, made to be copied into another repository. Its features are `sdl3`, `posix` (not on Windows), `tui` and `math`; with none, it installs the core alone. Inside an oat checkout the port builds that tree; copied elsewhere it downloads the tag `v0.2.0`.
 
 ```jsonc
 // vcpkg-configuration.json
@@ -306,7 +306,7 @@ What has been run, and where. Results are from CI (`.github/workflows/ci.yml`) u
 | Lint on oat and the sample consumer | yes | yes | yes |
 | CMake package: install, then `find_package` from another project | yes | yes | yes |
 | vcpkg overlay port: `tests/vcpkg_consumer`, binary caching off | yes (`posix`, `tui`, `math`) | yes (`posix`, `tui`, `math`) | yes (`sdl3`, `tui`, `math`) |
-| The port copied out of the checkout, building its pinned commit from GitHub | | yes (local) | |
+| The port copied out of the checkout, building the tag it pins from GitHub | yes (local, `v0.2.0`) | yes (local, `v0.1.0`) | |
 | `oat[posix]` and `OAT_BUILD_POSIX` refused with a clear message | n/a | n/a | yes |
 | `CMakePresets.json` | `macos` | `linux-gcc`, `linux-clang` | `windows-msvc`, `windows-msvc-vcpkg` |
 | `examples/tui_dashboard` builds | yes | yes | yes |
