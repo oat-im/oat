@@ -13,8 +13,8 @@ else()
   vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO oat-im/oat
-    REF v0.2.2
-    SHA512 0d4ef05239ab8336e67deb59ddcfe17b27cb9569fd95f3b101f88a34f8cb5183044f25d0f329cf8230260786961e84bdc34b30a1c2cb12c006e01bd0db2ba33a
+    REF v0.2.3
+    SHA512 ceddb64eb39f44c4a05dcf256376b8a72575516db62478cddfb1a0d424b413968f893751b1071ca89ac007e9a62df4b05f60b8232ea9be47936af0fd3e77ef86
     HEAD_REF main)
 endif()
 
