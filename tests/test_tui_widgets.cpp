@@ -2,6 +2,7 @@
 
 using namespace oat;
 using namespace oat::tui;
+using tui_test::look;
 using tui_test::row;
 
 #define H "\xe2\x94\x80"  // ─
@@ -231,24 +232,31 @@ TEST(tui_widget_sparkline) {
   s.values = Span<const u32>(values, 3);
   s.max = 8;
   draw_sparkline(c.b, Rect{0, 0, 4, 1}, s);
-  CHECK(c[0] == " \xe2\x96\x84\xe2\x96\x88 ");
+  CHECK(look(c.b, 0) == " \xe2\x96\x84# "); // a half, then a solid cell: a reversed space
+  CHECK(c.b.at(2, 0).str() == " " && c.b.at(2, 0).attrs == attr::Reverse && c.b.at(1, 0).attrs == 0);
 
   // Two rows; the newest values that fit; max from the values shown.
   Canvas d(2, 2);
   s.values = values;
   s.max = 0;
   draw_sparkline(d.b, Rect{0, 0, 2, 2}, s);
-  CHECK(d[0] == " \xe2\x96\x88" && d[1] == "\xe2\x96\x88\xe2\x96\x88");
+  CHECK(look(d.b, 0) == " #" && look(d.b, 1) == "##");
   Canvas e(1, 2);
   s.values = Span<const u32>(values + 2, 2);
   draw_sparkline(e.b, Rect{0, 0, 1, 2}, s);
-  CHECK(e[0] == "\xe2\x96\x88" && e[1] == "\xe2\x96\x88");
+  CHECK(look(e.b, 0) == "#" && look(e.b, 1) == "#");
+
+  // A style that is already reversed: the solid cells are the plain ones.
+  s.style.attrs = attr::Reverse;
+  draw_sparkline(e.b, Rect{0, 0, 1, 2}, s);
+  CHECK(e[0] == " " && e.b.at(0, 0).attrs == 0);
+  s.style.attrs = 0;
 
   s.values = values;
   s.max = 8;
   s.braille = true;
   draw_sparkline(c.b, Rect{0, 0, 2, 1}, s);
-  CHECK(c[0] == "\xe2\xa2\xa0\xe2\xa3\xbf" "\xe2\x96\x88 "); // cells 2-3 are left from before
+  CHECK(look(c.b, 0) == "\xe2\xa2\xa0\xe2\xa3\xbf" "# "); // cells 2-3 are left from before
   draw_sparkline(c.b, Rect{0, 0, 0, 0}, s);
   s.values = {};
   draw_sparkline(c.b, Rect{0, 0, 4, 2}, s);

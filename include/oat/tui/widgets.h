@@ -117,6 +117,8 @@ struct SparklineData {
   bool braille = false;   // two values per cell, four dots high; else one per cell in eighths
 };
 
+// In eighths, a full cell is a reversed space and only the top of a column is
+// a block glyph (charts.h says why).
 void draw_sparkline(Buffer& buf, Rect area, const SparklineData& spark);
 
 } // namespace oat::tui

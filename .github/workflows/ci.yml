@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           if [ -n "${{ matrix.cxx }}" ]; then export CXX=${{ matrix.cxx }}; fi
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DOAT_BUILD_OS=OFF -DOAT_BUILD_TUI=ON -DOAT_WERROR=ON
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DOAT_BUILD_OS=OFF -DOAT_BUILD_TUI=ON -DOAT_BUILD_MATH=ON -DOAT_WERROR=ON
       - name: Build (runs the lint)
         run: cmake --build build --config Debug
       - name: Test
@@ -40,9 +40,17 @@ jobs:
         shell: bash
         run: |
           if [ -n "${{ matrix.cxx }}" ]; then export CXX=${{ matrix.cxx }}; fi
-          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DOAT_BUILD_OS=OFF -DOAT_BUILD_TUI=ON -DOAT_WERROR=ON
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DOAT_BUILD_OS=OFF -DOAT_BUILD_TUI=ON -DOAT_BUILD_MATH=ON -DOAT_WERROR=ON
           cmake --build build-release --config Release
           ctest --test-dir build-release -C Release --output-on-failure --timeout 180
+      # oat_math on its plain C++ kernels, as a target without NEON or SSE2 gets it.
+      - name: Math without SIMD
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.cxx }}" ]; then export CXX=${{ matrix.cxx }}; fi
+          cmake -S . -B build-plain -DCMAKE_BUILD_TYPE=Release -DOAT_BUILD_OS=OFF -DOAT_BUILD_MATH=ON -DOAT_SIMD=OFF -DOAT_WERROR=ON
+          cmake --build build-plain --config Release
+          ctest --test-dir build-plain -C Release --output-on-failure --timeout 180
       # The core alone, as a project that wants nothing else builds it.
       - name: Core only
         shell: bash
@@ -173,7 +181,7 @@ jobs:
       - name: Build
         run: |
           CXX=clang++-19 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=$PWD/sdl-install \
-              -DOAT_BUILD_NET=ON -DOAT_BUILD_POSIX=ON -DOAT_BUILD_TUI=ON -DOAT_WERROR=ON \
+              -DOAT_BUILD_NET=ON -DOAT_BUILD_POSIX=ON -DOAT_BUILD_TUI=ON -DOAT_BUILD_MATH=ON -DOAT_WERROR=ON \
               -DOAT_BUILD_EXAMPLES=OFF "-DOAT_SANITIZE=${{ matrix.sanitize }}"
           cmake --build build
       - name: Test (ASan and UBSan)

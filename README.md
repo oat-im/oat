@@ -7,9 +7,10 @@ A fast-compiling, game-ready replacement for the parts of the C++ standard libra
   - **`oat_os`** (the `sdl3` backend, over SDL3), for games, on Linux, macOS and Windows.
   - **`oat_posix`** (the `posix` backend, no dependencies), for headless servers on Linux and macOS. It adds non-blocking TCP sockets and a `poll` loop in `<oat/posix.h>`.
 - **`oat_tui`** (needs only the core): a terminal UI that does no I/O. Cells, a diffing renderer, layout, widgets, an input parser, terminal capability detection, and images through Kitty graphics, Sixel or half blocks.
+- **`oat_math`** (needs only the core): signal math. A Fourier transform on NEON, SSE2, AVX2 or AVX-512, windows, spectra, decibels and bands, for IQ data as `std::complex<f32>`.
 - **`oat_net`** (over SDL3_net, with the `sdl3` backend): TCP and UDP sockets, address resolution.
 
-Each is a static library made of one umbrella header and one unity `.cpp`. Templates are thin typed wrappers; growth, rehashing and formatting live in non-template code that compiles once and is optimized even in your debug build. No SDL or system header is ever included from an oat header, and the OS headers read the same for both backends, so code above `<oat/os.h>` compiles unchanged against either.
+Each is a static library made of one umbrella header and one unity `.cpp` (`oat_math` has two more on x86-64, for its AVX2 and AVX-512 kernels). Templates are thin typed wrappers; growth, rehashing and formatting live in non-template code that compiles once and is optimized even in your debug build. No SDL or system header is ever included from an oat header, and the OS headers read the same for both backends, so code above `<oat/os.h>` compiles unchanged against either.
 
 C++23, exceptions and RTTI off, Linux, macOS and Windows.
 
@@ -32,6 +33,7 @@ Every library also has a namespaced name, which is what an installed oat exports
 | `oat_os` | `oat::sdl3` | `OAT_BUILD_OS` | `ON` |
 | `oat_posix` | `oat::posix` | `OAT_BUILD_POSIX` | `OFF` |
 | `oat_tui` | `oat::tui` | `OAT_BUILD_TUI` | `OFF` |
+| `oat_math` | `oat::math` | `OAT_BUILD_MATH` | `OFF` |
 | `oat_net` | `oat::net` | `OAT_BUILD_NET` | `OFF` |
 
 A server links the posix backend instead of SDL3:
@@ -93,6 +95,8 @@ enemies.free(h);
 | `OAT_BUILD_OS` | `ON` | Build `oat_os`, the `sdl3` backend. Needs SDL3 (`find_package(SDL3 CONFIG)`). |
 | `OAT_BUILD_POSIX` | `OFF` | Build `oat_posix`, the `posix` backend. Linux and macOS; configuring it on Windows stops with an error. |
 | `OAT_BUILD_TUI` | `OFF` | Build `oat_tui`. |
+| `OAT_BUILD_MATH` | `OFF` | Build `oat_math`. |
+| `OAT_SIMD` | `ON` | `oat_math` uses NEON on arm64, and on x86-64 SSE2, AVX2 or AVX-512, whichever the processor it runs on has. `OFF` builds only the plain C++ kernels, which are always there as the fallback for other targets. |
 | `OAT_BUILD_NET` | `OFF` | Build `oat_net`. Needs SDL3_net and `OAT_BUILD_OS`. |
 | `OAT_INSTALL` | top-level only | Install rules and the CMake package. |
 | `OAT_BUILD_TESTS` | top-level only | Tests, compile-fail tests, lint tests. |
@@ -147,11 +151,14 @@ oat is built on a handful of standard types. They are aliased in `oat/base.h`, a
 - *Drawing:* `Cell` (32 bytes: one grapheme cluster inline, width, colours, attributes), `Buffer` (`put`, `fill`, `set`), `Color` (default, indexed, RGB), `Style`; `codepoint_width`, `next_cluster`, `text_width` from a table generated from Unicode 18.0.0 by `tools/gen_width_table.py`.
 - *Renderer:* `Terminal` with `begin_frame`, `end_frame` (diffs against what the terminal shows, wraps the frame in synchronized output, one sink call), `resize`, `invalidate`, `show_cursor`; `enter` and `leave` for the alternate screen, bracketed paste and mouse modes. RGB is sent as `38;2` or mapped to the 256-colour palette, by `Caps`.
 - *Layout and widgets:* `Rect`, `split` with `Constraint::fixed/percent/min/fill`; `draw_block`, `draw_paragraph`, `draw_list`, `draw_table`, `draw_tabs`, `draw_gauge`, `draw_log`, `draw_sparkline` (blocks or braille), all free functions over plain structs.
+- *Charts* (`tui/charts.h`), drawn from spans of `f32`: `draw_bar_chart` (vertical or horizontal, labels, values), `draw_chart` (line, dot and area series on braille, axes, legend), `draw_waveform`, `draw_spectrum` (bars with peak marks and a colour ramp), `draw_heatmap` (a waterfall, two values per cell), `draw_eye` (an eye diagram, coloured by how often a dot is crossed), `draw_histogram`, `draw_candles`; `plot_dot` and `plot_line` for anything else. Solid bar cells are drawn as reversed spaces, which leave no seam between rows in terminals that draw block glyphs short of the cell.
 - *Input:* `Msg`, a trivially copyable tagged union (key, mouse, resize, tick, paste chunk, terminal reply, user event) to `switch` on; `Input` with `feed`, `next`, `flush`: UTF-8, control keys, CSI and SS3 keys with modifiers, SGR mouse, bracketed paste with a size cap, terminal replies, with fixed bounds on everything and no allocation.
 - *Capabilities:* `Detect` asks the terminal once (Kitty graphics, cell size, device attributes) and reads the answers from the same input stream, giving a `Caps` the caller can also fill in or override by hand.
 - *Images:* `Terminal::add_image`, `place`, `move_placement`, `set_placement_image`, `remove_placement`; drawn through Kitty graphics, Sixel or half-block cells, and only placements that changed produce bytes. `scale_nearest` sizes pixel art to whole cells. The encoders (`kitty_upload`, `sixel_encode`, `halfblock`, ...) are public for callers that want the bytes alone.
 
 `examples/tui_dashboard` runs all of it on a real terminal, with the console code (raw mode, resize, Windows console) in the example.
+
+**`math.h`** `Complex` is `std::complex<f32>`, the layout radio and DSP libraries exchange. `Fft` (a power-of-two size; `create` builds its tables, `forward` and `inverse` work in place, allocate nothing and may run on several threads), `Window` (Hann, Hamming, Blackman), `apply_window`, `spectrum` (real samples to n / 2 magnitudes), `spectrum_iq` (IQ samples to n magnitudes, 0 Hz in the middle), `decibels`, `to_levels`, `log_bands`, `peak_hold`. The kernels are written once over a vector type (`src/math/simd.h`) that is 4 floats of NEON or SSE2, 8 of AVX2, 16 of AVX-512, or plain C++. The two wide ones are each a small translation unit of their own, the only ones built with that instruction set on, and `Fft::create` picks by what the processor has: `simd_lanes()` says which, and lowering `Fft::lanes` runs a narrower one.
 
 **`net.h`** `net::resolve` (with a timeout), `TcpListener` (all addresses or one), `TcpStream` (`drain` before `close`, or queued data is dropped), `UdpSocket`, `wait_for_input`. Writes queue without limit, so backpressure is the caller's job (`pending_writes`). A received datagram's sender address must be released; `net::live_address_count()` shows a missing release in debug builds.
 
@@ -212,6 +219,46 @@ Reading these:
 - **`push` without `reserve` is slower than `std` and EASTL at `-O2`**, by well under a nanosecond per element. Run to run it varies between about 0.6 and 1.2 ns. Calling `reserve` first removes the difference.
 - Sorting and iterating are a wash at `-O2`.
 
+### The Fourier transform
+
+Microseconds for one in-place transform of n complex `f32` (the mean of a forward and an inverse one, best of 7 runs), built with `-O3`.
+
+Apple M4 Pro, Apple clang 21, against vDSP (`vDSP_fft_zip`) from Accelerate:
+
+| n | oat (NEON) | oat, plain kernels | vDSP |
+| ---: | ---: | ---: | ---: |
+| 256 | 0.23 | 0.53 | 0.12 |
+| 1,024 | 1.0 | 2.8 | 0.6 |
+| 4,096 | 4.6 | 13.4 | 2.2 |
+| 65,536 | 108 | 316 | 49 |
+| 1,048,576 | 2,180 | 6,430 | 1,490 |
+
+vDSP is 1.5 to 2.2 times faster. Its kernels on this processor are written by hand for SME2 and its matrix register, sixteen floats to a row, where NEON has four to a register. oat has no SME2 kernels: vector code of the ordinary kind, run in SME's streaming mode, measured 2 to 14 times slower than NEON on this machine. Both give the same values, within 2.4e-5 of the transform computed in `f64` at n = 4,096.
+
+Xeon Gold 6154, GCC 12, each width of kernel on the same processor, against pocketfft as numpy 1.24 (`f64`) and scipy 1.10 (`f32`) call it, which adds the cost of a Python call to the small sizes:
+
+| n | AVX-512 | AVX2 | SSE2 | plain kernels | numpy.fft | scipy.fft |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 256 | 0.41 | 0.60 | 0.69 | 2.1 | 3.4 | 5.5 |
+| 1,024 | 1.8 | 2.5 | 3.2 | 11.3 | 9.7 | 10.8 |
+| 4,096 | 8.7 | 12.9 | 15.1 | 58 | 39 | 45 |
+| 65,536 | 191 | 270 | 312 | 1,334 | 1,622 | 911 |
+| 1,048,576 | 5,170 | 6,120 | 6,930 | 28,200 | 38,500 | 21,200 |
+
+Core i9-11900F, GCC 15, against FFTW 3.3.10 with a measured plan. Only its double-precision build was on the machine, so FFTW moves twice the bytes and fits half as many values in a register; its `f32` build would be faster than this column:
+
+| n | AVX-512 | AVX2 | SSE2 | plain kernels | FFTW (`f64`) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 256 | 0.23 | 0.30 | 0.33 | 1.1 | 0.32 |
+| 1,024 | 0.90 | 1.3 | 1.5 | 5.6 | 1.3 |
+| 4,096 | 4.4 | 6.2 | 7.4 | 28.7 | 8.0 |
+| 65,536 | 104 | 133 | 155 | 552 | 211 |
+| 1,048,576 | 2,530 | 2,890 | 3,250 | 9,510 | 8,450 |
+
+Not compared: FFTW in single precision, KissFFT and PFFFT, none of which were on these machines.
+
+Building it: on that Xeon `src/oat_math.cpp` takes 1.2 s at `-O3`, most of it `<complex>` and `<cmath>`, and the AVX2 and AVX-512 units 0.4 s each, alongside it. They get their vectors from the compiler's own vector types on GCC and Clang, so `<immintrin.h>`, which alone costs 0.4 s there, is read only by MSVC.
+
 ## Tests
 
 ```
@@ -219,9 +266,10 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DOAT_BUILD_NET=ON
 cmake --build build && ctest --test-dir build
 ```
 
-- `oat_tests`, `oat_os_tests`, `oat_posix_tests`, `oat_posix_net_tests`, `oat_tui_tests`, `oat_net_tests`: one `test_*.cpp` per module on a 50-line runner (`tests/test.h`). Containers are checked against a brute-force model under random operations.
+- `oat_tests`, `oat_os_tests`, `oat_posix_tests`, `oat_posix_net_tests`, `oat_tui_tests`, `oat_math_tests`, `oat_net_tests`: one `test_*.cpp` per module on a 50-line runner (`tests/test.h`). Containers are checked against a brute-force model under random operations.
 - The OS tests are the specification for a backend: `oat_os_tests` and `oat_posix_tests` are the same `test_os_*.cpp` sources linked against each. They run in a temporary directory next to the executable. `oat_posix_net_tests` holds what only the posix backend can be asked (`test_posix_*.cpp`): the sockets and the poller, on loopback with port 0 and `socketpair`, and the backend's own behaviour around threads and file names; `oat_net` tests use loopback ports 47631-47639.
 - `oat_tui_tests` compares emitted bytes with golden strings (renderer, encoders, placements under each graphics protocol), feeds the input corpus whole and split at every byte, scripts terminal replies for detection, and runs 100,000 random buffers through the parser.
+- `oat_math_tests` checks the transform against its definition computed in `f64`, for sizes that take every path through the kernels; runs every width of kernel the build and the processor have against the plain ones, which must give the same values; and in Release builds times the widest against the plain ones on 65,536 values, which it must beat.
 - **Packaging**: `tests/vcpkg_consumer` is a separate project that finds oat with `find_package`, through the vcpkg overlay port or a plain install, and calls into each library.
 - **Compile-fail tests** (`tests/compile_fail`): every static-assert and compiler-flag rule has a file that must not compile, checked at configure time with `try_compile`.
 - **Lint tests**: the lint must accept one directory and reject six.
