@@ -202,6 +202,17 @@ if(OAT_BUILD_TESTS)
     add_test(NAME oat_posix_net_tests COMMAND oat_posix_net_tests)
   endif()
 
+  if(OAT_BUILD_OS AND OAT_BUILD_POSIX)
+    # A target that links both backends is stopped by CMake, by name.
+    add_test(NAME oat_rejects_two_backends
+      COMMAND ${CMAKE_COMMAND} -S ${CMAKE_CURRENT_SOURCE_DIR}/tests/two_backends
+              -B ${CMAKE_CURRENT_BINARY_DIR}/two_backends -G ${CMAKE_GENERATOR}
+              -DOAT_ROOT=${CMAKE_CURRENT_SOURCE_DIR} -DSDL3_DIR=${SDL3_DIR}
+              -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER})
+    set_tests_properties(oat_rejects_two_backends PROPERTIES
+      PASS_REGULAR_EXPRESSION "INTERFACE_OAT_OS_BACKEND")
+  endif()
+
   if(OAT_BUILD_TUI)
     file(GLOB oat_tui_test_sources CONFIGURE_DEPENDS tests/test_tui_*.cpp)
     add_executable(oat_tui_tests tests/test_main.cpp ${oat_tui_test_sources})

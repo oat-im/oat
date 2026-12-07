@@ -408,13 +408,18 @@ TEST(tui_input_esc_timeout) {
   in.feed(Span<const u8>(reinterpret_cast<const u8*>(c.data()), 1), 10000);
   CHECK(in.next(m) && m.key.key == Key::Right && m.key.mods == 0);
   CHECK(!in.next(m));
+}
 
 #if OAT_DEBUG
-  in.feed(Span<const u8>(reinterpret_cast<const u8*>(c.data()), 1), 0);
-  CHECK_ASSERTS(in.feed(Span<const u8>(reinterpret_cast<const u8*>(c.data()), 1), 0));
+TEST(tui_input_feed_precondition) {
+  // feed and flush need the previous input drained: next() must have returned false.
+  Input in;
+  const u8 c[1] = {'C'};
+  in.feed(Span<const u8>(c, 1), 0);
+  CHECK_ASSERTS(in.feed(Span<const u8>(c, 1), 0));
   CHECK_ASSERTS(in.flush(0));
-#endif
 }
+#endif
 
 TEST(tui_input_msg_helpers) {
   static_assert(__is_trivially_copyable(Msg));
