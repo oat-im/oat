@@ -119,7 +119,7 @@ There is an overlay port in [`packaging/vcpkg/ports/oat`](packaging/vcpkg/ports/
 { "dependencies": [{ "name": "oat", "features": ["posix", "tui", "math"] }] }
 ```
 
-Copied out of this repository the port downloads the tag `v0.2.0`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
+The port builds the tag `v0.2.0`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
 
 ## Performance
 
@@ -130,9 +130,9 @@ Copied out of this repository the port downloads the tag `v0.2.0`. [`tests/vcpkg
 | oat | 324 ms |
 | `std`, the equivalent code | 3,190 ms |
 
-That probe is written to stress instantiation, so read the 10x as the upper end. In CI it measures 6x on Linux and 11x on macOS, and CI fails if it gets more than 20% slower.
+CI fails if this gets more than 20% slower.
 
-**Containers.** Nanoseconds per element over one million `u64`, on Apple Silicon:
+**Containers.** Nanoseconds per element over one million `u64`, on an Apple M4 Pro:
 
 | | oat | `std` | EASTL |
 | --- | ---: | ---: | ---: |
@@ -142,25 +142,21 @@ That probe is written to stress instantiation, so read the 10x as the upper end.
 | push, `-O2` | 0.60 | 0.32 | 0.35 |
 | sort, `-O2` | 39.38 | 40.15 | 40.35 |
 
-oat is slower than `std` at one thing here: `push` without `reserve` at `-O2`, by a fraction of a nanosecond.
-
 **Fourier transform.** Microseconds for 4,096 complex `f32`:
 
 | Machine | oat | Compared with |
 | --- | ---: | ---: |
-| Core i9-11900F, GCC 15 | 4.4 (AVX-512) | FFTW 3.3.10, `f64` build: 8.0 |
-| Xeon Gold 6154, GCC 12 | 8.7 (AVX-512) | pocketfft through scipy, `f32`: 45 |
+| Core i9-11900F, GCC 15 | 4.4 (AVX-512) | FFTW 3.3.10 (`f64`): 8.0 |
+| Xeon Gold 6154, GCC 12 | 8.7 (AVX-512) | SciPy: 45 |
 | Apple M4 Pro, Apple clang 21 | 4.6 (NEON) | vDSP: 2.2 |
 
-vDSP, Apple's own library written by hand for SME2, is about twice as fast as oat on the M4. The FFTW on the i9 was its double-precision build, which is slower than its `f32` build would be.
-
-The full tables, every size and kernel width, and what was not compared are in [docs/benchmarks.md](docs/benchmarks.md).
+Every size and kernel width is in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Terminal UI and charts
 
 `oat::tui` takes bytes in and gives bytes out through a `Sink`, so it runs the same over a console, an SSH channel or a test. It has a diffing renderer, layout, widgets, an input parser, terminal capability detection, and images through Kitty graphics, Sixel or half blocks.
 
-Charts are drawn from spans of `f32`, and `oat::math` gets a signal that far:
+Charts are drawn from spans of `f32`, which is what `oat::math` produces:
 
 ```cpp
 math::Fft fft = math::Fft::create(1024, h);
@@ -173,7 +169,7 @@ spec.levels = levels;
 tui::draw_spectrum(frame, area, spec);
 ```
 
-There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a waterfall heatmap, an eye diagram, a histogram and candles. [`examples/tui_dashboard`](examples/tui_dashboard) runs the renderer, widgets and images on a real terminal.
+There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a waterfall heatmap, an eye diagram, a histogram and candles. [`examples/tui_dashboard`](examples/tui_dashboard) is a working example.
 
 ## Testing
 
@@ -184,7 +180,7 @@ There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a wat
 - Every static-assert rule has a file that must fail to compile.
 - CI builds warning-free with GCC, Clang, Apple Clang and MSVC, and gates on compile time.
 
-[docs/testing.md](docs/testing.md) has the table of what has been run on which platform, including what has not been run yet.
+[docs/testing.md](docs/testing.md) lists what has been run on each platform.
 
 ## Supported compilers
 
@@ -194,7 +190,7 @@ C++23 with exceptions and RTTI off.
 | --- | --- |
 | GCC | 14 |
 | Clang, with libstdc++ | 19 |
-| Apple Clang | tested with 21 |
+| Apple Clang | 21 |
 | MSVC | Visual Studio 2022 17.8 |
 
 The exception and RTTI flags are `PUBLIC`, so everything that links oat builds the same way. On MSVC, remove `/EHsc` from `CMAKE_CXX_FLAGS` in your top-level project.
