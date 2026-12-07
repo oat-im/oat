@@ -10,7 +10,7 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 option(OAT_BUILD_OS    "Build oat_os, the sdl3 OS backend (needs SDL3)" ON)
 option(OAT_BUILD_POSIX "Build oat_posix, the headless POSIX OS backend (Linux and macOS)" OFF)
-option(OAT_BUILD_TUI   "Build oat_tui, the terminal UI component" OFF)
+option(OAT_BUILD_TUI   "Build oat_tui, the terminal UI" OFF)
 option(OAT_BUILD_MATH  "Build oat_math, signal processing (the Fourier transform, windows, spectra)" OFF)
 option(OAT_SIMD       "Use NEON or SSE2 in oat_math where there is one; OFF builds the plain C++ kernels only" ON)
 option(OAT_BUILD_NET   "Build oat_net (needs SDL3_net and the sdl3 backend)" OFF)
@@ -127,7 +127,7 @@ if(OAT_BUILD_POSIX)
 endif()
 
 if(OAT_BUILD_TUI)
-  add_library(oat_tui STATIC src/oat_tui.cpp)
+  add_library(oat_tui STATIC src/oat_tui.cpp src/oat_tui_console.cpp)
   target_link_libraries(oat_tui PUBLIC oat)
   oat_internal_library(oat_tui tui)
 endif()
@@ -294,6 +294,18 @@ if(OAT_BUILD_EXAMPLES)
   endif()
   if(OAT_BUILD_TUI AND OAT_BUILD_MATH)
     add_subdirectory(examples/sdr)
+  endif()
+
+  # tui::Application on a pseudo-terminal: it draws, quits and gives the
+  # terminal back, also when killed.
+  find_package(Python3 COMPONENTS Interpreter)
+  if(OAT_BUILD_TESTS AND UNIX AND Python3_FOUND)
+    foreach(example oat_tui_dashboard oat_sdr)
+      if(TARGET ${example})
+        add_test(NAME ${example}_on_a_pty
+          COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/tui_pty.py $<TARGET_FILE:${example}>)
+      endif()
+    endforeach()
   endif()
 endif()
 

@@ -43,6 +43,7 @@ Results are from CI (`.github/workflows/ci.yml`) unless marked local.
 | `oat[posix]` and `OAT_BUILD_POSIX` refused with a clear message | n/a | n/a | yes |
 | `CMakePresets.json` | `macos` | `linux-gcc`, `linux-clang` | `windows-msvc`, `windows-msvc-vcpkg` |
 | `examples/tui_dashboard` and `examples/sdr` build | yes | yes | yes |
+| `tui::Application` on a pseudo-terminal: both examples draw, quit on a key and give the terminal back, also on `SIGTERM` | yes | yes | n/a |
 | `examples/tui_dashboard` driven through a pseudo-terminal (scripted Kitty, Sixel, plain and silent terminals) | | yes (local) | |
 | Benchmarks against std and EASTL | yes | yes | yes |
 | Compile-time gate | | yes (Clang 19) | |

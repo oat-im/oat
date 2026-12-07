@@ -1,4 +1,5 @@
-// Unity build of oat_tui. Nothing here touches the operating system.
+// Unity build of oat_tui. Nothing here touches the operating system; what
+// does is in oat_tui_console.cpp.
 #include <oat/oat.h>
 #include <oat/tui.h>
 
