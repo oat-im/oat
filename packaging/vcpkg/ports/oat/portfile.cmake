@@ -5,7 +5,8 @@ endif()
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 # Inside an oat checkout this port builds that tree; copied anywhere else it
-# builds the pinned release.
+# builds the pinned commit, the code of 0.1.0. Once that commit carries the
+# tag v0.1.0, REF can name the tag; the archive's SHA512 changes with it.
 get_filename_component(oat_checkout "${CMAKE_CURRENT_LIST_DIR}/../../../.." ABSOLUTE)
 if(EXISTS "${oat_checkout}/include/oat/oat.h")
   set(SOURCE_PATH "${oat_checkout}")
@@ -13,8 +14,8 @@ else()
   vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO oat-im/oat
-    REF v0.1.0
-    SHA512 0
+    REF 9ad3016ec11147d42c39e7c05d4490aa80bfd679
+    SHA512 55844f74d83c838ab72955c9d3666c5f877aae8aca7f074cf860fa5aabf6d125fd487abc0a5d058cdc8e81698b4f35defd80f6d2844952970e0c293e9bb9a6e4
     HEAD_REF main)
 endif()
 
@@ -37,6 +38,6 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/oat)
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
