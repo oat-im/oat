@@ -16,11 +16,11 @@ oat is built on a handful of standard types. They are aliased in `oat/base.h`, a
 | `Atomic<T>` | `std::atomic<T>` | |
 | `oat::move`, `oat::forward` | `std::move`, `std::forward` | using-declarations, so compilers still treat them as built-ins |
 
-`OAT_TRY(name, expr)` and `OAT_TRY_VOID(expr)` unwrap a `Result` or return its error.
+`OAT_TRY(name, expr)` and `OAT_TRY_VOID(expr)` unwrap a `Result` or return its error. `OAT_DEFER(statement)` runs the statement when the enclosing scope ends.
 
 ## What is in it
 
-**`base.h`** `u8`..`u64`, `i8`..`i64`, `f32`, `f64`, `usize`, `isize`; `OAT_ASSERT`, `OAT_ASSERT_MSG`, `OAT_UNREACHABLE`, `set_assert_handler`; `is_relocatable<T>`; `Error`, `Result`; `min`, `max`, `clamp`, `swap`, `array_count`.
+**`base.h`** `u8`..`u64`, `i8`..`i64`, `f32`, `f64`, `usize`, `isize`; `OAT_ASSERT`, `OAT_ASSERT_MSG`, `OAT_UNREACHABLE`, `set_assert_handler`; `OAT_DEFER`; `is_relocatable<T>`; `Error`, `Result`; `min`, `max`, `clamp`, `swap`, `array_count`.
 
 **`memory.h`** `Allocator` (a function pointer and a context), `heap()` with `heap_stats()`, `Arena` (chained blocks, marks, in-place growth of the last allocation, ASan poisoning), `ArenaScope`.
 
