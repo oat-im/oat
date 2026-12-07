@@ -1,4 +1,4 @@
-// console_windows.cpp - the console on Windows 10 1809 and later: virtual
+// windows.cpp - the console on Windows 10 1809 and later: virtual
 // terminal input and output, UTF-8 code pages, ReadConsoleInputW for input.
 //
 // ReadFile on a UTF-8 console input corrupts non-ASCII characters, so input
@@ -10,12 +10,12 @@
 #define NOMINMAX
 #include <windows.h>
 
-#include "console.h"
+#include <oat/tui/console.h>
 
 #include <cstdio>
 #include <cstdlib>
 
-using namespace oat;
+namespace oat::tui::console {
 
 static HANDLE g_in = INVALID_HANDLE_VALUE;
 static HANDLE g_out = INVALID_HANDLE_VALUE;
@@ -27,9 +27,9 @@ static volatile LONG g_open = 0;
 static volatile LONG g_quit = 0;
 static bool g_atexit = false;
 static WCHAR g_high = 0;     // a high surrogate waiting for its pair
-static ConsoleSize g_size;   // the size the last wait saw
+static Size g_size;   // the size the last wait saw
 
-static void console_restore() {
+static void restore() {
   if (InterlockedExchange(&g_open, 0) == 0) return;
   SetConsoleMode(g_in, g_in_mode);
   SetConsoleMode(g_out, g_out_mode);
@@ -38,7 +38,7 @@ static void console_restore() {
 }
 
 // Runs on a thread of its own.
-static BOOL WINAPI console_on_ctrl(DWORD type) {
+static BOOL WINAPI on_ctrl(DWORD type) {
   switch (type) {
   case CTRL_C_EVENT:
   case CTRL_BREAK_EVENT:
@@ -48,20 +48,20 @@ static BOOL WINAPI console_on_ctrl(DWORD type) {
   case CTRL_LOGOFF_EVENT:
   case CTRL_SHUTDOWN_EVENT:
     InterlockedExchange(&g_quit, 1);
-    console_restore();
+    restore();
     return FALSE;
   default:
     return FALSE;
   }
 }
 
-bool console_open() {
+bool open() {
   g_in = GetStdHandle(STD_INPUT_HANDLE);
   g_out = GetStdHandle(STD_OUTPUT_HANDLE);
   DWORD in_mode = 0;
   DWORD out_mode = 0;
   if (!GetConsoleMode(g_in, &in_mode) || !GetConsoleMode(g_out, &out_mode)) {
-    std::fprintf(stderr, "oat_tui_dashboard: stdin and stdout must be a console\n");
+    std::fprintf(stderr, "oat: stdin and stdout must be a console\n");
     return false;
   }
   g_in_mode = in_mode;
@@ -75,32 +75,32 @@ bool console_open() {
   DWORD raw_out = out_mode | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING |
                   DISABLE_NEWLINE_AUTO_RETURN;
   if (!SetConsoleMode(g_in, raw_in)) {
-    std::fprintf(stderr, "oat_tui_dashboard: this console has no virtual terminal input "
+    std::fprintf(stderr, "oat: this console has no virtual terminal input "
                          "(Windows 10 1809 or later is needed)\n");
     return false;
   }
   if (!SetConsoleMode(g_out, raw_out)) {
     SetConsoleMode(g_in, in_mode);
-    std::fprintf(stderr, "oat_tui_dashboard: this console has no virtual terminal output\n");
+    std::fprintf(stderr, "oat: this console has no virtual terminal output\n");
     return false;
   }
   SetConsoleOutputCP(CP_UTF8);
   SetConsoleCP(CP_UTF8);
   InterlockedExchange(&g_open, 1);
-  SetConsoleCtrlHandler(console_on_ctrl, TRUE);
-  if (!g_atexit) std::atexit(console_close);
+  SetConsoleCtrlHandler(on_ctrl, TRUE);
+  if (!g_atexit) std::atexit(close);
   g_atexit = true;
-  g_size = console_size();
+  g_size = size();
   return true;
 }
 
-void console_close() {
-  console_restore();
-  SetConsoleCtrlHandler(console_on_ctrl, FALSE);
+void close() {
+  restore();
+  SetConsoleCtrlHandler(on_ctrl, FALSE);
 }
 
-ConsoleSize console_size() {
-  ConsoleSize s;
+Size size() {
+  Size s;
   CONSOLE_SCREEN_BUFFER_INFO info;
   if (!GetConsoleScreenBufferInfo(g_out, &info)) return s;
   // The window, not the buffer: conhost's buffer is often thousands of rows.
@@ -109,7 +109,7 @@ ConsoleSize console_size() {
   return s;
 }
 
-static u32 console_utf8(u32 cp, u8* out) {
+static u32 utf8(u32 cp, u8* out) {
   if (cp < 0x80) {
     out[0] = static_cast<u8>(cp);
     return 1;
@@ -133,29 +133,29 @@ static u32 console_utf8(u32 cp, u8* out) {
 }
 
 // Appends one UTF-16 unit as UTF-8; a surrogate pair may span two records.
-static u32 console_unit(WCHAR unit, u8* out) {
+static u32 utf16_unit(WCHAR unit, u8* out) {
   u32 n = 0;
   if (unit >= 0xd800 && unit < 0xdc00) {
-    if (g_high) n += console_utf8(0xfffd, out);
+    if (g_high) n += utf8(0xfffd, out);
     g_high = unit;
     return n;
   }
   if (unit >= 0xdc00 && unit < 0xe000) {
-    if (!g_high) return console_utf8(0xfffd, out);
+    if (!g_high) return utf8(0xfffd, out);
     u32 cp =
         0x10000 + ((static_cast<u32>(g_high) - 0xd800) << 10) + (static_cast<u32>(unit) - 0xdc00);
     g_high = 0;
-    return console_utf8(cp, out);
+    return utf8(cp, out);
   }
   if (g_high) {
-    n += console_utf8(0xfffd, out);
+    n += utf8(0xfffd, out);
     g_high = 0;
   }
-  return n + console_utf8(unit, out + n);
+  return n + utf8(unit, out + n);
 }
 
-ConsoleEvent console_wait(Span<u8> buf, u64 timeout_ns) {
-  ConsoleEvent ev;
+Event wait(Span<u8> buf, u64 timeout_ns) {
+  Event ev;
   u64 ms = (timeout_ns + 999999) / 1000000;
   DWORD wait_ms = ms > 60000 ? 60000 : static_cast<DWORD>(ms);
   if (WaitForSingleObject(g_in, wait_ms) == WAIT_OBJECT_0) {
@@ -176,19 +176,19 @@ ConsoleEvent console_wait(Span<u8> buf, u64 timeout_ns) {
         if (!k.bKeyDown || k.uChar.UnicodeChar == 0) continue;
         WORD repeat = k.wRepeatCount ? k.wRepeatCount : 1;
         for (WORD j = 0; j < repeat && ev.len + 8 <= buf.size(); ++j)
-          ev.len += console_unit(k.uChar.UnicodeChar, buf.data() + ev.len);
+          ev.len += utf16_unit(k.uChar.UnicodeChar, buf.data() + ev.len);
       }
     }
   }
   // Some consoles resize the window without a buffer event; compare as well.
-  ConsoleSize now = console_size();
+  Size now = size();
   if (now.cols != g_size.cols || now.rows != g_size.rows) ev.resized = true;
   g_size = now;
   if (g_quit) ev.quit = true;
   return ev;
 }
 
-void console_write(Span<const u8> bytes) {
+void write(Span<const u8> bytes) {
   const u8* p = bytes.data();
   usize left = bytes.size();
   while (left > 0) {
@@ -200,7 +200,7 @@ void console_write(Span<const u8> bytes) {
   }
 }
 
-u64 console_now_ns() {
+u64 now_ns() {
   static LARGE_INTEGER freq = {};
   if (freq.QuadPart == 0) QueryPerformanceFrequency(&freq);
   LARGE_INTEGER t;
@@ -210,11 +210,13 @@ u64 console_now_ns() {
   return ticks / f * 1000000000ull + ticks % f * 1000000000ull / f;
 }
 
-Str console_env(const char* name, Span<char> buf) {
+Str env(const char* name, Span<char> buf) {
   DWORD size = buf.size() > 0x7fffffff ? 0x7fffffff : static_cast<DWORD>(buf.size());
   DWORD n = GetEnvironmentVariableA(name, buf.data(), size);
   if (n == 0 || n >= size) return Str(); // unset, or too long (n is then the size needed)
   return Str(buf.data(), n);
 }
 
-void console_exit_by_signal() {}
+void exit_by_signal() {}
+
+} // namespace oat::tui::console

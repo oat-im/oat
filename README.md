@@ -72,7 +72,7 @@ oat is built on a handful of standard types under its own names: `Result<T>` is 
 | core | `oat::core` | nothing | `Array`, `Map`, `Set`, `Pool`, `Arena`, `StrBuf`, interning, sorting, hashing, `Rng` |
 | OS, for games | `oat::sdl3` | SDL3 | threads, jobs, files, paths, time and library loading behind `<oat/os.h>` |
 | OS, for servers | `oat::posix` | nothing | the same `<oat/os.h>` on Linux and macOS, plus non-blocking sockets and a `poll` loop |
-| terminal UI | `oat::tui` | core | a diffing renderer, layout, widgets, charts, an input parser and images, with no I/O of its own |
+| terminal UI | `oat::tui` | core | a diffing renderer, layout, widgets, charts, an input parser, images, and `Application` to run them on a console |
 | signal math | `oat::math` | core | a Fourier transform on NEON, SSE2, AVX2 or AVX-512, windows, spectra and bands |
 | networking | `oat::net` | SDL3_net | TCP and UDP sockets and address resolution for the `sdl3` backend |
 
@@ -176,7 +176,22 @@ Every size and kernel width is in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Terminal UI and charts
 
-`oat::tui` takes bytes in and gives bytes out through a `Sink`, so it runs the same over a console, an SSH channel or a test. It has a diffing renderer, layout, widgets, an input parser, terminal capability detection, and images through Kitty graphics, Sixel or half blocks.
+`oat::tui` has a diffing renderer, layout, widgets, an input parser, terminal capability detection, and images through Kitty graphics, Sixel or half blocks. `tui::Application` runs them on the console, on Linux, macOS and Windows:
+
+```cpp
+tui::Application app;
+if (!app.open({.tick_ns = 33'000'000}, h)) return 1;
+
+tui::Msg msg;
+while (app.wait()) {
+  while (app.next(msg)) update(model, msg);   // keys, mouse, paste, resize, tick
+  view(model, app.term.begin_frame());
+  app.term.end_frame(h);
+}
+app.close();
+```
+
+`open` takes the terminal (raw mode, the alternate screen, what it can draw) and `close`, a failed assert, `exit` or a signal gives it back. Under `Application` everything is bytes in and bytes out through a `Sink`, so the same `update` and `view` run over an SSH channel or in a test.
 
 Charts are drawn from spans of `f32`, which is what `oat::math` produces:
 
@@ -193,7 +208,7 @@ tui::draw_spectrum(frame, area, spec);
 
 There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a waterfall heatmap, an eye diagram, a histogram and candles.
 
-[`examples/sdr`](examples/sdr) is the receiver display and [`examples/tui_dashboard`](examples/tui_dashboard) the dashboard with images.
+[`examples/sdr`](examples/sdr) is the receiver display, one file, and [`examples/tui_dashboard`](examples/tui_dashboard) the dashboard with images.
 
 ## Testing
 

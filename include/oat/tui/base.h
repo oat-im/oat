@@ -1,7 +1,8 @@
 // oat/tui/base.h - the types every part of oat::tui shares.
 //
-// oat::tui does no I/O. Input arrives as byte spans, time as a u64 of
-// nanoseconds, environment hints as strings, and output leaves through a Sink.
+// Outside app.h and console.h, oat::tui does no I/O. Input arrives as byte
+// spans, time as a u64 of nanoseconds, environment hints as strings, and
+// output leaves through a Sink.
 #pragma once
 
 #include "../base.h"

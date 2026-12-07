@@ -1,12 +1,9 @@
-// main.cpp - the loop: console bytes become messages, messages go through
-// Detect and update, and once per change the view becomes a frame.
+// main.cpp - the loop: messages go through update, and the view becomes a
+// frame; the map tiles are kept in step with the model as image placements.
 
-#include "console.h"
 #include "dashboard.h"
 
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 
 using namespace oat;
 using namespace oat::tui;
@@ -52,35 +49,6 @@ static int parse_args(int argc, char** argv, Options& o) {
     }
   }
   return -1;
-}
-
-// ---------------------------------------------------------------------------
-// Output, and putting the terminal back on every way out
-// ---------------------------------------------------------------------------
-
-static bool g_entered = false;
-static bool g_mouse = true;
-
-static void sink(void*, Span<const u8> bytes) { console_write(bytes); }
-
-static void restore_terminal() {
-  if (g_entered) {
-    g_entered = false;
-    leave(sink, nullptr, g_mouse);
-  }
-  console_close();
-}
-
-static void on_assert(const char* expr, const char* file, int line) {
-  restore_terminal();
-  std::fprintf(stderr, "oat_tui_dashboard: assertion failed: %s (%s:%d)\n", expr, file, line);
-}
-
-static void kitty_clear(Allocator& a) {
-  Array<u8> bytes;
-  kitty_delete_all(bytes, a);
-  sink(nullptr, bytes.span());
-  bytes.free(a);
 }
 
 // ---------------------------------------------------------------------------
@@ -149,116 +117,47 @@ static void sync_graphics(Terminal& term, Graphics g) {
 // The loop
 // ---------------------------------------------------------------------------
 
-static void run(const Options& opt) {
-  Allocator a = heap();
-  ConsoleSize size = console_size();
-  enter(sink, nullptr, opt.mouse);
-  g_entered = true;
-
-  Model model = model_create(size.cols, size.rows, opt.mouse, a);
-  char term_name[128];
-  char colorterm[64];
-  DetectHints hints;
-  hints.term = console_env("TERM", Span<char>(term_name, sizeof(term_name)));
-  hints.colorterm = console_env("COLORTERM", Span<char>(colorterm, sizeof(colorterm)));
-  hints.cell_w = size.cell_w;
-  hints.cell_h = size.cell_h;
-  u64 now = console_now_ns();
-  Detect detect = Detect::begin(hints, now, sink, nullptr);
-
-  Input input;
-  Terminal term;
-  bool have_term = false;
-  Scene scene;
-  Array<Command> commands;
-  bool quit = false;
-  bool dirty = false;
-  u64 next_tick = now + TICK_NS;
-  u8 buf[4096];
-
-  auto dispatch = [&](const Msg& msg) {
-    update(model, msg, commands, a);
-    dirty = true;
-  };
-  // Every message passes Detect first: it takes the terminal's replies, even
-  // late ones, and hands back keys typed during the handshake.
-  auto drain = [&] {
-    Msg msg;
-    while (input.next(msg))
-      if (!detect.on_msg(msg, now)) dispatch(msg);
-  };
-
-  while (!quit) {
-    now = console_now_ns();
-    u64 timeout = next_tick > now ? next_tick - now : 0;
-    if (input.has_pending()) timeout = min(timeout, input.esc_timeout_ns);
-    if (!have_term && detect.done) timeout = 0;
-    ConsoleEvent ev = console_wait(Span<u8>(buf, sizeof(buf)), timeout);
-    now = console_now_ns();
-    if (ev.quit) break;
-
-    if (ev.len) {
-      input.feed(Span<const u8>(buf, ev.len), now);
-      drain();
-    }
-    input.flush(now); // a lone Esc becomes a key once it has waited long enough
-    drain();
-
-    if (ev.resized) {
-      ConsoleSize s = console_size();
-      if (s.cols != model.cols || s.rows != model.rows) {
-        if (have_term) term.resize(s.cols, s.rows, a);
-        dispatch(Msg::make_resize(s.cols, s.rows));
-      }
-    }
-    if (now >= next_tick) {
-      next_tick = max(next_tick + TICK_NS, now);
-      dispatch(Msg::make_tick(now));
-    }
-    if (!have_term && detect.poll(now)) {
-      dispatch(Msg::make_user(DETECTED, pack_detected(detect.caps, opt.graphics)));
-      term = Terminal::create(model.cols, model.rows, model.caps, sink, nullptr, a);
-      register_tiles(scene, term, model.caps, a);
-      have_term = true;
-    }
-
-    for (const Command& c : commands) {
-      switch (c.kind) {
-      case CommandKind::Quit: quit = true; break;
-      case CommandKind::Redraw:
-        if (have_term) term.invalidate();
-        break;
-      }
-    }
-    commands.clear();
-
-    if (have_term && dirty && !quit) {
-      sync_graphics(term, model.graphics);
-      sync_scene(scene, term, model, a);
-      view(model, term.begin_frame());
-      term.end_frame(a);
-      dirty = false;
-    }
-  }
-
-  if (have_term) {
-    if (term.caps.graphics == Graphics::Kitty) kitty_clear(a);
-    term.destroy(a);
-  }
-  restore_terminal();
-  commands.free(a);
-  model_destroy(model, a);
-}
-
 int main(int argc, char** argv) {
   Options opt;
   int code = parse_args(argc, argv, opt);
   if (code >= 0) return code;
-  if (!console_open()) return 1;
-  g_mouse = opt.mouse;
-  std::atexit(restore_terminal);
-  set_assert_handler(on_assert);
-  run(opt);
-  console_exit_by_signal();
+
+  Allocator a = heap();
+  Application app;
+  if (!app.open({.mouse = opt.mouse, .tick_ns = TICK_NS}, a)) return 1;
+
+  Model model = model_create(app.cols, app.rows, opt.mouse, a);
+  Scene scene;
+  Array<Command> commands;
+  bool registered = false;
+
+  Msg msg;
+  while (app.wait()) {
+    while (app.next(msg)) update(model, msg, commands, a);
+    if (app.ready && !registered) {
+      // The tiles are sized by the cell, which is known only now.
+      update(model, Msg::make_user(DETECTED, pack_detected(app.term.caps, opt.graphics)), commands, a);
+      register_tiles(scene, app.term, model.caps, a);
+      registered = true;
+    }
+    for (const Command& c : commands) {
+      switch (c.kind) {
+      case CommandKind::Quit: app.quit(); break;
+      case CommandKind::Redraw: app.term.invalidate(); break;
+      }
+    }
+    commands.clear();
+
+    if (registered) {
+      sync_graphics(app.term, model.graphics);
+      sync_scene(scene, app.term, model, a);
+      view(model, app.term.begin_frame());
+      app.term.end_frame(a);
+    }
+  }
+
+  commands.free(a);
+  model_destroy(model, a);
+  app.close();
   return 0;
 }

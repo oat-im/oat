@@ -1,13 +1,14 @@
 // oat/tui/terminal.h - the renderer: diffs what was drawn against what the
 // terminal shows and sends the difference to a Sink, one call per frame.
 //
-// The application convention (Bubble Tea's vocabulary; oat ships no framework):
-// the application keeps a plain model struct and writes two free functions,
+// The application convention (Bubble Tea's vocabulary): the application keeps
+// a plain model struct and writes two free functions,
 //   void update(Model& model, const Msg& msg, Array<Command>& commands, Allocator& a);
 //   void view(const Model& model, Buffer& frame);
-// Its loop turns input into messages, calls update for each, and once per frame
-// calls view(model, term.begin_frame()) and term.end_frame(a). update never
-// draws and view never changes the model.
+// Its loop calls update for each message, and once per frame
+// view(model, term.begin_frame()) and term.end_frame(a). update never draws
+// and view never changes the model. Application (app.h) is that loop's
+// messages and Terminal on the process's own terminal.
 #pragma once
 
 #include "../array.h"
