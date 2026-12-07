@@ -1,5 +1,5 @@
-// A script of frames for tui::Terminal: text, every widget and split with
-// rects chosen by the input, cursor moves, resizes and invalidates.
+// A script of frames for tui::Terminal: text, every widget, every chart and
+// split with rects chosen by the input, cursor moves, resizes and invalidates.
 //
 // Checks one sink call per frame inside the synchronized-update wrapper, that
 // redrawing the same frame sends only the wrapper, that widgets draw inside
@@ -260,6 +260,32 @@ Style style(fuzz::Reader& r) {
 // Short strings, often with wide, combining and emoji clusters.
 Str text(fuzz::Reader& r) { return r.str(r.byte() % 48); }
 
+// Numbers for the charts: small ones mostly, and the ones that are no numbers.
+std::vector<f32> numbers(fuzz::Reader& r, u32 max_count) {
+  std::vector<f32> out(r.byte() % (max_count + 1));
+  for (f32& v : out) {
+    u8 b = r.byte();
+    if (b == 0xff) v = __builtin_nanf("");
+    else if (b == 0xfe) v = __builtin_inff();
+    else if (b == 0xfd) v = -__builtin_inff();
+    else if (b == 0xfc) v = 3e38f;
+    else if (b == 0xfb) v = -3e38f;
+    else v = static_cast<f32>(static_cast<i8>(b)) / 16;
+  }
+  return out;
+}
+
+Range range(fuzz::Reader& r) {
+  std::vector<f32> v = numbers(r, 2);
+  return v.size() == 2 ? Range{v[0], v[1]} : Range{};
+}
+
+std::vector<Color> colors(fuzz::Reader& r) {
+  std::vector<Color> out(r.byte() % 4);
+  for (Color& c : out) c = color(r);
+  return out;
+}
+
 std::vector<Str> texts(fuzz::Reader& r, u32 max_count) {
   std::vector<Str> v(r.byte() % (max_count + 1));
   for (Str& s : v) s = text(r);
@@ -318,15 +344,15 @@ struct Script {
   void op(fuzz::Reader& r) {
     Buffer& b = t->back;
     u8 kind = r.byte();
-    if (kind % 12 == 9) return check_split(r);
-    if (kind % 12 == 10) {
+    if (kind % 21 == 9) return check_split(r);
+    if (kind % 21 == 10) {
       if (kind & 16) t->hide_cursor();
       else t->show_cursor(fuzz::coord(r), fuzz::coord(r));
       return;
     }
     Rect area = rect(r);
     std::vector<Cell> before(b.cells, b.cells + b.count());
-    switch (kind % 12) {
+    switch (kind % 21) {
     case 0: {
       Style s = style(r);
       Str str = text(r);
@@ -439,6 +465,130 @@ struct Script {
       s.style = style(r);
       s.braille = r.byte() & 1;
       draw_sparkline(b, area, s);
+      break;
+    }
+    case 11: {
+      std::vector<f32> values = numbers(r, 24);
+      std::vector<Str> labels = texts(r, 8);
+      std::vector<Color> cs = colors(r);
+      BarChartData d;
+      d.values = Span<const f32>(values.data(), values.size());
+      d.labels = Span<const Str>(labels.data(), labels.size());
+      d.colors = Span<const Color>(cs.data(), cs.size());
+      d.max = range(r).hi;
+      d.bar_width = r.byte() % 6;
+      d.gap = r.byte() % 4;
+      u8 flags = r.byte();
+      d.numbers = flags & 1;
+      d.horizontal = flags & 2;
+      d.style = style(r);
+      draw_bar_chart(b, area, d);
+      break;
+    }
+    case 12: {
+      std::vector<f32> ys[2] = {numbers(r, 32), numbers(r, 32)};
+      std::vector<f32> xs = numbers(r, 32);
+      Series series[2];
+      for (u32 i = 0; i < 2; ++i) {
+        series[i].y = Span<const f32>(ys[i].data(), ys[i].size());
+        if (r.byte() & 1) series[i].x = Span<const f32>(xs.data(), xs.size());
+        series[i].name = text(r);
+        series[i].color = color(r);
+        series[i].plot = static_cast<Plot>(r.byte() % 3);
+      }
+      ChartData d;
+      d.series = Span<const Series>(series, r.byte() % 3);
+      d.x = range(r);
+      d.y = range(r);
+      u8 flags = r.byte();
+      d.axes = flags & 1;
+      d.legend = flags & 2;
+      d.style = style(r);
+      Rect plot = draw_chart(b, area, d);
+      FUZZ_CHECK(plot.empty() || fuzz::inside(plot, area));
+      break;
+    }
+    case 13: {
+      std::vector<f32> samples = numbers(r, 200);
+      WaveformData d;
+      d.samples = Span<const f32>(samples.data(), samples.size());
+      d.range = range(r);
+      d.style = style(r);
+      draw_waveform(b, area, d);
+      break;
+    }
+    case 14: {
+      std::vector<f32> levels = numbers(r, 100);
+      std::vector<f32> peaks = numbers(r, 100);
+      std::vector<Color> ramp = colors(r);
+      SpectrumData d;
+      d.levels = Span<const f32>(levels.data(), levels.size());
+      d.peaks = Span<const f32>(peaks.data(), peaks.size());
+      d.ramp = Span<const Color>(ramp.data(), ramp.size());
+      d.bar_width = r.byte() % 5;
+      d.gap = r.byte() % 3;
+      d.peak = color(r);
+      d.style = style(r);
+      draw_spectrum(b, area, d);
+      break;
+    }
+    case 15: {
+      std::vector<f32> values = numbers(r, 120);
+      std::vector<Color> ramp = colors(r);
+      HeatmapData d;
+      d.values = Span<const f32>(values.data(), values.size());
+      d.columns = (r.byte() & 1) ? r.u32le() : r.byte() % 16;
+      d.range = range(r);
+      d.ramp = Span<const Color>(ramp.data(), ramp.size());
+      d.style = style(r);
+      draw_heatmap(b, area, d);
+      break;
+    }
+    case 16: {
+      std::vector<f32> samples = numbers(r, 200);
+      std::vector<f32> shape = numbers(r, 2);
+      std::vector<Color> ramp = colors(r);
+      EyeData d;
+      d.samples = Span<const f32>(samples.data(), samples.size());
+      if (shape.size() > 0) d.period = shape[0];
+      if (shape.size() > 1) d.symbols = shape[1];
+      d.range = range(r);
+      d.ramp = Span<const Color>(ramp.data(), ramp.size());
+      d.style = style(r);
+      draw_eye(b, area, d);
+      for (u32 i = 0; i < b.count(); ++i) FUZZ_CHECK(b.cells[i].reserved == 0);
+      break;
+    }
+    case 17: {
+      std::vector<f32> samples = numbers(r, 200);
+      HistogramData d;
+      d.samples = Span<const f32>(samples.data(), samples.size());
+      d.range = range(r);
+      d.bins = (r.byte() & 1) ? r.u16le() : 0;
+      d.style = style(r);
+      draw_histogram(b, area, d);
+      break;
+    }
+    case 18: {
+      std::vector<f32> values = numbers(r, 120);
+      std::vector<Candle> candles(values.size() / 4);
+      for (usize i = 0; i < candles.size(); ++i)
+        candles[i] = Candle{values[i * 4], values[i * 4 + 1], values[i * 4 + 2], values[i * 4 + 3]};
+      CandleData d;
+      d.candles = Span<const Candle>(candles.data(), candles.size());
+      d.range = range(r);
+      d.up = color(r);
+      d.down = color(r);
+      d.style = style(r);
+      draw_candles(b, area, d);
+      break;
+    }
+    case 19: {
+      Style s = style(r);
+      i32 p[4];
+      for (i32& v : p) v = (r.byte() & 1) ? static_cast<i32>(r.u32le()) : static_cast<i8>(r.byte());
+      if (r.byte() & 1) plot_dot(b, area, p[0], p[1], s);
+      else plot_line(b, area, p[0], p[1], p[2], p[3], s);
       break;
     }
     default: {

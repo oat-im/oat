@@ -7,6 +7,7 @@
 #include "tui/buffer.cpp"
 #include "tui/layout.cpp"
 #include "tui/widgets.cpp"
+#include "tui/charts.cpp"
 #include "tui/image.cpp"
 #include "tui/kitty.cpp"
 #include "tui/sixel.cpp"

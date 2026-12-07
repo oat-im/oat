@@ -20,7 +20,7 @@ set(OAT_LINT_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/check_oat.cmake" CACHE INTERNAL "
 include("${CMAKE_CURRENT_LIST_DIR}/oatLint.cmake") # oat_enable_lint(<target> <dir>)
 
 # find_package(oat CONFIG REQUIRED COMPONENTS core tui posix)
-foreach(component IN ITEMS core sdl3 posix tui net)
+foreach(component IN ITEMS core sdl3 posix tui math net)
   if(TARGET oat::${component})
     set(oat_${component}_FOUND TRUE)
   else()

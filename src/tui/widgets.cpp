@@ -241,6 +241,20 @@ void draw_log(Buffer& buf, Rect area, const LogData& log) {
   }
 }
 
+// A bar w columns wide that rises `eighths` eighths of a row from the bottom
+// of area. Whole cells are reversed spaces, which a terminal fills from edge
+// to edge; a block glyph is only used for the part of a cell at the top.
+static void widget_bar(Buffer& buf, Rect area, u32 x, u32 w, u32 eighths, Style s) {
+  u32 full = min<u32>(eighths / 8, area.h);
+  u16 top = static_cast<u16>(area.bottom() - full);
+  Rect solid{static_cast<u16>(x), top, static_cast<u16>(w), static_cast<u16>(full)};
+  buf.fill(solid, " ", Style{s.fg, s.bg, static_cast<u8>(s.attrs ^ attr::Reverse)});
+  if (eighths % 8 == 0 || full >= area.h) return;
+  char bytes[4]; // U+2581 is one eighth, U+2587 seven
+  Rect part{solid.x, static_cast<u16>(top - 1), solid.w, 1};
+  buf.fill(part, widget_glyph(0x2580 + eighths % 8, bytes).text, s);
+}
+
 static u32 spark_level(u32 v, u32 max, u32 levels) {
   if (max == 0) return 0;
   u64 l = (static_cast<u64>(min(v, max)) * levels + max / 2) / max;
@@ -263,25 +277,23 @@ void draw_sparkline(Buffer& buf, Rect area, const SparklineData& spark) {
 
   for (usize c = 0; c * per_cell < shown.size(); ++c) {
     u32 left = spark_level(shown[c * per_cell], top, levels);
+    if (!spark.braille) {
+      widget_bar(buf, area, static_cast<u32>(area.x + c), 1, left, spark.style);
+      continue;
+    }
     u32 right = 0;
-    if (spark.braille && c * 2 + 1 < shown.size()) right = spark_level(shown[c * 2 + 1], top, levels);
+    if (c * 2 + 1 < shown.size()) right = spark_level(shown[c * 2 + 1], top, levels);
     for (u32 r = 0; r < area.h; ++r) {
+      static constexpr u8 LEFT[5] = {0, 0x40, 0x44, 0x46, 0x47};
+      static constexpr u8 RIGHT[5] = {0, 0x80, 0xa0, 0xb0, 0xb8};
       u32 base = r * dots;
       u32 l = left > base ? min(left - base, dots) : 0;
-      u32 cp = 0;
-      if (spark.braille) {
-        static constexpr u8 LEFT[5] = {0, 0x40, 0x44, 0x46, 0x47};
-        static constexpr u8 RIGHT[5] = {0, 0x80, 0xa0, 0xb0, 0xb8};
-        u32 rr = right > base ? min(right - base, dots) : 0;
-        u32 bits = static_cast<u32>(LEFT[l]) | RIGHT[rr];
-        if (bits) cp = 0x2800 + bits;
-      } else if (l > 0) {
-        cp = 0x2580 + l; // U+2581 is one eighth, U+2588 the full block
-      }
-      if (cp == 0) continue;
+      u32 rr = right > base ? min(right - base, dots) : 0;
+      u32 bits = static_cast<u32>(LEFT[l]) | RIGHT[rr];
+      if (bits == 0) continue;
       char bytes[4];
       buf.set(static_cast<u16>(area.x + c), static_cast<u16>(area.bottom() - 1 - r),
-              widget_glyph(cp, bytes), spark.style);
+              widget_glyph(0x2800 + bits, bytes), spark.style);
     }
   }
 }

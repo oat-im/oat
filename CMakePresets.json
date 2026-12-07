@@ -10,6 +10,7 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "OAT_BUILD_OS": "ON",
         "OAT_BUILD_TUI": "ON",
+        "OAT_BUILD_MATH": "ON",
         "OAT_WERROR": "ON"
       }
     },

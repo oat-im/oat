@@ -3,6 +3,7 @@
 
 #include "tui/base.h"
 #include "tui/buffer.h"
+#include "tui/charts.h"
 #include "tui/detect.h"
 #include "tui/image.h"
 #include "tui/input.h"
