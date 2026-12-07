@@ -31,8 +31,9 @@ void write_to_peer(void* ctx, Span<const u8> bytes);
 The `void* ctx` is whatever you passed along with the function: a socket, a buffer, a test's record. oat's callbacks are always a plain function and a context pointer, never a lambda that captures. A capturing lambda does not convert:
 
 ```console
-error: cannot convert '<lambda(void*, oat::Span<const unsigned char>)>' to 'oat::tui::Sink'
-{aka 'void (*)(void*, std::span<const unsigned char, 18446744073709551615>)'}
+error: cannot convert '<lambda(void*, oat::Span<const unsigned char>)>' to
+'oat::tui::Sink' {aka 'void (*)(void*, std::span<const unsigned char,
+18446744073709551615>)'}
 ```
 
 ## A test with no terminal
@@ -145,11 +146,13 @@ int main() {
   // A lone Esc byte could be the start of an arrow key, so Input waits.
   input.feed(typed("\x1b"), now);
   pump(input, model);
-  printf("Esc, at once: quit = %d, pending = %d\n", model.quit, input.has_pending());
+  printf("Esc, at once: quit = %d, pending = %d\n", model.quit,
+         input.has_pending());
   now += 60'000'000; // 60 ms later nothing has followed
   input.flush(now);
   pump(input, model);
-  printf("60 ms later:  quit = %d, pending = %d\n", model.quit, input.has_pending());
+  printf("60 ms later:  quit = %d, pending = %d\n", model.quit,
+         input.has_pending());
 
   // Detection: ask, then feed what a terminal with Sixel would answer.
   wire.bytes.clear();
@@ -246,9 +249,12 @@ void session_frame(Session& s, u64 now_ns, Allocator& a) {
 A session starts and ends with a few calls that `Application` otherwise makes for you:
 
 ```cpp decl
-void session_start(Session& s, u16 cols, u16 rows, void* peer, u64 now_ns, Allocator& a) {
-  enter(write_to_peer, peer, false); // alternate screen, hidden cursor, bracketed paste
-  s.detect = Detect::begin(DetectHints{.term = "xterm-256color"}, now_ns, write_to_peer, peer);
+void session_start(Session& s, u16 cols, u16 rows, void* peer, u64 now_ns,
+                   Allocator& a) {
+  // The alternate screen, a hidden cursor, bracketed paste; no mouse.
+  enter(write_to_peer, peer, false);
+  DetectHints hints{.term = "xterm-256color"}; // what the client said its TERM is
+  s.detect = Detect::begin(hints, now_ns, write_to_peer, peer);
   s.term = Terminal::create(cols, rows, Caps{}, write_to_peer, peer, a);
 }
 

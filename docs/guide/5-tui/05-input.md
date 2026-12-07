@@ -68,7 +68,8 @@ void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a) {
     const KeyMsg& k = msg.key;
     bool ctrl = (k.mods & mod::Ctrl) != 0;
     if (k.key == Key::Esc) commands.push(Command::Quit, a);
-    if (k.key == Key::Char && ctrl && k.codepoint == 'c') commands.push(Command::Quit, a);
+    if (k.key == Key::Char && ctrl && k.codepoint == 'c')
+      commands.push(Command::Quit, a);
     if (k.key == Key::Char && ctrl && k.codepoint == 'l')
       commands.push(Command::Redraw, a);
     break;
@@ -88,9 +89,10 @@ void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a) {
 // One message as a line of text.
 static Str describe(const Msg& msg, char* out, usize size) {
   static constexpr const char* KEYS[] = {
-      "",     "Enter", "Tab",    "Backspace", "Esc",    "Up",     "Down", "Left", "Right",
-      "Home", "End",   "PageUp", "PageDown",  "Insert", "Delete", "F1",   "F2",   "F3",
-      "F4",   "F5",    "F6",     "F7",        "F8",     "F9",     "F10",  "F11",  "F12"};
+      "",       "Enter", "Tab",  "Backspace", "Esc",    "Up",       "Down",
+      "Left",   "Right", "Home", "End",       "PageUp", "PageDown", "Insert",
+      "Delete", "F1",    "F2",   "F3",        "F4",     "F5",       "F6",
+      "F7",     "F8",    "F9",   "F10",       "F11",    "F12"};
   static constexpr const char* MOUSE[] = {"press", "release", "motion", "wheel up",
                                           "wheel down"};
   static constexpr const char* BUTTONS[] = {"left ", "middle ", "right ", ""};
@@ -100,9 +102,10 @@ static Str describe(const Msg& msg, char* out, usize size) {
     const KeyMsg& k = msg.key;
     char name[8] = {};
     if (k.key == Key::Char) utf8_encode(k.codepoint, name);
-    n = snprintf(out, size, "Key    %s%s%s%s%s", (k.mods & mod::Ctrl) ? "Ctrl+" : "",
-                 (k.mods & mod::Alt) ? "Alt+" : "", (k.mods & mod::Shift) ? "Shift+" : "",
-                 KEYS[static_cast<u32>(k.key)], name);
+    n = snprintf(
+        out, size, "Key    %s%s%s%s%s", (k.mods & mod::Ctrl) ? "Ctrl+" : "",
+        (k.mods & mod::Alt) ? "Alt+" : "", (k.mods & mod::Shift) ? "Shift+" : "",
+        KEYS[static_cast<u32>(k.key)], name);
     break;
   }
   case MsgKind::Mouse:
@@ -129,15 +132,16 @@ void view(const Model& m, Buffer& frame) {
   const Constraint down[] = {Constraint::fill(), Constraint::fixed(1)};
   Rect band[2];
   split(frame.area(), Direction::Vertical, down, band);
-  Rect inner = draw_block(frame, band[0], BlockData{.title = " Messages, newest last "});
+  Rect inner =
+      draw_block(frame, band[0], BlockData{.title = " Messages, newest last "});
 
   // The newest messages that fit, one row each.
   u32 first = m.seen.len > inner.h ? m.seen.len - inner.h : 0;
   for (u32 i = first; i < m.seen.len; ++i) {
     char text[80];
     u16 y = static_cast<u16>(inner.y + i - first);
-    frame.put(static_cast<u16>(inner.x + 1), y, describe(m.seen[i], text, sizeof(text)),
-              Style{}, inner);
+    frame.put(static_cast<u16>(inner.x + 1), y,
+              describe(m.seen[i], text, sizeof(text)), Style{}, inner);
   }
   if (m.clicked)
     frame.put(m.click_x, m.click_y, "\xe2\x97\x86",
@@ -146,7 +150,8 @@ void view(const Model& m, Buffer& frame) {
   char status[80];
   int n = snprintf(status, sizeof(status),
                    " %u bytes pasted   Ctrl+L redraws   Esc quits", m.pasted);
-  frame.put(0, band[1].y, Str(status, static_cast<usize>(n)), Style{.attrs = attr::Dim});
+  frame.put(0, band[1].y, Str(status, static_cast<usize>(n)),
+            Style{.attrs = attr::Dim});
 }
 
 int main() {
@@ -252,7 +257,7 @@ struct Note {
 };
 
 void on_paste(Note& n, const PasteMsg& p, Allocator& a) {
-  n.text.append(p.str(), a); // a copy: p's bytes do not outlive this trip round the loop
+  n.text.append(p.str(), a); // a copy: p's bytes are gone after this turn
   if (p.last) n.complete = true;
 }
 ```

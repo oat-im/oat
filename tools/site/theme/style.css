@@ -164,7 +164,7 @@ th { text-align: left; font-weight: 650; background: var(--bg2); border-bottom: 
 th, td { padding: 8px 13px; vertical-align: top; }
 td { border-top: 1px solid var(--line); }
 tr:first-child td { border-top: 0; }
-td code { overflow-wrap: normal; word-break: normal; }
+.doc td code { overflow-wrap: normal; word-break: normal; }
 
 /* ---- Code windows ------------------------------------------------------ */
 .code { margin: 0 0 22px; background: var(--panel); border: 2px solid var(--edge); border-radius: 8px; box-shadow: 4px 4px 0 var(--shade); overflow: hidden; }

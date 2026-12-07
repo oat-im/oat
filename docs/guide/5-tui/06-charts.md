@@ -106,8 +106,8 @@ static void make(Data& d) {
   for (u32 i = 0; i < 32; ++i) {
     f32 open = p;
     p += 3 * (rng.next_f32() - 0.45f);
-    d.price[i] =
-        Candle{open, max(open, p) + rng.next_f32(), min(open, p) - rng.next_f32(), p};
+    d.price[i] = Candle{open, max(open, p) + rng.next_f32(),
+                        min(open, p) - rng.next_f32(), p};
   }
 }
 
@@ -125,7 +125,8 @@ void view(const Data& d, u32 page, Buffer& frame) {
   split(row[1], Direction::Horizontal, half, Span<Rect>(c + 2, 2));
 
   if (page == 0) {
-    static constexpr Str DAYS[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+    static constexpr Str DAYS[] = {"Mon", "Tue", "Wed", "Thu",
+                                   "Fri", "Sat", "Sun"};
     static constexpr Color WEEKEND[] = {MATCHA, MATCHA, MATCHA, MATCHA,
                                         MATCHA, HONEY,  HONEY};
     draw_bar_chart(
@@ -157,14 +158,16 @@ void view(const Data& d, u32 page, Buffer& frame) {
     draw_waveform(frame, panel(frame, c[0], " draw_waveform: a sound "),
                   WaveformData{.samples = d.wave, .style = Style{.fg = MATCHA}});
 
-    draw_spectrum(
-        frame, panel(frame, c[1], " draw_spectrum: its bands "),
-        SpectrumData{.levels = d.levels, .peaks = d.peaks, .peak = Color::indexed(15)});
+    draw_spectrum(frame, panel(frame, c[1], " draw_spectrum: its bands "),
+                  SpectrumData{.levels = d.levels,
+                               .peaks = d.peaks,
+                               .peak = Color::indexed(15)});
 
-    static constexpr Color WARM[] = {Color::rgb(35, 35, 26), Color::rgb(111, 125, 44),
-                                     Color::rgb(226, 174, 104),
-                                     Color::rgb(255, 253, 248)};
-    draw_heatmap(frame, panel(frame, c[2], " draw_heatmap: orders by day and hour "),
+    static constexpr Color WARM[] = {
+        Color::rgb(35, 35, 26), Color::rgb(111, 125, 44),
+        Color::rgb(226, 174, 104), Color::rgb(255, 253, 248)};
+    draw_heatmap(frame,
+                 panel(frame, c[2], " draw_heatmap: orders by day and hour "),
                  HeatmapData{.values = d.busy, .columns = 12, .ramp = WARM});
 
     draw_eye(frame, panel(frame, c[3], " draw_eye: a signal, bit over bit "),
@@ -248,8 +251,8 @@ draw_bar_chart(frame, frame.area(), BarChartData{.values = hours});
 ```
 
 ```console
-error: could not convert 'hours' from 'const oat::f64 [3]' {aka 'const double [3]'} to
-'oat::Span<const float>' {aka 'std::span<const float, 18446744073709551615>'}
+error: could not convert 'hours' from 'const oat::f64 [3]' {aka 'const double [3]'}
+to 'oat::Span<const float>' {aka 'std::span<const float, 18446744073709551615>'}
 ```
 
 That is GCC 14's wording. Declare the array as `f32`, or keep the data as `f32` from the start.

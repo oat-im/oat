@@ -14,7 +14,8 @@ using namespace oat::tui;
 
 ```cpp
 Rect window{0, 0, 60, 20};
-const Constraint parts[] = {Constraint::fixed(12), Constraint::percent(25), Constraint::fill()};
+const Constraint parts[] = {Constraint::fixed(12), Constraint::percent(25),
+                            Constraint::fill()};
 Rect out[3];
 split(window, Direction::Horizontal, parts, out);
 // out[0] is columns 0 to 11, out[1] columns 12 to 26, out[2] columns 27 to 59
@@ -118,7 +119,8 @@ void update(Model& m, const Msg& msg) {
   }
   if (msg.kind == MsgKind::Key) {
     if (msg.key.key == Key::Char && msg.key.codepoint == 'q') m.quit = true;
-    if (msg.key.key == Key::Tab) m.picked = m.picked % 3 + 1; // Menu, Orders, Sales
+    if (msg.key.key == Key::Tab)
+      m.picked = m.picked % 3 + 1; // Menu, Orders, Sales
   }
   if (msg.kind == MsgKind::Mouse && msg.mouse.kind == MouseKind::Press) {
     Layout l = layout(m.cols, m.rows);
@@ -128,7 +130,8 @@ void update(Model& m, const Msg& msg) {
 }
 
 void view(const Model& m, Buffer& frame) {
-  static constexpr Str NAMES[PANES] = {"header", "menu", "orders", "sales", "status"};
+  static constexpr Str NAMES[PANES] = {"header", "menu", "orders", "sales",
+                                       "status"};
   static constexpr Color COLORS[PANES] = {
       Color::rgb(111, 125, 44), Color::rgb(86, 110, 52), Color::rgb(96, 78, 130),
       Color::rgb(150, 86, 60),  Color::rgb(70, 70, 56),
@@ -202,7 +205,7 @@ Below some size no layout makes sense. Decide what that size is, say so in the l
 Two helpers cover the common cases that are not a split:
 
 ```cpp cont
-Rect inner = shrink(window, 2, 1);     // 2 columns off each side, 1 row off top and bottom
+Rect inner = shrink(window, 2, 1);     // 2 columns off each side, 1 row off each
 Rect dialog = centered(window, 30, 5); // a 30 by 5 rect in the middle, cut to fit
 ```
 
@@ -211,7 +214,8 @@ Rect dialog = centered(window, 30, 5); // a 30 by 5 rect in the middle, cut to f
 The array for the results must have as many entries as there are constraints. If it does not, the program stops at the `split`:
 
 ```console
-build/_deps/oat-src/src/tui/layout.cpp:35: oat assert failed: out.size() == cs.size()
+build/_deps/oat-src/src/tui/layout.cpp:35: oat assert failed:
+out.size() == cs.size()
 ```
 
 The other mistakes are quieter:

@@ -15,7 +15,8 @@ Buffer frame = Buffer::create(40, 12, h);
 Rect inner = draw_block(frame, frame.area(), BlockData{.title = " Menu "});
 
 static constexpr Str DRINKS[] = {"Matcha latte", "Taro milk tea", "Peach oolong"};
-draw_list(frame, inner, ListData{.items = DRINKS, .selected = 1, .highlight = "> "});
+ListData list{.items = DRINKS, .selected = 1, .highlight = "> "};
+draw_list(frame, inner, list);
 ```
 
 Every widget follows this shape:
@@ -60,7 +61,8 @@ static constexpr Str NAMES[DRINKS] = {
     "Honey lemon",  "Oat milk chai", "Thai tea",         "Strawberry milk"};
 static constexpr Str PRICES[DRINKS] = {"4.50", "4.80", "5.20", "4.20",
                                        "3.90", "4.60", "4.40", "4.90"};
-static constexpr u32 PEARLS[DRINKS] = {1, 2, 4, 1, 0, 1, 2, 3}; // portions in one cup
+static constexpr u32 PEARLS[DRINKS] = {1, 2, 4, 1,
+                                       0, 1, 2, 3}; // portions in one cup
 static constexpr Str TABS[] = {"Counter", "About"};
 static constexpr Color OLIVE = Color::rgb(111, 125, 44);
 static constexpr Color CREAM = Color::rgb(244, 239, 228);
@@ -103,27 +105,29 @@ void view(const Model& m, Buffer& frame) {
   draw_tabs(frame, band[0],
             TabsData{.titles = TABS, .selected = m.tab, .selected_style = on});
 
-  Rect log =
-      draw_block(frame, band[2], BlockData{.title = " Sold ", .borders = border::Top});
+  Rect log = draw_block(frame, band[2],
+                        BlockData{.title = " Sold ", .borders = border::Top});
   draw_log(frame, log,
            LogData{.lines = m.log.span(), .style = Style{.attrs = attr::Dim}});
 
   if (m.tab == 1) {
-    Rect inner = draw_block(frame, band[1],
-                            BlockData{.title = " About ", .type = BorderType::Rounded});
+    Rect inner =
+        draw_block(frame, band[1],
+                   BlockData{.title = " About ", .type = BorderType::Rounded});
     draw_paragraph(
         frame, shrink(inner, 1, 0),
-        ParagraphData{.text = "Oat & Pearl keeps count of what the stall sells.\n\n"
-                              "Up and Down choose a drink, Enter sells one, Tab changes "
-                              "the page and q quits. Long text wraps at spaces."});
+        ParagraphData{
+            .text = "Oat & Pearl keeps count of what the stall sells.\n\n"
+                    "Up and Down choose a drink, Enter sells one, Tab changes "
+                    "the page and q quits. Long text wraps at spaces."});
     return;
   }
 
   const Constraint across[] = {Constraint::fixed(24), Constraint::fill()};
   Rect side[2];
   split(band[1], Direction::Horizontal, across, side, 1);
-  const Constraint left[] = {Constraint::fixed(MENU_ROWS + 2), Constraint::fixed(3),
-                             Constraint::fill()};
+  const Constraint left[] = {Constraint::fixed(MENU_ROWS + 2),
+                             Constraint::fixed(3), Constraint::fill()};
   Rect l[3];
   split(side[0], Direction::Vertical, left, l);
   const Constraint right[] = {Constraint::fill(), Constraint::fixed(4)};
@@ -154,18 +158,21 @@ void view(const Model& m, Buffer& frame) {
   const Constraint widths[] = {Constraint::fill(), Constraint::fixed(6),
                                Constraint::fixed(5)};
   Rect table = draw_block(frame, r[0], BlockData{.title = " Today "});
-  draw_table(frame, table,
-             TableData{.widths = widths,
-                       .header = HEADER,
-                       .cells = cells,
-                       .selected = m.selected,
-                       .header_style = Style{.attrs = attr::Bold | attr::Underline},
-                       .selected_style = Style{.fg = TARO, .attrs = attr::Bold}});
+  draw_table(
+      frame, table,
+      TableData{.widths = widths,
+                .header = HEADER,
+                .cells = cells,
+                .selected = m.selected,
+                .header_style = Style{.attrs = attr::Bold | attr::Underline},
+                .selected_style = Style{.fg = TARO, .attrs = attr::Bold}});
 
-  Rect spark = draw_block(frame, r[1], BlockData{.title = " Pearls in each cup sold "});
-  draw_sparkline(
-      frame, spark,
-      SparklineData{.values = m.used.span(), .max = 4, .style = Style{.fg = TARO}});
+  Rect spark =
+      draw_block(frame, r[1], BlockData{.title = " Pearls in each cup sold "});
+  draw_sparkline(frame, spark,
+                 SparklineData{.values = m.used.span(),
+                               .max = 4,
+                               .style = Style{.fg = TARO}});
 }
 
 int main() {
@@ -232,7 +239,8 @@ void move_down(Menu& m, u32 count, u32 rows) {
 Buffer frame = Buffer::create(40, 12, h);
 static constexpr Str DRINKS[] = {"Matcha latte", "Taro milk tea", "Peach oolong"};
 u32 offset = 0; // from the model
-offset = draw_list(frame, frame.area(), ListData{.items = DRINKS, .selected = 2, .offset = offset});
+ListData list{.items = DRINKS, .selected = 2, .offset = offset};
+offset = draw_list(frame, frame.area(), list); // what it used: store it
 ```
 
 Either way works. What does not work is leaving `offset` at 0 forever: the list then jumps to show the selection but forgets where it was, and scrolling back up looks wrong.

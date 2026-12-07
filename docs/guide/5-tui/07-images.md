@@ -125,7 +125,8 @@ void update(Model& m, const Msg& msg) {
 }
 
 void view(const Model& m, Buffer& frame) {
-  static constexpr const char* MODES[] = {"half blocks", "Sixel", "Kitty graphics"};
+  static constexpr const char* MODES[] = {"half blocks", "Sixel",
+                                          "Kitty graphics"};
   char text[96];
   char cell[24] = "unknown";
   if (m.caps.cell_w)
@@ -163,8 +164,10 @@ int main() {
     if (cup == 0) {
       model.caps = app.term.caps;
       // With a known cell size, scale to the exact pixels the cells cover.
-      u16 w = model.caps.cell_w ? static_cast<u16>(CUP_COLS * model.caps.cell_w) : PX;
-      u16 h_px = model.caps.cell_h ? static_cast<u16>(CUP_ROWS * model.caps.cell_h) : PX;
+      u16 w =
+          model.caps.cell_w ? static_cast<u16>(CUP_COLS * model.caps.cell_w) : PX;
+      u16 h_px =
+          model.caps.cell_h ? static_cast<u16>(CUP_ROWS * model.caps.cell_h) : PX;
       Array<u8> scaled;
       scaled.resize(static_cast<u32>(w) * h_px * 4, h);
       static constexpr Color TEAS[2] = {Color::rgb(214, 170, 120),

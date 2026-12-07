@@ -79,7 +79,8 @@ void view(const Model& m, Buffer& frame) {
   frame.put(2, 1, "Cups sold today", Style{});
   frame.put(2, 3, Str(count, static_cast<usize>(n)), Style{.attrs = attr::Bold});
   frame.put(2, 5, m.pouring ? "pouring: one more every half second" : "", Style{});
-  frame.put(2, 7, "+ / -  count     space  pour     q  quit", Style{.attrs = attr::Dim});
+  frame.put(2, 7, "+ / -  count     space  pour     q  quit",
+            Style{.attrs = attr::Dim});
 }
 
 int main() {

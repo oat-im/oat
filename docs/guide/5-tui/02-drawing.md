@@ -82,7 +82,8 @@ void view(const Model& m, Buffer& frame) {
   x = 2;
   for (u8 i = 0; i < 48; ++i, ++x) {
     u8 step = static_cast<u8>(i * 4);
-    Color c = Color::rgb(static_cast<u8>(60 + step), 120, static_cast<u8>(230 - step));
+    Color c =
+        Color::rgb(static_cast<u8>(60 + step), 120, static_cast<u8>(230 - step));
     frame.put(x, 5, " ", Style{.bg = c});
   }
 
@@ -94,7 +95,8 @@ void view(const Model& m, Buffer& frame) {
   x = frame.put(x, 7, "underline", Style{.attrs = attr::Underline}) + 2;
   x = frame.put(x, 7, "reverse", Style{.attrs = attr::Reverse}) + 2;
   x = frame.put(x, 7, "strike", Style{.attrs = attr::Strike}) + 2;
-  frame.put(x, 7, "bold italic", Style{.fg = TARO, .attrs = attr::Bold | attr::Italic});
+  frame.put(x, 7, "bold italic",
+            Style{.fg = TARO, .attrs = attr::Bold | attr::Italic});
 
   // One pearl per cup: U+25CF, a black circle.
   x = 2;
@@ -145,9 +147,9 @@ All of them clip to the buffer: text that runs past the right edge is cut off, a
 Coordinates are `u16`, and that is where the first compiler complaint in this chapter usually comes from. Arithmetic on small integers gives an `int` in C++, and an `int` does not go into the braces of a `Rect` unasked:
 
 ```console
-main.cpp:6:23: warning: narrowing conversion of '(2 + (((int)i) * 3))' from 'int' to
-'oat::u16' {aka 'short unsigned int'} [-Wnarrowing]
-    6 |     frame.fill(Rect{2 + i * 3, 4, 3, 1}, " ", Style{.bg = Color::indexed(i)});
+main.cpp:6:23: warning: narrowing conversion of '(2 + (((int)i) * 3))' from 'int'
+to 'oat::u16' {aka 'short unsigned int'} [-Wnarrowing]
+    6 |     frame.fill(Rect{2 + i * 3, 4, 3, 1}, " ", on);
 ```
 
 That is GCC 14; Clang makes it an error. Either keep a `u16` variable and step it, as the program does with `x += 3`, or write `static_cast<u16>(2 + i * 3)`.
@@ -160,7 +162,7 @@ A `Style` is a foreground, a background and attribute bits. `Style{}` is the ter
 Color plain;                            // the terminal's default
 Color red = Color::indexed(1);          // entry 1 of the terminal's palette
 Color taro = Color::rgb(185, 162, 230); // exactly this colour
-Style loud{.fg = taro, .bg = Color::indexed(236), .attrs = attr::Bold | attr::Underline};
+Style loud{.fg = taro, .bg = red, .attrs = attr::Bold | attr::Underline};
 ```
 
 | Colour | Use it for |
@@ -183,7 +185,8 @@ So when you line text up, count columns, not bytes or characters. `text_width` g
 ```cpp cont
 Str label = "\xe6\x8a\xb9\xe8\x8c\xb6 latte";    // 12 bytes, 8 characters
 u16 width = static_cast<u16>(text_width(label)); // 10 columns
-frame.put(static_cast<u16>(frame.w - width), 0, label, Style{}); // against the right edge
+u16 x = static_cast<u16>(frame.w - width);       // it ends at the right edge
+frame.put(x, 0, label, Style{});
 ```
 
 Text you did not write yourself is safe to draw. A control character is shown as a space and bytes that are not valid UTF-8 as `�`, so a file name or a line from a network peer cannot move the cursor or recolour your screen.

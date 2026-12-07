@@ -70,7 +70,7 @@ two threads counted to 200000
 The function is a plain function and the context is a `void*`, here the address of a `Tally` that both threads share. `tally->count += 1` is three steps (read, add, write), and two threads doing them at once lose counts. A `Mutex` is a lock only one thread can hold: `MutexLock` takes it and gives it back at the end of the block, so the three steps happen whole. Take the `MutexLock` line out and the program prints a different, smaller number on each run; on the machine this was written on, `121254`, then `122757`.
 
 > [!WARNING]
-> A `Mutex` is not recursive: a thread that locks one it already holds waits for itself, for ever.
+> Never lock a `Mutex` the thread already holds. With the `posix` backend that thread then waits for itself, for ever.
 
 ## A callback is a function and a pointer
 

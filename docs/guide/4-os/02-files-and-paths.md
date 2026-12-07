@@ -189,7 +189,7 @@ With an arena there is nothing to remember, which is how `read_text` above gets 
 
 A program that writes straight into the save can be stopped half-way, by a crash or a power cut, and the player's only save is then half a file. With the rename, the path holds the complete old contents or the complete new ones and never anything in between.
 
-The price is the step in the middle. Forcing data to disk takes tens of milliseconds on some drives, so this is for saves and settings. For a log, a screenshot or anything written in bulk, use a `File`.
+The price is the step in the middle: forcing data to disk waits for the drive, which can take many milliseconds.
 
 It returns a `Result<void>`, and ignoring it is how a full disk goes unnoticed. The compiler warns:
 
@@ -257,6 +257,10 @@ u64 start = os::now_ns();
 os::sleep_ns(16 * 1000 * 1000);                  // about one frame at 60 a second
 f64 seconds = static_cast<f64>(os::now_ns() - start) / 1e9;
 ```
+
+## When not to use the whole-file calls
+
+`read_entire_file` holds the whole file in memory at once, and `write_entire_file` waits for the drive on every call. Both are right for a save, a settings file or a level. For a log you add to as the program runs, or a file measured in gigabytes, open a `File` and work a piece at a time.
 
 ## In short
 

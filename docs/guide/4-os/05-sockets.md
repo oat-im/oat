@@ -232,14 +232,23 @@ client: sent 11 bytes and got them back
 server: connection closed after 11 bytes
 ```
 
-With a port number it is a real server and runs until you press Ctrl+C. Start it, then connect from a second terminal with `nc` (netcat) and type:
+With a port number it is a real server and runs until you press Ctrl+C. Start it with `./build/os-echo 7000`, then connect from a second terminal with `nc` (netcat), type two lines, and press Ctrl+C:
 
 ```console
-$ ./build/os-echo 7000                      $ nc 127.0.0.1 7000
-listening on 127.0.0.1:7000                 hello
-server: 127.0.0.1 connected                 hello
-server: connection closed after 23 bytes    is anyone there?
-                                            is anyone there?
+$ nc 127.0.0.1 7000
+hello
+hello
+is anyone there?
+is anyone there?
+```
+
+Each line comes back when you press Enter. The server's terminal shows the client come and go:
+
+```console
+$ ./build/os-echo 7000
+listening on 127.0.0.1:7000
+server: 127.0.0.1 connected
+server: connection closed after 23 bytes
 ```
 
 ## Listening and accepting
