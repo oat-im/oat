@@ -1,4 +1,4 @@
-#include "../os_internal.h"
+#include "sdl3_internal.h"
 
 namespace oat::os {
 
@@ -26,36 +26,6 @@ bool exists(Str path) {
   detail::CStr cpath(path);
   SDL_PathInfo info;
   return SDL_GetPathInfo(cpath.get(), &info) && info.type != SDL_PATHTYPE_NONE;
-}
-
-bool FileChange::poll(Str path, u64 settle_ns) {
-  detail::CStr cpath(path);
-  SDL_PathInfo info;
-  if (!SDL_GetPathInfo(cpath.get(), &info) || info.type != SDL_PATHTYPE_FILE)
-    return false; // missing for a moment while it is being replaced
-  u64 now = SDL_GetTicksNS();
-  if (!primed) {
-    primed = true;
-    seen_ns = info.modify_time;
-    seen_size = info.size;
-    return false;
-  }
-  if (info.modify_time != seen_ns || info.size != seen_size) {
-    seen_ns = info.modify_time; // still changing: the clock starts again
-    seen_size = info.size;
-    changed_at = now;
-    pending = true;
-    return false;
-  }
-  if (!pending || now - changed_at < settle_ns) return false;
-  pending = false;
-  return true;
-}
-
-void FileChange::retry() {
-  // Report the current version again, after it has had another settle period.
-  pending = true;
-  changed_at = SDL_GetTicksNS();
 }
 
 struct ListDirState {
