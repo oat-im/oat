@@ -5,7 +5,7 @@ endif()
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
 # Inside an oat checkout this port builds that tree; copied anywhere else it
-# builds the tag v0.2.2.
+# builds the tag v0.2.3.
 get_filename_component(oat_checkout "${CMAKE_CURRENT_LIST_DIR}/../../../.." ABSOLUTE)
 if(EXISTS "${oat_checkout}/include/oat/oat.h")
   set(SOURCE_PATH "${oat_checkout}")
