@@ -129,22 +129,16 @@ def slide_containers():
 
 def slide_compile():
     rows = [("oat", 324, True), ("std", 3190, False)]
-    out = heading("Builds in a fraction of the time", "Every container instantiated for 20 element types, one translation unit, -O0.")
-    out += panel(64, 240, 1072, 350) + bars(104, 300, rows, "ms", width=560, step=70, label_w=120)
-    out += text(104, 478, "Templates are thin typed wrappers. Growth, rehashing and formatting are", 21, "tx2")
-    out += text(104, 508, "compiled once, in the library, and optimized even in your debug build.", 21, "tx2")
-    out += text(104, 556, "Apple clang 21. This probe is the upper end: 6x on Linux in CI, 11x on macOS.", 18, "tx3")
+    out = heading("Builds in a fraction of the time", "Every container, 20 element types, -O0.")
+    out += panel(64, 240, 1072, 350) + bars(104, 330, rows, "ms", width=700, step=110, label_w=120)
     return out
 
 
 def slide_debug():
-    out = heading("Lightning-fast debug builds", "Nanoseconds per element, one million u64, benchmark code built with -O0.")
+    out = heading("Lightning-fast debug builds", "Nanoseconds per element at -O0.")
     out += panel(64, 240, 1072, 350)
-    out += text(104, 286, "push", 20, "tx3", "mono") + bars(104, 300, [("oat", 2.80, True), ("std", 21.47, False), ("EASTL", 13.46, False)], "ns", width=240, step=44, label_w=110)
-    out += text(640, 286, "map insert", 20, "tx3", "mono") + bars(640, 300, [("oat", 47.2, True), ("std", 251.7, False), ("EASTL", 188.2, False)], "ns", width=240, step=44, label_w=110)
-    out += text(104, 478, "At -O2 the map stays ahead (24 ns against 104 and 68); sorting and iterating", 21, "tx2")
-    out += text(104, 508, "are level, and push without reserve is a fraction of a nanosecond behind.", 21, "tx2")
-    out += text(104, 556, "Apple Silicon, Apple clang 21, EASTL 3.27.01. bench/bench.cpp", 18, "tx3")
+    out += text(104, 300, "push", 20, "tx3", "mono") + bars(104, 340, [("oat", 2.80, True), ("std", 21.47, False), ("EASTL", 13.46, False)], "ns", width=240, step=70, label_w=110)
+    out += text(640, 300, "map insert", 20, "tx3", "mono") + bars(640, 340, [("oat", 47.2, True), ("std", 251.7, False), ("EASTL", 188.2, False)], "ns", width=240, step=70, label_w=110)
     return out
 
 
@@ -173,15 +167,12 @@ def slide_tui():
 
 
 def slide_math():
-    out = heading("Signal math on every vector width", "A 4,096-point complex FFT, microseconds. One set of kernels, chosen at run time.")
+    out = heading("Signal math on every vector width", "A 4,096-point complex FFT, in microseconds.")
     out += panel(64, 240, 1072, 350)
-    out += text(104, 286, "Core i9-11900F, GCC 15", 20, "tx3", "mono")
-    out += bars(104, 300, [("oat, AVX-512", 4.4, True), ("oat, AVX2", 6.2, True), ("oat, SSE2", 7.4, True), ("FFTW 3 (f64 build)", 8.0, False)], "\u00b5s", width=250, step=44, label_w=220)
-    out += text(690, 286, "Apple M4 Pro, Apple clang 21", 20, "tx3", "mono")
-    out += bars(690, 300, [("oat, NEON", 4.6, True), ("vDSP", 2.2, False)], "\u00b5s", width=170, step=44, label_w=130)
-    out += text(690, 420, "vDSP is Apple's own, written", 19, "tx2") + text(690, 446, "by hand for SME2. It wins.", 19, "tx2")
-    out += text(104, 512, "Windows, spectra, decibels and bands for IQ data as std::complex<f32>.", 21, "tx2")
-    out += text(104, 556, "The FFTW on that machine was double precision only; its f32 build would be faster.", 18, "tx3")
+    out += text(104, 296, "Core i9-11900F", 20, "tx3", "mono")
+    out += bars(104, 326, [("oat, AVX-512", 4.4, True), ("oat, AVX2", 6.2, True), ("oat, SSE2", 7.4, True), ("FFTW 3 (f64)", 8.0, False)], "\u00b5s", width=250, step=60, label_w=220)
+    out += text(690, 296, "Apple M4 Pro", 20, "tx3", "mono")
+    out += bars(690, 326, [("oat, NEON", 4.6, True), ("vDSP", 2.2, False)], "\u00b5s", width=170, step=60, label_w=130)
     return out
 
 
