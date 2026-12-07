@@ -1,14 +1,11 @@
 // oat_sdr - a software-radio receiver display. Synthesized IQ samples go
 // through oat::math's FFT into a spectrum and a waterfall; the symbols of one
 // signal are drawn as a constellation and an eye diagram. q or Esc quits.
-#include "console.h"
-
 #include <oat/math.h>
 #include <oat/oat.h>
 #include <oat/tui.h>
 
 #include <cmath>
-#include <cstdlib>
 #include <cstring>
 
 using namespace oat;
@@ -172,73 +169,22 @@ static void view(const Model& m, Buffer& f) {
   draw_table(f, panel(f, r[2], " Signals "), table);
 }
 
-static bool g_entered = false;
-static void sink(void*, Span<const u8> bytes) { console_write(bytes); }
-static void restore() {
-  if (g_entered) leave(sink, nullptr, false);
-  g_entered = false;
-  console_close();
-}
-
 int main() {
-  if (!console_open()) return 1;
   Allocator a = heap();
+  Application app;
+  if (!app.open({.tick_ns = 1'000'000'000 / static_cast<u64>(TICKS_PER_SECOND)}, a)) return 1;
+
   static Model m;
   m.fft = Fft::create(N, a);
   for (u32 i = 0; i < HISTORY; ++i) step(m);
 
-  enter(sink, nullptr, false);
-  g_entered = true;
-  std::atexit(restore);
-
-  const u64 tick_ns = 1'000'000'000 / static_cast<u64>(TICKS_PER_SECOND);
-  ConsoleSize size = console_size();
-  u64 now = console_now_ns();
-  char term_name[64], colorterm[64];
-  DetectHints hints;
-  hints.term = console_env("TERM", Span<char>(term_name, sizeof(term_name)));
-  hints.colorterm = console_env("COLORTERM", Span<char>(colorterm, sizeof(colorterm)));
-  Detect detect = Detect::begin(hints, now, sink, nullptr);
-  Terminal term = Terminal::create(size.cols, size.rows, Caps{}, sink, nullptr, a);
-  Input input;
-  bool detected = false;
-  u64 next_tick = now + tick_ns;
-  u8 buf[4096];
-
-  auto drain = [&] {
-    Msg msg;
-    while (input.next(msg))
-      if (!detect.on_msg(msg, now)) update(m, msg);
-  };
-  while (!m.quit) {
-    now = console_now_ns();
-    ConsoleEvent ev = console_wait(Span<u8>(buf, sizeof(buf)), next_tick > now ? next_tick - now : 0);
-    now = console_now_ns();
-    if (ev.quit) break;
-    if (ev.len) {
-      input.feed(Span<const u8>(buf, ev.len), now);
-      drain();
-    }
-    input.flush(now);
-    drain();
-    if (ev.resized) {
-      size = console_size();
-      term.resize(size.cols, size.rows, a);
-    }
-    if (now >= next_tick) {
-      next_tick = max(next_tick + tick_ns, now);
-      update(m, Msg::make_tick(now));
-    }
-    if (!detected && detect.poll(now)) {
-      detected = true;
-      term.set_caps(detect.caps);
-    }
-    view(m, term.begin_frame());
-    term.end_frame(a);
+  Msg msg;
+  while (!m.quit && app.wait()) {
+    while (app.next(msg)) update(m, msg);
+    view(m, app.term.begin_frame());
+    app.term.end_frame(a);
   }
-  term.destroy(a);
   m.fft.destroy(a);
-  restore();
-  console_exit_by_signal();
+  app.close();
   return 0;
 }

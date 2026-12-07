@@ -4,10 +4,7 @@
 sparkline, a gauge, an event log and a small tile map drawn with image
 placements (Kitty graphics, Sixel or half blocks).
 
-`oat_tui` does no I/O, so the example brings its own small platform layer:
-`console.h`, implemented by `console_posix.cpp` (Linux, macOS) and
-`console_windows.cpp` (Windows 10 1809 or later). It links `oat` and
-`oat_tui` only, no OS backend.
+It links `oat` and `oat_tui` only, no OS backend.
 
 ## Layout of the code
 
@@ -17,17 +14,11 @@ placements (Kitty graphics, Sixel or half blocks).
   `view(model, frame)` draws and never changes the model. `layout()` is shared
   by both, so mouse hits in `update` agree with what `view` drew. The tiles are
   16x16 pixel art generated in code.
-- `main.cpp`: the loop. Console bytes go into `Input`; every message passes
-  `Detect::on_msg` first (it takes the terminal's replies, even late ones) and
-  the rest go to `update`. Ticks drive the simulation, `detect.poll` and
-  `input.flush`. Once detection is over the `Terminal` is created and the tiles
-  are registered with `add_image`. Before each frame, `sync_scene` turns the
-  model's map into `place` / `move_placement` / `set_placement_image` /
-  `remove_placement` calls, and `sync_graphics` applies a change of graphics
-  mode. The terminal is restored on every way out: normal exit, a signal, an
-  `atexit` safety net and a failed assertion.
-- `console_*.cpp`: raw mode, window size, waiting for input with a timeout, a
-  monotonic clock, and a write that loops until everything is written.
+- `main.cpp`: the loop over `tui::Application`. Once the terminal has said
+  what it can draw (`app.ready`) the tiles are registered with `add_image`.
+  Before each frame, `sync_scene` turns the model's map into `place` /
+  `move_placement` / `set_placement_image` / `remove_placement` calls, and
+  `sync_graphics` applies a change of graphics mode.
 
 ## Build and run
 

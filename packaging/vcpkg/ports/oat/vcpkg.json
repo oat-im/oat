@@ -32,7 +32,7 @@
       ]
     },
     "tui": {
-      "description": "oat::tui, a terminal UI that does no I/O"
+      "description": "oat::tui, a terminal UI: renderer, widgets, charts, images, and the loop to run them on a console"
     }
   }
 }
