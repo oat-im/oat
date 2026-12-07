@@ -3,3 +3,6 @@ build-*/
 *.tmp
 compile-time-baseline.json
 *.live-*
+vcpkg_installed/
+out/
+CMakeUserPresets.json

@@ -1,11 +1,12 @@
 // oat/os/fs.h - directories and file metadata.
 //
-// Error codes here are a best guess. SDL reports failures as text only, so
-// oat picks the code by looking at the path afterwards: path_info says
-// NotFound for any failure to read the metadata, and a failed open of a file
-// that exists says PermissionDenied even when the real cause is a sharing
-// violation or running out of file handles. Branch on the code for the common
-// cases; os::last_error_text() is the truth.
+// Error codes. The posix backend maps the real errno. The sdl3 backend can
+// only guess: SDL reports failures as text, so oat picks the code by looking
+// at the path afterwards. There path_info says NotFound for any failure to
+// read the metadata, and a failed open of a file that exists says
+// PermissionDenied even when the real cause is a sharing violation or running
+// out of file handles. Branch on the code for the common cases;
+// os::last_error_text() is the truth.
 //
 // On Windows, paths longer than 260 characters fail unless long paths are
 // enabled for the machine and in the application's manifest.
@@ -69,12 +70,15 @@ struct DirEntry {
 // Replaces `to` if it exists. Both must be on the same volume.
 [[nodiscard]] Result<void> rename(Str from, Str to);
 
-// The directory the executable is in (the Resources directory inside a macOS
-// .app bundle). Ends with '/'. Empty if the platform cannot tell.
+// The directory the executable is in. Ends with '/'. Empty if the platform
+// cannot tell. Inside a macOS .app bundle the sdl3 backend gives the
+// bundle's Resources directory instead.
 Str exe_dir();
 
 // A per-user, per-application directory for saves and settings, created if
-// missing. Ends with '/'. The string is allocated from `a` and NUL-terminated.
+// missing: "$XDG_DATA_HOME/org/app/" (default "~/.local/share/org/app/") on
+// Linux, "~/Library/Application Support/org/app/" on macOS. An empty org is
+// left out. Ends with '/'. The string is allocated from `a` and NUL-terminated.
 [[nodiscard]] Result<Str> user_data_dir(Str org, Str app, Allocator& a);
 
 } // namespace oat::os

@@ -1,0 +1,20 @@
+{
+  "name": "oat",
+  "version": "0.1.0",
+  "description": "Dependencies for developing oat itself. To use oat from another project, see packaging/vcpkg/ports/oat.",
+  "license": "BSD-3-Clause",
+  "dependencies": [
+    {
+      "name": "sdl3",
+      "default-features": false
+    }
+  ],
+  "features": {
+    "net": {
+      "description": "SDL3_net, for OAT_BUILD_NET",
+      "dependencies": [
+        "sdl3-net"
+      ]
+    }
+  }
+}

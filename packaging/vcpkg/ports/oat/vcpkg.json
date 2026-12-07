@@ -1,0 +1,35 @@
+{
+  "name": "oat",
+  "version": "0.1.0",
+  "description": "A fast-compiling, game-ready replacement for the parts of the C++ standard library a game uses.",
+  "homepage": "https://github.com/oat-im/oat",
+  "license": "BSD-3-Clause",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "features": {
+    "posix": {
+      "description": "oat::posix, the headless OS backend for Linux and macOS, with sockets and a poll loop",
+      "supports": "!windows"
+    },
+    "sdl3": {
+      "description": "oat::sdl3, the OS backend over SDL3",
+      "dependencies": [
+        {
+          "name": "sdl3",
+          "default-features": false
+        }
+      ]
+    },
+    "tui": {
+      "description": "oat::tui, a terminal UI that does no I/O"
+    }
+  }
+}

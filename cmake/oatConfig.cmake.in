@@ -1,0 +1,30 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# A static library's private dependencies are still part of its link line.
+if(@OAT_BUILD_OS@)
+  find_dependency(SDL3 CONFIG)
+endif()
+if(@OAT_BUILD_NET@)
+  find_dependency(SDL3_net CONFIG)
+endif()
+if(@OAT_BUILD_POSIX@)
+  set(THREADS_PREFER_PTHREAD_FLAG ON)
+  find_dependency(Threads)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/oatTargets.cmake")
+
+set(OAT_LINT_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/check_oat.cmake" CACHE INTERNAL "")
+include("${CMAKE_CURRENT_LIST_DIR}/oatLint.cmake") # oat_enable_lint(<target> <dir>)
+
+# find_package(oat CONFIG REQUIRED COMPONENTS core tui posix)
+foreach(component IN ITEMS core sdl3 posix tui net)
+  if(TARGET oat::${component})
+    set(oat_${component}_FOUND TRUE)
+  else()
+    set(oat_${component}_FOUND FALSE)
+  endif()
+endforeach()
+check_required_components(oat)
