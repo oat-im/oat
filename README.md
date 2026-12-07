@@ -124,7 +124,7 @@ There is an overlay port in [`packaging/vcpkg/ports/oat`](packaging/vcpkg/ports/
 { "dependencies": [{ "name": "oat", "features": ["posix", "tui", "math"] }] }
 ```
 
-The port builds the tag `v0.2.1`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
+The port builds the tag `v0.2.2`. [`tests/vcpkg_consumer`](tests/vcpkg_consumer) is a complete project that uses it.
 
 ## Performance
 
