@@ -60,7 +60,7 @@ Two things follow, and the repository measures both.
 
 **Your code compiles faster.** A file that uses every oat container with 20 element types compiles in 324 ms at `-O0`; the equivalent `std` code takes 3,190 ms.
 
-**Your debug build runs faster.** The oat library is compiled with optimization even when your program is not, so the heavy part of every call is fast code. Pushing a million `u64` in an unoptimized build costs 2.80 ns per element with oat and 21.47 ns with `std::vector`; inserting into a map, 47.23 ns against 251.71.
+**Your debug build runs faster.** In a `Debug` build (`-DCMAKE_BUILD_TYPE=Debug`) the oat library is compiled with optimization even though your program is not, so the heavy part of every call is fast code. Pushing a million `u64` in an unoptimized build costs 2.80 ns per element with oat and 21.47 ns with `std::vector`; inserting into a map, 47.23 ns against 251.71.
 
 It is not free. In an optimized build `std::vector::push_back` is inlined completely and wins: 0.32 ns against oat's 0.60. If the innermost loop of a release build is a `push`, `reserve` first and write through `push_uninitialized`, or use a plain C array. [The measurements](../../benchmarks.md) have every number and how it was taken.
 

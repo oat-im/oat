@@ -175,7 +175,7 @@ def diff():
         out.append(caption(f, 404, i + 1, [
             "view drew a whole new frame. Most of it is what the terminal already shows.",
             "end_frame compares the two buffers cell by cell: text, colours and attributes.",
-            "Seven bytes go out: a cursor move and the new character. Then the buffers swap.",
+            "Seven bytes go out, inside the frame's two markers: a cursor move and the new character.",
         ][i]))
         return "".join(out)
 
