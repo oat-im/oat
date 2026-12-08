@@ -51,11 +51,11 @@ target_precompile_headers(tui-charts PRIVATE <stdio.h> <math.h>)
 using namespace oat;
 using namespace oat::tui;
 
-static constexpr Color MATCHA = Color::rgb(169, 201, 124);
-static constexpr Color TARO = Color::rgb(185, 162, 230);
-static constexpr Color PEACH = Color::rgb(240, 144, 108);
-static constexpr Color HONEY = Color::rgb(226, 174, 104);
-static constexpr Color SKY = Color::rgb(111, 195, 214);
+static constexpr Color MATCHA = Color::rgb(75, 224, 138);
+static constexpr Color TARO = Color::rgb(165, 139, 255);
+static constexpr Color PEACH = Color::rgb(255, 95, 102);
+static constexpr Color HONEY = Color::rgb(255, 166, 48);
+static constexpr Color SKY = Color::rgb(69, 212, 240);
 static constexpr Color GREY = Color::indexed(244);
 
 // Numbers to draw, made up once at the start.
@@ -164,8 +164,8 @@ void view(const Data& d, u32 page, Buffer& frame) {
                                .peak = Color::indexed(15)});
 
     static constexpr Color WARM[] = {
-        Color::rgb(35, 35, 26), Color::rgb(111, 125, 44),
-        Color::rgb(226, 174, 104), Color::rgb(255, 253, 248)};
+        Color::rgb(10, 14, 19), Color::rgb(11, 111, 140),
+        Color::rgb(255, 166, 48), Color::rgb(255, 255, 255)};
     draw_heatmap(frame,
                  panel(frame, c[2], " draw_heatmap: orders by day and hour "),
                  HeatmapData{.values = d.busy, .columns = 12, .ramp = WARM});

@@ -63,7 +63,7 @@ oat's own tests, examples and install rules switch themselves off when oat is no
 
 ## 2. Keep it in your repository: add_subdirectory
 
-Put oat's source in a folder of your project and CMake reads it from there. With Git, a submodule records exactly which commit of oat your project uses:
+Put oat's source in a folder of your project and CMake reads it from there. With Git, make the folder a submodule: a second repository inside yours, of which yours records one exact commit.
 
 ```bash
 git submodule add https://github.com/oat-im/oat.git third_party/oat
@@ -102,13 +102,13 @@ The third way compiles oat on its own, copies the libraries and headers to a fol
 
 ```bash
 git clone --branch v0.2.4 --depth 1 https://github.com/oat-im/oat.git
-cmake -S oat -B oat/build -DOAT_BUILD_OS=OFF \
+cmake -S oat -B oat/build -DCMAKE_BUILD_TYPE=Debug -DOAT_BUILD_OS=OFF \
       -DOAT_BUILD_TESTS=OFF -DOAT_BUILD_EXAMPLES=OFF
 cmake --build oat/build
 cmake --install oat/build --prefix ~/oat-0.2.4
 ```
 
-`~/oat-0.2.4` now holds `lib/liboat.a`, the headers under `include/oat/`, and `lib/cmake/oat/`, the files that tell CMake what was installed. In your project, one line replaces the two from before:
+`Debug` keeps oat's asserts and, with GCC and Clang, still compiles it with `-O2`. `~/oat-0.2.4` now holds `lib/liboat.a`, the headers under `include/oat/`, and `lib/cmake/oat/`, the files that tell CMake what was installed. (Some Linux distributions name the folder `lib64`; CMake finds either.) In your project, one line replaces the two from before:
 
 ```cmake file=shipping-about/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -133,13 +133,13 @@ $ ./build/about
 oat is linked; asserts are on; heap blocks in use: 1
 ```
 
-`0.2` accepts any 0.2.x and refuses 0.3. Leave out `CMAKE_PREFIX_PATH` and the configure stops with `Could not find a package configuration file provided by "oat"`.
+`0.2` accepts any 0.2.x and refuses 0.3. Leave out `CMAKE_PREFIX_PATH` and the configure stops with `Could not find a package configuration file provided by "oat"`. To insist on particular libraries at that point, name them: `find_package(oat 0.2 CONFIG REQUIRED COMPONENTS tui math)`. The component names are `core`, `sdl3`, `posix`, `tui`, `math` and `net`.
 
 An installed oat is fixed in two ways that the other two are not.
 
 **Its libraries were chosen at install time.** There is no `set(OAT_BUILD_TUI ON)` to write in your project any more: if the install was made without it, `oat_use(about tui)` stops with `this build of oat has no library oat::tui`. Pass the options you need (`-DOAT_BUILD_TUI=ON` and so on) when you configure oat, in the second command above. An install with the `sdl3` backend also needs SDL3 findable by your project, because a static library's dependencies are linked into your program, not into oat.
 
-**Its debug setting was chosen at install time.** Install oat with `-DCMAKE_BUILD_TYPE=Release`, build the program as above, and it prints:
+**Its debug setting was chosen at install time.** Install oat with `-DCMAKE_BUILD_TYPE=Release` instead, build the program as above, and it prints:
 
 ```console
 $ ./build/about
@@ -150,7 +150,7 @@ The two halves disagree. Your code was compiled with asserts on, so the checks i
 
 ## vcpkg
 
-vcpkg is a package manager: it does the third way's build and install for you, along with SDL3 if you ask for the `sdl3` backend. oat is not in vcpkg's registry. It comes as a port, a small folder of instructions, that you copy from [`packaging/vcpkg/ports/oat`](../../../packaging/vcpkg/ports/oat) to `ports/oat` in your project. Two files next to your `CMakeLists.txt` tell vcpkg where the port is and which of its features you want (`sdl3`, `posix`, `tui`, `math`; none gives the core alone):
+vcpkg is a package manager: it does the third way's build and install for you, along with SDL3 if you ask for the `sdl3` backend. oat is not in vcpkg's registry. It comes as a port, a small folder of instructions, that you copy from [`packaging/vcpkg/ports/oat`](../../../packaging/vcpkg/ports/oat) to `ports/oat` in your project. Two files next to your `CMakeLists.txt` tell vcpkg where the port is and which of its features you want (`sdl3`, `posix`, `tui`, `math`; none gives the core alone). The port has no feature for `oat::net`.
 
 ```json file=shipping-vcpkg/vcpkg-configuration.json nobuild
 { "overlay-ports": ["ports"] }
@@ -170,7 +170,7 @@ cmake -S . -B build \
 > [!IMPORTANT]
 > Without the toolchain file CMake never runs vcpkg, and you get the same `Could not find a package configuration file provided by "oat"` as above. In CLion and Visual Studio the `-DCMAKE_TOOLCHAIN_FILE=...` goes in the CMake options of the build profile.
 
-The copied port builds the tag `v0.2.4`. This is the one set-up in these guides that the guides' own checker does not build; oat's CI builds the same thing, [`tests/vcpkg_consumer`](../../../tests/vcpkg_consumer), on Linux, macOS and Windows.
+The copied port builds the tag `v0.2.4`. This is the one set-up in these guides that the guides' own checker does not build. oat's CI builds a project set up the same way, [`tests/vcpkg_consumer`](../../../tests/vcpkg_consumer), on Linux, macOS and Windows.
 
 ## The options
 
@@ -247,7 +247,7 @@ $ ./build/plain
 7
 ```
 
-You write the includes yourself and nothing checks the rules. The last line of the build file stops CMake scanning the sources for C++ modules, which oat does not use; `oat_use` does the same. What you cannot opt out of is the flags: C++23 with exceptions and RTTI off comes with `oat::core` and applies to the whole target. The other libraries are `oat::tui`, `oat::math`, `oat::net` and `oat::os`, and `oat_enable_lint(plain src)` adds the lint alone.
+You write the includes yourself and nothing checks the rules. The last line of the build file stops CMake scanning the sources for C++ modules, which oat does not use; `oat_use` does the same. What you cannot opt out of is the flags: C++23 with exceptions and RTTI off comes with `oat::core` and applies to the whole target. The other libraries are `oat::tui`, `oat::math`, `oat::net`, and the backends `oat::sdl3` and `oat::posix`, or `oat::os` for whichever one was built. `oat_enable_lint(plain ${CMAKE_CURRENT_SOURCE_DIR}/src)` adds the lint alone. It needs the full path: given a bare `src` it looks in the build folder and finds nothing to check.
 
 ## Which one
 
@@ -258,7 +258,7 @@ You write the includes yourself and nothing checks the rules. The last line of t
 | Several projects share one oat, or your team already has a place for installed libraries | An installed package |
 | You already use vcpkg, or want it to fetch SDL3 on Windows | The vcpkg port |
 
-Compile time is not a reason to choose: each oat library is one or two source files, so building it inside your project costs little.
+Compile time is not a reason to choose: each oat library is at most three source files, so building it inside your project costs little.
 
 ## In short
 

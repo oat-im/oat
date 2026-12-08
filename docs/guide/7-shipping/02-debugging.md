@@ -11,7 +11,7 @@ oat checks a good deal for you, but each check lives in a particular kind of bui
 | `-DCMAKE_BUILD_TYPE=Debug`, or no build type at all | On: `OAT_DEBUG` is 1. |
 | `Release`, `RelWithDebInfo`, `MinSizeRel` | Off: these define `NDEBUG`, and `OAT_DEBUG` follows it. |
 
-Do your daily work in a Debug build. With GCC and Clang, oat's own libraries are compiled with `-O2` even there, so it is not slow. To hand testers an optimized build that still has the checks, put `add_compile_definitions(OAT_DEBUG=1)` in your `CMakeLists.txt` before oat is added, so that oat and your program both see it.
+Do your daily work with `-DCMAKE_BUILD_TYPE=Debug`. With GCC and Clang, oat's own libraries are compiled with `-O2` there, so the work inside oat runs at full speed, and the program carries what a debugger needs. With no build type the checks are on too, but nothing is optimized and there is no debugger information. To hand testers an optimized build that still has the checks, put `add_compile_definitions(OAT_DEBUG=1)` in your `CMakeLists.txt` before oat is added, so that oat and your program both see it.
 
 ## Reading an assert
 
@@ -112,7 +112,7 @@ total: 165
 scores stopped: i < len
 ```
 
-The process still ends: when the handler returns, oat calls `abort`. A handler reports; it does not recover. It is also called when memory runs out, so it must not allocate.
+The process still ends: when the handler returns, oat calls `abort`. A handler reports; it does not recover. It is also called when memory runs out, so it must not count on getting any: this one gives up quietly if `fopen` fails.
 
 ## Finding a leak
 
@@ -209,10 +209,10 @@ hello, grace
 still allocated: 0 blocks, 0 bytes
 ```
 
-In a large program the count tells you that something leaks, not what. Narrow it down by reading `heap_stats().live_count` before and after one part of the program, such as loading a level and unloading it again: the part that does not return to its starting count holds the leak. For the exact line, AddressSanitizer, next, prints where every leaked block was allocated.
+In a large program the count tells you that something leaks, not what. Narrow it down by reading `heap_stats().live_count` before and after one part of the program, such as loading a level and unloading it again: the part that does not return to its starting count holds the leak. For the exact line, AddressSanitizer, next, prints on Linux where every leaked block was allocated.
 
 > [!TIP]
-> Memory taken from an arena cannot leak one block at a time, and `heap_stats()` sees an arena as the few large blocks it took from the heap. Had `greet_everyone` built its strings from an arena, neither loop of frees would be needed.
+> Memory taken from an arena cannot leak one block at a time, and `heap_stats()` sees an arena as the few large blocks it took from the heap. Had `greet_everyone` built its array and its strings from an arena, it would need neither the loop of frees nor `lines.free(h)`.
 
 ## Sanitizers
 
@@ -306,7 +306,7 @@ READ of size 4 at 0x531000014810 thread T0
 SUMMARY: AddressSanitizer: use-after-poison /home/you/stale/src/main.cpp:20 in main
 ```
 
-`main.cpp:20` is the second `printf`. "Poison" is ASan's word for bytes a program has declared off limits: when it is compiled with ASan, oat poisons arena memory on `reset` and when a container that grew leaves its old storage behind.
+`main.cpp:20` is the second `printf`. "Poison" is ASan's word for bytes a program has declared off limits: when it is compiled with ASan, oat poisons arena memory on `reset`, and when a container in an arena grows and leaves its old storage behind.
 
 > [!IMPORTANT]
 > The two lines must come before oat is added, so that oat is compiled with them too. With ASan on your program alone, this bug is not reported: the run above prints `21.5` twice. `OAT_SANITIZE` in oat's option list does the same job only when oat is the top-level project.
@@ -317,23 +317,25 @@ In your own project, wrap the two lines in `if(SANITIZE)` with `-fsanitize=${SAN
 | --- | --- |
 | `-DSANITIZE=address` | Stale pointers into arenas (`use-after-poison`) and into the heap (`heap-use-after-free`), writes past the end of a block, and, on Linux, every leaked block with the call stack that allocated it. |
 | `-DSANITIZE=address,undefined` | The same, plus undefined arithmetic such as signed overflow. |
-| `-DSANITIZE=thread` | Data races: two threads touching the same memory with no lock. It cannot be combined with `address`. |
+| `-DSANITIZE=thread` | Data races between threads. It cannot be combined with `address`. |
 
-A race report names the threads by the names you gave `os::Thread::start`, and ends with the line to look at:
+A race is two threads using the same memory at once, at least one of them writing. This report is from a program whose two threads add to one global counter with no lock. It names each thread as `os::Thread::start` was told to, and ends with the line to look at:
 
 ```console
-WARNING: ThreadSanitizer: data race (pid=15383)
-  Write of size 4 at 0x55595653104c by thread T2:
+WARNING: ThreadSanitizer: data race (pid=4331)
+  Read of size 4 at 0x55a03305c04c by thread T2:
     #0 count_hits /home/you/race/src/main.cpp:6
+...
+  Thread T2 'count-b' (tid=4335, running) created by main thread at:
 ...
 SUMMARY: ThreadSanitizer: data race /home/you/race/src/main.cpp:6 in count_hits
 ```
 
-These are GCC and Clang options. oat's own tests run under all three on Linux in CI and on macOS by hand; on Windows they have not been run.
+These are GCC and Clang options. On Linux, oat's CI runs every test under `address,undefined` and the tests that use threads under `thread`. The same runs were done by hand on macOS, and none on Windows.
 
 ## Seeing inside containers
 
-Stop the fixed `leak` program in a debugger on the line that frees the strings, print `lines`, and you get the three fields of the struct:
+Build the fixed `leak` program with `-DCMAKE_BUILD_TYPE=Debug`, so that it has debugger information. Stop it in a debugger on the line that frees the strings, print `lines`, and you get the three fields of the struct:
 
 ```console
 $ gdb -q ./build/leak
@@ -361,7 +363,7 @@ They cover `Array`, `FixedArray`, `RingBuffer`, `Map`, `Set`, `StrBuf`, `Pool` a
 | `oat_lldb.py` | LLDB | `command script import path/to/oat_lldb.py`, typed or as a line in `~/.lldbinit` |
 | `oat.natvis` | Visual Studio | Add the file to the project |
 
-The program has to be built with debug information: a Debug build has it. Build oat itself with its tests and you also get `oat_visualizer_demo`, a program with one of each container and a marked line to break on. The GDB and LLDB outputs in this chapter are from real sessions on Linux; the Visual Studio file is not exercised by oat's CI.
+Build oat itself with its tests and you also get `oat_visualizer_demo`, a program with one of each container and a marked line to break on. The GDB sessions in this chapter are real ones, on Linux, and `oat_lldb.py` was tried there on the same program. `oat.natvis` has not been run: [Tests and status](../../testing.md) lists it so.
 
 ## In short
 

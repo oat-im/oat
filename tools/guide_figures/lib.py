@@ -27,18 +27,19 @@ OUT_DIR = os.path.join(ROOT, "docs", "images", "guide")
 SANS = "Geist, Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
 
-# token: (light, dark). The site theme uses the same names and values.
+# token: (light, dark). The site theme draws with the same values under its own names:
+# accent is its cyan, matcha green, taro violet, berry magenta, peach red, honey amber, sky blue.
 PALETTE = {
-    "bg": ("#f4efe4", "#1c1c14"), "panel": ("#fffdf8", "#26261b"), "ink": ("#2d2d1f", "#f1ece0"),
-    "tx2": ("#5c5844", "#c9c1aa"), "tx3": ("#8b8570", "#8f8872"), "line": ("#d9cfb9", "#3d3d2d"),
-    "accent": ("#6f7d2c", "#b9c86a"), "tan": ("#b6a282", "#b6a282"),
-    "matcha": ("#6f9a3a", "#a9c97c"), "taro": ("#7a5ea8", "#b9a2e6"), "berry": ("#c2496b", "#f08aa6"),
-    "peach": ("#d9603a", "#f0906c"), "honey": ("#c28a1c", "#e2ae68"), "sky": ("#2f7f8f", "#6fc3d6"),
-    "kw": ("#8a4b12", "#e2ae68"), "ty": ("#3f6b2a", "#a9c97c"), "st": ("#946200", "#e6c98c"),
-    "nu": ("#a2401c", "#e8a074"), "co": ("#8b8570", "#857f6a"),
-    "term": ("#23231a", "#12120c"), "termline": ("#3d3d2d", "#3d3d2d"), "termtx": ("#e9e3d2", "#e9e3d2"),
-    # The hard offset shadow under boxes: ink in light, deeper than the page in dark.
-    "shadow": ("#2d2d1f", "#0b0b07"),
+    "bg": ("#f2f3f1", "#06080b"), "panel": ("#fafbfa", "#0a0e13"), "ink": ("#11151a", "#e8edf1"),
+    "tx2": ("#434d57", "#a9b3bd"), "tx3": ("#717b85", "#6f7a86"), "line": ("#d2d6d3", "#212932"),
+    "accent": ("#0b6f8c", "#45d4f0"), "tan": ("#8a949e", "#77838f"),
+    "matcha": ("#17784a", "#4be08a"), "taro": ("#6747d1", "#a58bff"), "berry": ("#b3287f", "#f06acb"),
+    "peach": ("#c9303e", "#ff5f66"), "honey": ("#b85a00", "#ffa630"), "sky": ("#1d5fcc", "#62a6ff"),
+    "kw": ("#6747d1", "#a58bff"), "ty": ("#0b6f8c", "#45d4f0"), "st": ("#17784a", "#4be08a"),
+    "nu": ("#b85a00", "#ffa630"), "co": ("#717b85", "#6f7a86"),
+    "term": ("#05070a", "#05070a"), "termline": ("#1b232b", "#1b232b"), "termtx": ("#dfe6ec", "#dfe6ec"),
+    # The band across the top of a window.
+    "band": ("#e4e7e4", "#11161c"),
 }
 FLAVOURS = ("accent", "matcha", "taro", "berry", "peach", "honey", "sky", "tan")
 
@@ -65,6 +66,13 @@ def n(v):
 
 
 _UNSET = object()
+
+
+def _house_style(svg):
+    """The look every figure shares, whatever its helpers were asked for: corners barely rounded
+    and outlines thin, as on an instrument's display."""
+    svg = re.sub(r'rx="([\d.]+)"', lambda m: 'rx="2"' if float(m.group(1)) > 2 else m.group(0), svg)
+    return re.sub(r'stroke-width="(2|2\.5)"', 'stroke-width="1.5"', svg)
 
 
 class Part(str):
@@ -267,11 +275,12 @@ class Figure:
         return Part(out, x=x, y=y, w=w, h=h)
 
     def shadow(self, x, y, w, h, r=6, offset=4):
-        return f'<rect x="{n(x + offset)}" y="{n(y + offset)}" width="{n(w)}" height="{n(h)}" rx="{n(r)}" class="shadow"/>'
+        """Nothing: panels are flat outlines. Kept so that figures written with shadows still draw."""
+        return ""
 
     def box(self, x, y, w, h, label=None, color=None, sub=None, shadow=True, r=6, dashed=False, fill="panel",
             size=18, font="sans", weight=600, align="middle"):
-        """A panel with a hard shadow. `color` is a flavour: the border takes it and the fill a wash
+        """A panel. `color` is a flavour: the border takes it and the fill a wash
         of it. `label` is centred (or align="start"); `sub` is a second, quieter line under it."""
         out = self.shadow(x, y, w, h, r) if shadow and not dashed else ""
         out += self.rect(x, y, w, h, fill=fill, stroke=color or "ink", r=r, dashed=dashed,
@@ -481,21 +490,17 @@ class Figure:
         return Part(out, x=x, y=y, w=w, h=h)
 
     def window(self, x, y, w, h, title="", kind="panel", shadow=True):
-        """Retro window chrome. kind="panel" for code and diagrams, "term" for a dark terminal.
-        The area inside is in .bx, .by, .bw, .bh."""
+        """A panel with a band across the top that holds its title. kind="panel" for code and
+        diagrams, "term" for a dark terminal. The area inside is in .bx, .by, .bw, .bh."""
         bar = 34
-        body = "term" if kind == "term" else "panel"
-        out = self.shadow(x, y, w, h, 8, 5) if shadow else ""
-        out += self.rect(x, y, w, h, fill=body, stroke="ink", r=8)
-        # The title bar: rounded on top, square where it meets the body.
-        out += (f'<path d="M{n(x + 1)},{n(y + bar)} V{n(y + 9)} a8,8 0 0 1 8,-8 H{n(x + w - 9)} a8,8 0 0 1 8,8 V{n(y + bar)} Z" '
-                f'{self._cls(fill="bg")}/>')
-        out += f'<line x1="{n(x)}" y1="{n(y + bar)}" x2="{n(x + w)}" y2="{n(y + bar)}" {self._cls(stroke="ink")} stroke-width="2"/>'
-        for i, colour in enumerate(("berry", "honey", "matcha")):
-            out += (f'<circle cx="{n(x + 20 + i * 18)}" cy="{n(y + bar / 2)}" r="5" {self._cls(fill=colour, stroke="ink")} '
-                    f'stroke-width="1.5"/>')
+        term = kind == "term"
+        out = self.rect(x, y, w, h, fill="term" if term else "panel", stroke="ink")
+        out += f'<rect x="{n(x + 1)}" y="{n(y + 1)}" width="{n(w - 2)}" height="{n(bar - 1)}" {self._cls(fill="termline" if term else "band")}/>'
+        out += f'<line x1="{n(x)}" y1="{n(y + bar)}" x2="{n(x + w)}" y2="{n(y + bar)}" {self._cls(stroke="ink")} stroke-width="1.5"/>'
+        mark = "matcha" if term else "accent"
+        out += f'<rect x="{n(x + 14)}" y="{n(y + bar / 2 - 4)}" width="8" height="8" {self._cls(fill=mark)}/>'
         if title:
-            out += self.text(x + w / 2, y + bar / 2 + 5.5, title, 16, "tx2", "mono", None, "middle")
+            out += self.text(x + 32, y + bar / 2 + 5, title, 15, "termtx" if term else "tx2", "mono")
         return Part(out, x=x, y=y, w=w, h=h, bx=x + 2, by=y + bar + 1, bw=w - 4, bh=h - bar - 3)
 
     def code_window(self, x, y, w, lines, title="", lang="cpp", size=17, mark=None):
@@ -569,19 +574,18 @@ class Figure:
         return Part("".join(out))
 
     def pearls(self, x, y, count, seconds_each, color="accent", rest=None):
-        """A row of dots, the first at (x, y), that fill one per step: where a sequence is."""
+        """A row of segments, the first centred at (x, y), that light one per step: where a sequence is."""
         out, items = [], []
         for i in range(count):
             cx = x + i * 18
-            out.append(f'<circle cx="{n(cx)}" cy="{n(y)}" r="5" {self._cls(fill="bg", stroke="tx3")} stroke-width="1.5"/>')
-            dot = f'<circle cx="{n(cx)}" cy="{n(y)}" r="5" {self._cls(fill=color, stroke=color)} stroke-width="1.5"/>'
-            items.append((dot, i, count))
-        return Part("".join(out) + self.timeline(items, seconds_each, count, fade=0.2, rest=rest), x=x - 5, y=y - 5,
-                    w=(count - 1) * 18 + 10, h=10)
+            out.append(f'<rect x="{n(cx - 6)}" y="{n(y - 5)}" width="12" height="10" {self._cls(fill="line")}/>')
+            items.append((f'<rect x="{n(cx - 6)}" y="{n(y - 5)}" width="12" height="10" {self._cls(fill=color)}/>', i, count))
+        return Part("".join(out) + self.timeline(items, seconds_each, count, fade=0.2, rest=rest), x=x - 6, y=y - 5,
+                    w=(count - 1) * 18 + 12, h=10)
 
     def steps(self, groups, seconds_each=3.0, cumulative=False, pearls=True, fade=0.35, rest=None):
         """Shows the groups one after another, forever. With cumulative, a group stays once it has
-        appeared. pearls: True puts the progress dots in the bottom right corner, (x, y) elsewhere,
+        appeared. pearls: True puts the progress segments in the bottom right corner, (x, y) elsewhere,
         False leaves them out. rest: the index of the group a reader with reduced motion sees (the
         last by default), so pick the most informative one."""
         count = len(groups)
@@ -616,7 +620,7 @@ class Figure:
         dark = ";".join(f"--{k}:{v[1]}" for k, v in PALETTE.items() if v[0] != v[1])
         css = [f".gf{{{light}}}", f"@media (prefers-color-scheme:dark){{.gf{{{dark}}}}}",
                f".sans{{font-family:{SANS};font-variant-ligatures:none}}", f".mono{{font-family:{MONO}}}",
-               ".card{fill:var(--bg);stroke:var(--line);stroke-width:1.5}", ".shadow{fill:var(--shadow)}"]
+               ".card{fill:var(--bg);stroke:var(--line);stroke-width:1}"]
         for kind, color in sorted(self.used):
             css.append(f".{kind}-{color}{{{'fill' if kind == 'f' else 'stroke'}:var(--{color})}}")
         css += self.css
@@ -631,8 +635,8 @@ class Figure:
                f"<style>{''.join(css)}</style>"]
         if defs:
             out.append(f"<defs>{''.join(defs)}</defs>")
-        out.append(f'<rect x=".75" y=".75" width="{n(self.w - 1.5)}" height="{n(self.h - 1.5)}" rx="14" class="card"/>')
-        out += self.parts
+        out.append(f'<rect x=".5" y=".5" width="{n(self.w - 1)}" height="{n(self.h - 1)}" class="card"/>')
+        out += [_house_style(p) for p in self.parts]
         out.append("</svg>\n")
         return "".join(out)
 

@@ -233,18 +233,18 @@ def event_loop():
 
 
 def net_queue():
-    f = Figure("os-net-queue", 960, 470, "A TcpStream queues what write() is given: the queue drains as the other side "
-               "reads, grows without limit if it does not, and is thrown away by close()")
-    f.add(f.text(40, 54, "write() only queues", 26, weight=700),
+    f = Figure("os-net-queue", 960, 470, "A TcpStream's write() never waits: what cannot be sent at once is queued. The "
+               "queue drains as the other side reads, grows without limit if it does not, and is thrown away by close()")
+    f.add(f.text(40, 54, "write() never waits", 26, weight=700),
           f.text(920, 52, "net::TcpStream", 16, "tx2", "mono", anchor="end"))
     program = f.box(40, 150, 190, 84, "your program")
     peer = f.box(730, 150, 190, 84, "the other side")
     f.add(program, peer, f.text(300, 132, "the stream's queue", 16, "tx2"))
     plan = [
-        (["", "", "", "", "2 KB", "2 KB"], "honey", "stream.write(snapshot);", True, True,
-         "pending_writes() is 4,096", "write() adds to the queue and returns at once. It never waits."),
+        (["", "", "", "", "", "2 KB"], "honey", "stream.write(snapshot);", True, True,
+         "pending_writes() is 2,048", "write() sends what the system takes at once and queues the rest."),
         (["", "", "", "", "", ""], "honey", "stream.pending_writes()", False, True,
-         "pending_writes() is 0", "The system sends the bytes as the other side makes room."),
+         "pending_writes() is 0", "Your next call on the stream sends more of the queue as the other side makes room."),
         (["2 KB"] * 6, "berry", "stream.write(snapshot);", True, False,
          "pending_writes() keeps growing", "A slow reader: nothing leaves, and the queue has no limit. Hold back."),
         (["", "", "", "", "", "bye"], "matcha", "stream.drain(1000);", False, True,

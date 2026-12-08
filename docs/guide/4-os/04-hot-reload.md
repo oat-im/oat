@@ -47,7 +47,7 @@ target_compile_definitions(os-reload PRIVATE
   GAME_LIBRARY="$<TARGET_FILE_NAME:game>")
 ```
 
-Three lines are new. `add_library(game SHARED ...)` builds the library, and `oat_use(game)` lets it use the core. `add_dependencies` makes building the host build the library as well. The last line hands the host the library's file name, which differs by system (`libgame.so`, `libgame.dylib`, `game.dll`), as the text `GAME_LIBRARY`. The host does *not* link the library: it loads it at run time.
+Four things are new. `add_library(game SHARED ...)` builds the library, and `oat_use(game)` lets it use the core. `add_dependencies` makes building the host build the library as well. The last line hands the host the library's file name, which CMake chooses by system (`libgame.so` on Linux), as the text `GAME_LIBRARY`. The host does *not* link the library: it loads it at run time. The `CMAKE_POSITION_INDEPENDENT_CODE` line is explained [further down](#the-error-you-will-meet-once).
 
 The header is the contract between the two:
 
@@ -187,6 +187,8 @@ The loop looks longer than "load the file, load it again when it changes" becaus
 | Even then the file can be incomplete: some linkers create it at full size and fill it in. | A failed `load_copy` calls `retry()` and tries again later. |
 | On Windows, an attached debugger locks the library's `.pdb` file too. | Yours to fix: give each build its own PDB name on the link line. |
 
+The two Windows rows are taken from the comments in [`<oat/os/dylib.h>`](../../../include/oat/os/dylib.h), which also advise calling `SetErrorMode(SEM_FAILCRITICALERRORS)` once at start-up there, because loading a file that is not yet a valid library can open a system dialog. This chapter's program was run on Linux only.
+
 If the program is stopped with Ctrl+C it never reaches `unload`, and its copy stays in the build folder. The next `load_copy` cleans up: it deletes copies that are more than a minute old and were not made by this process.
 
 ## What may cross the boundary
@@ -218,7 +220,7 @@ Code that goes into a shared library must be compiled so that it can be loaded a
 
 ## When not to use it
 
-Hot reload is a development tool. In the build you ship, link the game code straight into the executable: there is then one copy of oat instead of two, and nothing to go wrong at run time. Keeping `game_update` behind one header, as here, makes that a change to `CMakeLists.txt` and not to the code.
+Hot reload is a development tool. In the build you ship, link the game code straight into the executable: there is then one copy of oat in the program, where the host and the library each carried their own, and nothing to go wrong at run time. Keeping `game_update` behind one header, as here, makes that a change to `CMakeLists.txt` and not to the code.
 
 It also only swaps code. A change to data layout, to the host, or to anything the library's `static` variables were holding needs a restart, and that is fine: most edits while tuning a game are to the body of a function.
 

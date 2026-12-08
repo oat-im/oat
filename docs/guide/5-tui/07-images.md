@@ -80,9 +80,9 @@ static void cup_pixels(Color tea, u8 out[PX * PX * 4]) {
   for (u32 i = 0; i < PX * PX; ++i) {
     Color c;
     switch (CUP[i / PX][i % PX]) {
-    case 's': c = Color::rgb(240, 138, 166); break;
-    case 'l': c = Color::rgb(255, 253, 248); break;
-    case 'c': c = Color::rgb(201, 193, 170); break;
+    case 's': c = Color::rgb(240, 106, 203); break;
+    case 'l': c = Color::rgb(255, 255, 255); break;
+    case 'c': c = Color::rgb(169, 179, 189); break;
     case 'p': c = Color::rgb(60, 40, 30); break;
     case 't': c = tea; break;
     default: break;
@@ -169,7 +169,7 @@ int main() {
       Array<u8> scaled;
       scaled.resize(static_cast<u32>(w) * h_px * 4, h);
       static constexpr Color TEAS[2] = {Color::rgb(214, 170, 120),
-                                        Color::rgb(169, 201, 124)};
+                                        Color::rgb(75, 224, 138)};
       for (u32 i = 0; i < 2; ++i) {
         u8 art[PX * PX * 4];
         cup_pixels(TEAS[i], art);

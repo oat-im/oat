@@ -64,9 +64,9 @@ static constexpr Str PRICES[DRINKS] = {"4.50", "4.80", "5.20", "4.20",
 static constexpr u32 PEARLS[DRINKS] = {1, 2, 4, 1,
                                        0, 1, 2, 3}; // portions in one cup
 static constexpr Str TABS[] = {"Counter", "About"};
-static constexpr Color OLIVE = Color::rgb(111, 125, 44);
-static constexpr Color CREAM = Color::rgb(244, 239, 228);
-static constexpr Color TARO = Color::rgb(185, 162, 230);
+static constexpr Color TEAL = Color::rgb(11, 111, 140);
+static constexpr Color WHITE = Color::rgb(232, 237, 241);
+static constexpr Color TARO = Color::rgb(165, 139, 255);
 
 struct Model {
   u32 tab = 0;
@@ -97,7 +97,7 @@ void update(Model& m, const Msg& msg, Allocator& a) {
 }
 
 void view(const Model& m, Buffer& frame) {
-  Style on{.fg = CREAM, .bg = OLIVE, .attrs = attr::Bold};
+  Style on{.fg = WHITE, .bg = TEAL, .attrs = attr::Bold};
   const Constraint down[] = {Constraint::fixed(1), Constraint::fill(),
                              Constraint::fixed(5)};
   Rect band[3];
@@ -144,7 +144,7 @@ void view(const Model& m, Buffer& frame) {
 
   Rect gauge = draw_block(frame, l[1], BlockData{.title = " Pearls left "});
   draw_gauge(frame, gauge,
-             GaugeData{.ratio = static_cast<f64>(m.pearls) / STOCK, .bar = OLIVE});
+             GaugeData{.ratio = static_cast<f64>(m.pearls) / STOCK, .bar = TEAL});
 
   char counts[DRINKS][12];
   Str cells[DRINKS * 3];
@@ -278,7 +278,7 @@ struct BadgeData {
 
 // A label on a coloured background, one space of padding on each side.
 u16 draw_badge(Buffer& frame, u16 x, u16 y, const BadgeData& badge) {
-  Style s{.fg = Color::rgb(28, 28, 20), .bg = badge.color, .attrs = attr::Bold};
+  Style s{.fg = Color::rgb(6, 8, 11), .bg = badge.color, .attrs = attr::Bold};
   x = frame.put(x, y, " ", s);
   x = frame.put(x, y, badge.text, s);
   return frame.put(x, y, " ", s);

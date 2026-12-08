@@ -31,10 +31,10 @@ from .lib import MONO, PALETTE, n
 # The sixteen ANSI colours, tuned to sit with the guide's palette. Programs that
 # use 256-colour or RGB values get exactly what they asked for.
 ANSI = {
-    "black": "#3a3a2c", "red": "#e0705a", "green": "#8fbf5a", "brown": "#e2ae68", "blue": "#6fa3d6",
-    "magenta": "#b9a2e6", "cyan": "#6fc3d6", "white": "#d9d2be",
-    "brightblack": "#857f6a", "brightred": "#f0906c", "brightgreen": "#a9c97c", "brightbrown": "#f0cf8c",
-    "brightblue": "#93bce6", "brightmagenta": "#d0bff0", "brightcyan": "#9ad8e6", "brightwhite": "#fffdf8",
+    "black": "#2a323b", "red": "#ff5f66", "green": "#4be08a", "brown": "#ffa630", "blue": "#62a6ff",
+    "magenta": "#f06acb", "cyan": "#45d4f0", "white": "#c9d1d9",
+    "brightblack": "#6f7a86", "brightred": "#ff8a8f", "brightgreen": "#86efac", "brightbrown": "#ffd166",
+    "brightblue": "#93c5fd", "brightmagenta": "#f5a3e0", "brightcyan": "#8be9fd", "brightwhite": "#ffffff",
 }
 BOLD, DIM, ITALIC, UNDERLINE, STRIKE = 1, 2, 4, 8, 16
 
@@ -514,7 +514,7 @@ class _Layer:
 
 def render(frames, title="", seconds=2.5, name="shot", quantize="auto"):
     """Frames as one SVG: a terminal window, and with several frames a loop that shows each for
-    `seconds`, with a row of pearls in the title bar counting them. Only the cells that differ
+    `seconds`, with a row of segments in the title bar counting them. Only the cells that differ
     from the first frame are stored for the later ones. `name` prefixes the animation's names.
     quantize rounds RGB colours to 5 bits a channel so that a heatmap's cells merge; "auto" does
     it only for a screen with more than 256 colours."""
@@ -545,9 +545,8 @@ def render(frames, title="", seconds=2.5, name="shot", quantize="auto"):
         layers.append(layer.svg())
 
     light = ";".join(f"--{k}:{PALETTE[k][0]}" for k in ("bg", "ink", "tx2", "tx3", "line", "term", "termline", "termtx",
-                                                         "shadow", "berry", "honey", "matcha", "accent"))
-    dark = ";".join(f"--{k}:{PALETTE[k][1]}" for k in ("bg", "ink", "tx2", "tx3", "line", "term", "shadow", "berry",
-                                                        "honey", "matcha", "accent"))
+                                                         "matcha", "accent"))
+    dark = ";".join(f"--{k}:{PALETTE[k][1]}" for k in ("bg", "ink", "tx2", "tx3", "line", "term", "matcha", "accent"))
     css = [f".ts{{{light}}}", f"@media (prefers-color-scheme:dark){{.ts{{{dark}}}}}",
            f".ts text{{font-family:{MONO};font-size:{n(FONT)}px;white-space:pre}}",
            ".ft{fill:var(--termtx)}.fb{fill:var(--term)}.st{stroke:var(--termtx)}.sb{stroke:var(--term)}"]
@@ -566,8 +565,8 @@ def render(frames, title="", seconds=2.5, name="shot", quantize="auto"):
             body.append(f'<g class="{prefix}-f{i}">{layers[i]}</g>')
         for i in range(count):
             cx = w - 22 - (count - 1 - i) * 18
-            pearls += f'<circle cx="{n(cx)}" cy="{n(BAR / 2 + 1)}" r="5" style="fill:var(--bg);stroke:var(--tx3);stroke-width:1.5"/>'
-            fill = f'<circle cx="{n(cx)}" cy="{n(BAR / 2 + 1)}" r="5" style="fill:var(--accent);stroke:var(--accent);stroke-width:1.5"'
+            pearls += f'<rect x="{n(cx - 6)}" y="{n(BAR / 2 - 4)}" width="12" height="10" style="fill:var(--tx3);fill-opacity:.45"/>'
+            fill = f'<rect x="{n(cx - 6)}" y="{n(BAR / 2 - 4)}" width="12" height="10" style="fill:#45d4f0"'
             if i == 0:
                 pearls += fill + "/>"
             else:
@@ -585,13 +584,11 @@ def render(frames, title="", seconds=2.5, name="shot", quantize="auto"):
            f'role="img" class="ts" xml:space="preserve">',
            f"<title>{escape(described)}</title>",
            f"<style>{''.join(css)}</style>",
-           f'<rect x="6" y="6" width="{n(w - 2)}" height="{n(h - 2)}" rx="8" style="fill:var(--shadow)"/>',
-           f'<rect x="1" y="1" width="{n(w - 2)}" height="{n(h - 2)}" rx="8" style="fill:var(--term);stroke:var(--ink);stroke-width:2"/>',
-           f'<path d="M2,{BAR} V10 a8,8 0 0 1 8,-8 H{n(w - 10)} a8,8 0 0 1 8,8 V{BAR} Z" style="fill:var(--bg)"/>',
-           f'<line x1="1" y1="{BAR}" x2="{n(w - 1)}" y2="{BAR}" style="stroke:var(--ink);stroke-width:2"/>']
-    for i, color in enumerate(("berry", "honey", "matcha")):
-        out.append(f'<circle cx="{21 + i * 18}" cy="{BAR / 2 + 1}" r="5" style="fill:var(--{color});stroke:var(--ink);stroke-width:1.5"/>')
-    out.append(f'<text x="{n(w / 2)}" y="{n(BAR / 2 + 6.5)}" text-anchor="middle" style="fill:var(--tx2);font-size:16px">{escape(label)}</text>')
+           f'<rect x="1" y="1" width="{n(w - 2)}" height="{n(h - 2)}" style="fill:var(--term);stroke:var(--tx3);stroke-width:1"/>',
+           f'<rect x="2" y="2" width="{n(w - 4)}" height="{n(BAR - 2)}" style="fill:var(--termline)"/>',
+           f'<line x1="1" y1="{BAR}" x2="{n(w - 1)}" y2="{BAR}" style="stroke:var(--tx3);stroke-width:1"/>',
+           f'<rect x="14" y="{n(BAR / 2 - 3)}" width="8" height="8" style="fill:#4be08a"/>']
+    out.append(f'<text x="32" y="{n(BAR / 2 + 6)}" style="fill:var(--termtx);font-size:15px">{escape(label)}</text>')
     out.append(pearls)
     out += body
     out.append("</svg>\n")

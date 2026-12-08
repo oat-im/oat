@@ -2,11 +2,11 @@
 
 Write a server that talks to many clients on one thread, with non-blocking sockets and a poll loop.
 
-The `posix` backend has two things the `sdl3` backend does not: TCP sockets and a `Poller` that waits on them. This chapter builds an echo server with both: whatever a client sends comes straight back. It runs on Linux and macOS only, and assumes [Pools, handles and lists](../3-core/06-pools-and-lists.md).
+The `posix` backend has two things the `sdl3` backend does not: TCP sockets and a `Poller` that waits on them. TCP is the internet's way of making a connection between two programs: bytes arrive in the order they were sent, or the connection breaks. This chapter builds an echo server: whatever a client sends comes straight back. It runs on Linux and macOS only, and assumes [Pools, handles and lists](../3-core/06-pools-and-lists.md).
 
 ## Sockets that never wait
 
-A socket is one end of a connection, and the system names it with a small integer, a *descriptor*. Every socket oat makes is non-blocking: a call does what it can at once and returns. If there is nothing to read, `read` fails with `Error::WouldBlock` and does not wait for the client to type.
+A socket is one end of a connection, and the system names it with a small integer, a *descriptor*. An ordinary socket is *blocking*: a `read` with nothing to read waits, and the whole thread waits with it. Every socket oat makes is non-blocking: a call does what it can at once and returns. If there is nothing to read, `read` fails with `Error::WouldBlock` and does not wait for the client to type.
 
 So the program needs to be told *when* a call will get somewhere. That is the `Poller`'s job. You hand it descriptors to watch, and `wait()` puts the program to sleep until at least one of them is ready.
 
@@ -197,7 +197,7 @@ static Result<void> serve(u16 port, Allocator& a) {
         OAT_TRY_VOID(test_event(s, test, e));
       } else if (Conn* c = s.conns.get(handle_of(e.tag))) {
         Result<void> ok;
-        if (e.readable) ok = receive(s, *c, a);
+        if (e.readable || e.error) ok = receive(s, *c, a);   // a broken one fails here
         if (ok && e.writable) ok = send_pending(s, *c);
         if (!ok) drop(s, handle_of(e.tag), a);
       }
@@ -253,13 +253,13 @@ server: connection closed after 23 bytes
 
 ## Listening and accepting
 
-`posix::listen_tcp(address, port)` makes the socket clients connect to. The address is a numeric one: `"127.0.0.1"` is this machine only, which is right for a first server; an empty string listens on every network interface. Port `0` asks the system for any free port, and `posix::local_port` reads back which. There is no name lookup: `"localhost"` is `InvalidArgument`.
+`posix::listen_tcp(address, port)` makes the socket clients connect to. The address says where on the machine to listen, and it is numeric: `"127.0.0.1"`, the loopback address, takes connections from this machine only, which is right for a first server; an empty string takes them from every network the machine is on. The port is a number from 1 to 65535 that tells one program's connections on a machine from another's, and a client must name the same one. Port `0` asks the system for any free port, and `posix::local_port` reads back which. There is no name lookup: `"localhost"` is `InvalidArgument`.
 
 When the listener is readable, a client is waiting. `posix::accept` returns it as a new descriptor, with the client's address, or `WouldBlock` when there are no more. `accept_waiting` loops until it sees that.
 
 ## Reading and writing
 
-`posix::read(fd, buffer)` returns how many bytes it read, and three errors matter:
+`posix::read(fd, buffer)` returns how many bytes it read, which is at least one and can be fewer than the buffer holds. Three errors matter:
 
 | `read` returns | Meaning | What the server does |
 | --- | --- | --- |
@@ -272,9 +272,18 @@ When the listener is readable, a client is waiting. `posix::accept` returns it a
 
 ## Ask for Write only when you owe something
 
-Each watch has an *interest*: `Read`, `Write`, `ReadWrite` or `None`. The poller is level-triggered, which means it reports a descriptor on every `wait()` for as long as it *is* ready, not once when it becomes ready.
+Each watch has an *interest*: `Read`, `Write`, `ReadWrite` or `None`. An `Event` says what the descriptor is ready for:
 
-A socket is ready for writing nearly all the time. Leave `Write` interest on with nothing to send and `wait()` returns at once, every time. Measured on an idle connection, `wait()` with `ReadWrite` returned 2.7 million times in one second and used a whole core; with `Read` it returned once, at the deadline. So `send_pending` ends by setting the interest: `ReadWrite` while bytes are owed, `Read` otherwise.
+| Field | Set when |
+| --- | --- |
+| `readable` | There is something to read, or a client to accept. Also set with `hangup`, so that the reads which follow end in `EndOfStream`. |
+| `writable` | A `write` will take at least one byte, or a connection started with `connect_tcp` has finished. |
+| `hangup` | The other side has closed. |
+| `error` | The descriptor has an error waiting, which the next read or write returns. |
+
+The poller is level-triggered, which means it reports a descriptor on every `wait()` for as long as it *is* ready, not once when it becomes ready. One `read` per event is therefore enough: what is left over is reported again.
+
+A socket is ready for writing nearly all the time. Leave `Write` interest on with nothing to send and `wait()` returns at once, every time. On the machine this was written on, one idle connection watched with `ReadWrite` made `wait()` return 2.7 million times in a second and used a whole core; watched with `Read`, it returned once, at the deadline. So `send_pending` ends by setting the interest: `ReadWrite` while bytes are owed, `Read` otherwise.
 
 ## Tags, and closing in the right order
 
@@ -282,7 +291,7 @@ A socket is ready for writing nearly all the time. Leave `Write` interest on wit
 
 `wait()` fills in a batch of events, and they are a snapshot. If handling one event closes another connection, an event for that closed connection may still be sitting later in the batch. Worse, the system reuses descriptor numbers, so the number in the stale event may already belong to a new client. A `Handle` to a removed pool slot stops resolving, so `s.conns.get(...)` returns `nullptr` for the stale event and the loop skips it.
 
-Closing has an order: `unwatch`, then `close`, then forget the connection. Close a descriptor that is still watched and a debug build stops at the next `wait()`:
+Closing has an order: `unwatch`, then `close`, then forget the connection. Close a descriptor that is still watched and a debug build stops in the next `wait()` that finds it closed:
 
 ```console
 build/_deps/oat-src/src/os/posix/poll.cpp:98: oat assert failed: a watched

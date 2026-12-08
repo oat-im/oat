@@ -1,7 +1,7 @@
 """Figures for the first guide, Start here."""
 from .lib import Figure, text_w
 
-SIGNAL = "#e2ae68"  # the words to look for, on the dark terminal strip in both colour schemes
+SIGNAL = "#ffa630"  # the words to look for, on the dark terminal strip in both colour schemes
 
 
 def caption(f, y, number, lines):

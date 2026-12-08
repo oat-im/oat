@@ -13,41 +13,72 @@ The pages are also published at [library.oat.im](https://library.oat.im), where 
 
 From nothing to a program that builds and runs on oat, with every command and every screen you should see along the way.
 
-1. [Your first project](1-start/03-first-project.md): A folder, two files and three commands: a program that builds against oat and prints a line.
+1. [What oat is](1-start/01-what-is-oat.md): What the library is for, the six pieces it comes in, what it asks of your code, and where to read next.
+2. [Install the tools](1-start/02-tools.md): Get a C++23 compiler, CMake 3.29 or newer and Git onto your machine, and check that each one is new enough.
+3. [Your first project](1-start/03-first-project.md): A folder, two files and three commands: a program that builds against oat and prints a line.
+4. [What oat_use set up](1-start/04-how-the-build-works.md): What the line `oat_use(hello LINT src)` does to a build, and how to add source files, headers and build types to it.
+5. [When it does not build](1-start/05-when-it-does-not-build.md): Find the error you are looking at, read what caused it in one sentence, and fix it.
 
 ### [Thinking in oat](2-thinking/README.md)
 
 The five ideas the whole library is built on, and why code written with oat looks different from code written with `std`.
 
-
+1. [Memory is an argument](2-thinking/01-memory-is-an-argument.md): Where memory comes from in oat, why every call that can grow takes an allocator, and how to find a leak.
+2. [Arenas and lifetimes](2-thinking/02-arenas.md): Give memory a lifetime instead of an owner: allocate from an arena, then release everything in it with one call.
+3. [Plain data that moves](2-thinking/03-plain-data.md): What an oat container really is, what copying one copies, and which types are allowed inside one.
+4. [Indices, not pointers](2-thinking/04-indices-not-pointers.md): Why a pointer into a container goes stale when the container grows, and the three things to keep in its place.
+5. [Errors are values](2-thinking/05-errors-are-values.md): How an oat function says it failed, how you pass a failure up in one line, and what an assert is for.
+6. [The standard library, as oat spells it](2-thinking/06-oat-names.md): The few standard types oat keeps, the names it gives them, and what to reach for in place of everything else.
 
 ### [The core library](3-core/README.md)
 
 A tour of `<oat/oat.h>`: arrays, maps, strings, pools, sorting, hashing and random numbers, and when to reach for each.
 
-
+1. [Choosing a container](3-core/01-choosing-a-container.md): Pick the container that fits the job: what each one is for, what its operations cost, and what moves when it changes.
+2. [Arrays, rings and bit sets](3-core/02-arrays.md): Use `Array` for lists, `FixedArray` when the size has a known limit, `RingBuffer` for queues and histories, and `BitSet` for flags.
+3. [Maps and sets](3-core/03-maps-and-sets.md): Find values by key with `Map`, remember keys with `Set`, and know which types can be keys and what a lookup hands back.
+4. [Strings and text](3-core/04-strings.md): Read text through `Str` views, build it in a `StrBuf`, and turn lines of `key = value` into numbers with `split_once`, `trim` and `parse_int`.
+5. [Interned strings](3-core/05-interning.md): Turn names into `Sym` numbers with a `StrTable`, so that comparing two names, or using one as a map key, costs one integer.
+6. [Pools, handles and lists](3-core/06-pools-and-lists.md): Keep objects that come and go in a `Pool`, refer to them with `Handle`s that know when their object is gone, and order them with an `IntrusiveList`.
+7. [Sorting, searching, hashing and random numbers](3-core/07-algorithms.md): Sort a span three ways, find things in sorted data, hash your own key types and draw random numbers you can repeat.
 
 ### [The operating system](4-os/README.md)
 
 Files, paths, clocks, threads, jobs, hot reload and sockets through `<oat/os.h>`, on a backend you choose once.
 
-
+1. [Choosing a backend](4-os/01-backends.md): Pick the `sdl3` or the `posix` backend, turn it on in CMake, and run a program that asks the operating system three questions.
+2. [Files, paths and time](4-os/02-files-and-paths.md): Read and write whole files safely, walk folders, build paths that work on every system, and read the clock.
+3. [Threads and jobs](4-os/03-threads-and-jobs.md): Start a thread, protect what two threads share, and spread a loop over every core with the job system.
+4. [Hot reload](4-os/04-hot-reload.md): Put the code you are working on in a shared library, and see a change take effect while the program is still running.
+5. [A TCP server with the posix backend](4-os/05-sockets.md): Write a server that talks to many clients on one thread, with non-blocking sockets and a poll loop.
+6. [Networking with SDL3_net](4-os/06-net.md): Connect, listen and send datagrams from a program on the `sdl3` backend, without a call that stalls the frame.
 
 ### [Terminal UI](5-tui/README.md)
 
 Build full-screen terminal programs with `oat::tui`: a model, an update function and a view, drawn with widgets, charts and images.
 
-
+1. [Your first terminal app](5-tui/01-first-app.md): Take over the terminal, run a loop of messages and draw a counter that reacts to keys: the shape every `oat::tui` program has.
+2. [Cells, colours and text](5-tui/02-drawing.md): Draw into the frame yourself: put text at a cell, fill rectangles, and style both with colours and attributes.
+3. [Layout](5-tui/03-layout.md): Divide the window into rectangles with constraints, share one layout function between drawing and mouse clicks, and survive a resize.
+4. [Widgets](5-tui/04-widgets.md): Draw boxes, lists, tables, tabs, gauges, logs and sparklines from plain structs, and keep selection and scrolling in your model.
+5. [Keys, mouse and messages](5-tui/05-input.md): Tell every kind of message apart, react to keys, clicks and pastes, and let `update` ask the loop for side effects with commands.
+6. [Charts](5-tui/06-charts.md): Turn arrays of numbers into bar charts, line charts, histograms, heatmaps and more, and pick the right chart for the data you have.
+7. [Images and what the terminal can draw](5-tui/07-images.md): Show pixel images in the terminal, move and swap them, and write a program that still works where the terminal has no graphics at all.
+8. [Other terminals: tests, sockets and sinks](5-tui/08-beyond-the-console.md): Run the same model, update and view without `Application`: in a test that needs no terminal, or for a user at the far end of a connection.
 
 ### [Signal math](6-math/README.md)
 
 Turn samples into a spectrum with `oat::math`: the Fourier transform, windows, decibels and bands, explained from zero.
 
-
+1. [From samples to a spectrum](6-math/01-spectrum.md): Turn a buffer of samples into a spectrum with `Fft` and `spectrum`, and read off which frequencies are in it and how loud.
+2. [IQ data, threads and vector widths](6-math/02-iq-and-simd.md): Analyse radio samples with `spectrum_iq`, run the transform forwards and back yourself, and know what makes an `Fft` fast.
+3. [Project: a spectrum analyzer in the terminal](6-math/03-spectrum-analyzer.md): Build a live spectrum analyzer with a waterfall in the terminal from `spectrum`, `log_bands`, `peak_hold` and two chart calls.
 
 ### [Shipping it](7-shipping/README.md)
 
 The other ways to get oat into a build, how to debug a program that uses it, and what differs between Windows, macOS and Linux.
 
-
+1. [Three ways to add oat to a build](7-shipping/01-integration.md): Get oat by download, as a folder in your repository or as an installed package, and know which one fits your project.
+2. [Debugging: asserts, leaks, sanitizers and visualizers](7-shipping/02-debugging.md): Read an assert, find a leak, catch a stale pointer with AddressSanitizer, and see inside a container in a debugger.
+3. [Windows, macOS and Linux](7-shipping/03-platforms.md): What changes between the three systems: the compiler, the OS backend, where files go, and the traps each one has.
 <!-- /chapters -->

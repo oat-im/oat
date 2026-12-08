@@ -173,7 +173,7 @@ Three things to know about the raw transform:
 
 ## Vector widths
 
-A processor can do the same arithmetic on several `f32` at once: one instruction, four, eight or sixteen numbers. The name for this is SIMD, each number's place in such an instruction is a lane, and a transform is mostly such arithmetic. `oat_math` contains its inner loops (kernels) up to four times over and picks the widest set the processor can run, when the program runs.
+A processor can do the same arithmetic on several `f32` at once: one instruction, four, eight or sixteen numbers. The name for this is SIMD, and each number's place in the instruction is called a lane. A transform is mostly such arithmetic. `oat_math` contains its inner loops (kernels) up to four times over, once for each width, and picks the widest set the processor has while the program runs.
 
 ```cpp
 printf("%u f32 at a time\n", simd_lanes());

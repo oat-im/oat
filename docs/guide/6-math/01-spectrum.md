@@ -82,7 +82,7 @@ bin 160  1250.0 Hz  amplitude 0.30
 Both tones come back, with the amplitudes that went in. Three parts did the work:
 
 - **`Fft::create(N, h)`** builds the tables for one transform size. The size must be a power of two (256, 1024, 4096 and so on). Make an `Fft` once and keep it: creating is the expensive part, using it is not. It is the only thing in `oat::math` that allocates, so it is the only thing you `destroy`.
-- **`spectrum(fft, samples, window, work, out)`** takes `N` samples and writes `N / 2` magnitudes to `out`. It allocates nothing: `work` is `N` values of scratch space that you provide. Its type, `Complex`, is two `f32`; [the next chapter](02-iq-and-simd.md) explains it. The result is scaled so that a sine of amplitude 1 reads 1. `Window::None` asks for the samples as they are; [Windows](#windows) covers the other choices.
+- **`spectrum(fft, samples, window, work, out)`** takes `N` samples and writes `N / 2` magnitudes to `out`. It allocates nothing: `work` is `N` values of scratch space that you provide. Its type, `Complex`, is two `f32`; [the next chapter](02-iq-and-simd.md) explains it. The result is scaled so that a sine of amplitude 1 reads 1. `Window::None` uses the samples as they are; [Windows](#windows) covers the other choices.
 - The loop looks for **peaks**: values larger than both neighbours and above a threshold.
 
 ## Bins

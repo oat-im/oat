@@ -46,10 +46,10 @@ target_precompile_headers(tui-drawing PRIVATE <stdio.h>)
 using namespace oat;
 using namespace oat::tui;
 
-static constexpr Color CREAM = Color::rgb(244, 239, 228);
-static constexpr Color OLIVE = Color::rgb(111, 125, 44);
-static constexpr Color MATCHA = Color::rgb(169, 201, 124);
-static constexpr Color TARO = Color::rgb(185, 162, 230);
+static constexpr Color WHITE = Color::rgb(232, 237, 241);
+static constexpr Color TEAL = Color::rgb(11, 111, 140);
+static constexpr Color MATCHA = Color::rgb(75, 224, 138);
+static constexpr Color TARO = Color::rgb(165, 139, 255);
 
 struct Model {
   u32 cups = 3;
@@ -65,7 +65,7 @@ void update(Model& m, const Msg& msg) {
 
 void view(const Model& m, Buffer& frame) {
   // A title bar: fill a row with a background, then write on it.
-  Style bar{.fg = CREAM, .bg = OLIVE, .attrs = attr::Bold};
+  Style bar{.fg = WHITE, .bg = TEAL, .attrs = attr::Bold};
   frame.fill(Rect{0, 0, frame.w, 1}, " ", bar);
   frame.put(2, 0, "Oat & Pearl", bar);
 
@@ -110,7 +110,7 @@ void view(const Model& m, Buffer& frame) {
   frame.put(box.x, box.y, "a line that is longer than its box", boxed, box);
 
   // set_style changes the look of cells and keeps their text.
-  frame.set_style(Rect{2, 11, 6, 1}, Style{.fg = CREAM, .bg = OLIVE});
+  frame.set_style(Rect{2, 11, 6, 1}, Style{.fg = WHITE, .bg = TEAL});
 }
 
 int main() {
@@ -131,7 +131,7 @@ int main() {
 }
 ```
 
-![A terminal with an olive title bar that reads Oat & Pearl, a line with two Chinese characters in green, a row of sixteen colour swatches over a blue to orange gradient, seven words in different text attributes, three purple dots and a grey box with cut-off text.](../../images/guide/tui-drawing.svg "What `tui-drawing` shows. Every mark on it is a `put`, a `fill` or a `set_style`.")
+![A terminal with a teal title bar that reads Oat & Pearl, a line with two Chinese characters in green, a row of sixteen colour swatches over a blue to orange gradient, seven words in different text attributes, three purple dots and a grey box with cut-off text.](../../images/guide/tui-drawing.svg "What `tui-drawing` shows. Every mark on it is a `put`, a `fill` or a `set_style`.")
 
 ## Three calls
 
@@ -161,7 +161,7 @@ A `Style` is a foreground, a background and attribute bits. `Style{}` is the ter
 ```cpp cont
 Color plain;                            // the terminal's default
 Color red = Color::indexed(1);          // entry 1 of the terminal's palette
-Color taro = Color::rgb(185, 162, 230); // exactly this colour
+Color taro = Color::rgb(165, 139, 255); // exactly this colour
 Style loud{.fg = taro, .bg = red, .attrs = attr::Bold | attr::Underline};
 ```
 

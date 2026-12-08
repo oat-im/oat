@@ -133,8 +133,8 @@ void view(const Model& m, Buffer& frame) {
   static constexpr Str NAMES[PANES] = {"header", "menu", "orders", "sales",
                                        "status"};
   static constexpr Color COLORS[PANES] = {
-      Color::rgb(111, 125, 44), Color::rgb(86, 110, 52), Color::rgb(96, 78, 130),
-      Color::rgb(150, 86, 60),  Color::rgb(70, 70, 56),
+      Color::rgb(11, 111, 140), Color::rgb(23, 120, 74), Color::rgb(74, 58, 150),
+      Color::rgb(160, 44, 56),  Color::rgb(42, 50, 59),
   };
   Layout l = layout(m.cols, m.rows);
   if (!l.fits) {
@@ -145,7 +145,7 @@ void view(const Model& m, Buffer& frame) {
   }
   for (u32 i = 0; i < PANES; ++i) {
     Rect r = l.pane[i];
-    Style s{.fg = Color::rgb(244, 239, 228), .bg = COLORS[i]};
+    Style s{.fg = Color::rgb(232, 237, 241), .bg = COLORS[i]};
     frame.fill(r, " ", s);
 
     char size[24];

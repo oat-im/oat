@@ -5,9 +5,6 @@ under the SIL Open Font License, Version 1.1, which follows.
 Geist.woff2, GeistMono.woff2
   Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
 
-PixelifySans.woff2
-  Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
-
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------

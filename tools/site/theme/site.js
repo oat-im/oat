@@ -30,7 +30,7 @@
     read.push(page);
     try { localStorage.setItem("oat-read", JSON.stringify(read)); } catch {}
   }
-  for (const a of $$("a[data-page]")) if (read.includes(a.dataset.page)) a.classList.add("read");
+  for (const el of $$("[data-page]:not(body)")) if (read.includes(el.dataset.page)) el.classList.add("read");
 
   // Menu.
   const menu = $(".menu");

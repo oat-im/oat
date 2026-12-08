@@ -21,6 +21,7 @@ fails on a link to a page, heading or file that does not exist.
 import argparse
 import html
 import json
+import math
 import os
 import re
 import shutil
@@ -50,136 +51,25 @@ def read(path):
         return f.read()
 
 
-# ---------------------------------------------------------------------------
-# Pixel icons: '#' is the colour, '+' the same at half strength.
-# ---------------------------------------------------------------------------
-
+# One glyph per guide, drawn as lines on a 24 by 24 grid.
 ICONS = {
-    "sprout": """
-............
-.###....###.
-#####..#####
-#####..#####
-.####.+####.
-..###.+###..
-...##++##...
-....+++.....
-.....++.....
-.....++.....
-.....++.....
-...######...""",
-    "bulb": """
-...######...
-..########..
-.###++#####.
-.##++######.
-.##+#######.
-.##########.
-..########..
-...######...
-....####....
-....++++....
-....####....
-.....##.....""",
-    "bricks": """
-............
-.#####......
-.#+++#......
-.#+++#......
-.#####.####.
-.......#++#.
-.#####.#++#.
-.#+++#.####.
-.#+++#......
-.#####.####.
-.......#++#.
-.......####.""",
-    "disk": """
-###########.
-#.#+++++#.##
-#.#+++++#..#
-#.#+++++#..#
-#.#######..#
-#..........#
-#.########.#
-#.#++++++#.#
-#.#++++++#.#
-#.#++++++#.#
-#.#++++++#.#
-############""",
-    "prompt": """
-############
-#++++++++++#
-############
-#..........#
-#.##.......#
-#..##......#
-#...##.....#
-#..##......#
-#.##..####.#
-#..........#
-#..........#
-############""",
-    "wave": """
-............
-..###.......
-.##+##......
-.#+++#......
-##+++##....#
-#+++++#...##
-......##+##.
-.......#+#..
-.......###..
-............
-############
-............""",
-    "parcel": """
-............
-..########..
-.##..##..##.
-############
-#....++....#
-#....++....#
-#....++....#
-#..........#
-#..........#
-#..........#
-############
-............""",
-    "book": """
-............
-.####..####.
-#++++##++++#
-#++++##++++#
-#++++##++++#
-#++++##++++#
-#++++##++++#
-#++++##++++#
-#####..#####
-.##########.
-............
-............""",
+    "sprout": '<circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/>',
+    "bulb": ('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/>'
+             '<path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/>'),
+    "bricks": ('<rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/>'
+               '<rect x="3.5" y="13.5" width="7" height="7"/>'
+               '<rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/>'),
+    "disk": ('<rect x="6.5" y="6.5" width="11" height="11"/>'
+             '<path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>'),
+    "prompt": '<rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/>',
+    "wave": '<path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/>',
+    "parcel": '<path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/>',
+    "book": '<path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/>',
 }
 
 
 def icon(name, size=24, cls="px"):
-    rows = [r for r in ICONS[name].strip("\n").split("\n")]
-    out = [f'<svg class="{cls}" width="{size}" height="{size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">']
-    for y, row in enumerate(rows):
-        x = 0
-        while x < len(row):
-            c = row[x]
-            if c == ".":
-                x += 1
-                continue
-            run = 1
-            while x + run < len(row) and row[x + run] == c:
-                run += 1
-            opacity = ' opacity=".45"' if c == "+" else ""
-            out.append(f'<rect x="{x}" y="{y}" width="{run}" height="1" fill="currentColor"{opacity}/>')
-            x += run
-    out.append("</svg>")
-    return "".join(out)
+    return f'<svg class="{cls}" width="{size}" height="{size}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 
 
 # ---------------------------------------------------------------------------
@@ -280,7 +170,7 @@ def render_fence(code, info):
     if "fails" in attrs:
         classes.append("fails")
         badge = '<span class="badge">does not compile</span>'
-    return (f'<div class="{" ".join(classes)}"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+    return (f'<div class="{" ".join(classes)}"><div class="bar">'
             f'<span class="name">{esc(title)}</span>{badge}<button class="copy" type="button">copy</button></div>'
             f'<pre><code>{body}</code></pre></div>\n')
 
@@ -450,7 +340,9 @@ class Renderer:
                 c.type = "html_inline"
                 c.content = f'<img src="{esc(src)}" alt="{alt}"{size} loading="lazy">'
                 if len([k for k in children if k.type not in ("softbreak",)]) == 1:
-                    c.content = f'<span class="figure">{c.content}' + (f'<span class="caption">{inline_code(caption)}</span>' if caption else "") + "</span>"
+                    # The picture links to itself, so that a small screen can open it and zoom.
+                    c.content = (f'<span class="figure"><a href="{esc(src)}">{c.content}</a>'
+                                 + (f'<span class="caption">{inline_code(caption)}</span>' if caption else "") + "</span>")
             elif c.type == "html_inline":
                 c.content = self.rewrite_html(page, c.content)
 
@@ -538,10 +430,10 @@ def mark(size):
     return f'<svg class="mark" width="{size}" height="{size}" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="{MARK}"/></svg>'
 
 
-def pearls(count, at):
-    """Where a chapter is in its guide: one pearl per chapter."""
-    dots = "".join(f'<i class="{"on" if n < at else "now" if n == at else ""}"></i>' for n in range(1, count + 1))
-    return f'<span class="pearls" aria-hidden="true">{dots}</span>'
+def gauge(count, at):
+    """A bar gauge with one segment per chapter: those before `at` lit, `at` itself brightest."""
+    segments = "".join(f'<i class="{"on" if n < at else "now" if n == at else ""}"></i>' for n in range(1, count + 1))
+    return f'<span class="gauge" aria-hidden="true">{segments}</span>'
 
 
 def sidebar(site, page):
@@ -556,7 +448,7 @@ def sidebar(site, page):
             here = ' aria-current="page"' if c is page else ""
             out.append(f'<li><a href="{r(c.url)}" data-page="{c.url}"{here}><b>{c.number}</b>{esc(c.title)}</a></li>')
         out.append("</ol></details>")
-    out.append(f'<details class="f-olive"{" open" if page.kind == "page" else ""}><summary>{icon("book", 18)}<span>Reference</span></summary><ol>')
+    out.append(f'<details class="f-cyan"{" open" if page.kind == "page" else ""}><summary>{icon("book", 18)}<span>Reference</span></summary><ol>')
     for p in site.extras:
         here = ' aria-current="page"' if p is page else ""
         out.append(f'<li><a href="{r(p.url)}"{here}>{esc(p.title)}</a></li>')
@@ -564,7 +456,7 @@ def sidebar(site, page):
     return "".join(out)
 
 
-def layout(site, page, main, cls, flavour="olive", toc=""):
+def layout(site, page, main, cls, flavour="cyan", toc=""):
     r = lambda url: relative(page.url, url)
     meta = site.meta
     title = meta["title"] if page.kind == "home" else f'{page.title} · {meta["title"]}'
@@ -646,7 +538,7 @@ def render_chapter(site, page):
         return f'<a class="step {cls}" href="{r(p.url)}"><em>{label}</em><strong>{esc(p.title)}</strong>{other}</a>'
 
     head = (f'<p class="crumb"><a href="{r(g.page.url)}">{icon(g.icon, 16)}{esc(g.page.title)}</a>'
-            f'<span>chapter {page.number} of {len(g.chapters)}</span>{pearls(len(g.chapters), page.number)}</p>')
+            f'<span>chapter {page.number} of {len(g.chapters)}</span>{gauge(len(g.chapters), page.number)}</p>')
     main = (f'<article class="doc">{head}<h1>{esc(page.title)}</h1>{page.html}'
             f'<nav class="steps" aria-label="Chapters">{step(prev, "prev", "Back")}{step(nxt, "next", "Next")}</nav>'
             f'{edit_link(site, page)}</article>')
@@ -668,22 +560,91 @@ def render_guide(site, page):
 
 def render_page(site, page):
     main = f'<article class="doc"><p class="crumb"><a href="{relative(page.url, "")}">All guides</a><span>reference</span></p><h1>{esc(page.title)}</h1>{page.html}{edit_link(site, page)}</article>'
-    return layout(site, page, main, "chapter", "olive", toc_html(page))
+    return layout(site, page, main, "chapter", "cyan", toc_html(page))
+
+
+# The guides' colours as they show on a screen, which is dark in both modes.
+SCREEN = {"cyan": "#45d4f0", "green": "#4be08a", "violet": "#a58bff", "magenta": "#f06acb", "red": "#ff5f66",
+          "amber": "#ffa630", "blue": "#62a6ff"}
+
+
+def scope(site):
+    """The instrument on the front page: the guides as peaks on a spectrum, one marker each. A peak's
+    height is the guide's number of chapters, and each marker and key is a link to its guide."""
+    W, H = 560, 404                      # the bezel
+    sx, sy, sw, sh = 22, 36, 516, 296    # the screen
+    guides = site.guides
+    count = max(len(guides), 1)
+    most = max([len(g.chapters) for g in guides] + [1])
+    floor = sy + sh - 44
+    xs = [sx + sw * (i + 0.5) / count for i in range(count)]
+    amps = [(floor - sy - 84) * len(g.chapters) / most for g in guides]
+
+    def level(x):
+        y = sum(a / (1 + ((x - cx) / 4.5) ** 2) for cx, a in zip(xs, amps))
+        noise = 5 * math.sin(x * 0.9) * math.sin(x * 0.37 + 1.3) + 3 * math.sin(x * 2.3 + 0.5)
+        return floor - y - noise
+
+    trace = " ".join(f"{x:.1f},{level(x):.1f}" for x in [sx + 2 + i * 1.5 for i in range(int((sw - 4) / 1.5) + 1)])
+    out = [f'<div class="scope"><svg viewBox="0 0 {W} {H}" role="img" aria-label="A spectrum display with one peak for each guide">',
+           f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="9" fill="var(--bezel)" stroke="var(--bezel2)"/>',
+           f'<rect x="3.5" y="3.5" width="{W - 7}" height="{H - 7}" rx="6.5" fill="none" stroke="#fff" stroke-opacity=".35"/>']
+    for cx, cy in ((15, 15), (W - 15, 15), (15, H - 15), (W - 15, H - 15)):
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="5" fill="var(--bezel)" stroke="var(--bezel2)"/>'
+                   f'<path d="M{cx - 3},{cy - 2}l6,4" stroke="var(--bezel2)" stroke-width="1.3"/>')
+    out.append(f'<text x="{W / 2}" y="24" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="var(--bezelink)">SPECTRUM</text>')
+    out.append(f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="5" fill="var(--screen)" stroke="#000"/>')
+    # The graticule: ten divisions across, eight down, the centre lines a little brighter.
+    for i in range(1, 10):
+        x = sx + sw * i / 10
+        out.append(f'<path d="M{x:.1f},{sy + 1}v{sh - 2}" stroke="#4be08a" stroke-opacity="{".28" if i == 5 else ".13"}"/>')
+    for i in range(1, 8):
+        y = sy + sh * i / 8
+        out.append(f'<path d="M{sx + 1},{y:.1f}h{sw - 2}" stroke="#4be08a" stroke-opacity="{".28" if i == 4 else ".13"}"/>')
+    chapters = sum(len(g.chapters) for g in guides)
+    out.append(f'<text x="{sx + 10}" y="{sy + 17}" font-size="10" letter-spacing="1" fill="#45d4f0">REF {most} CH</text>')
+    out.append(f'<text x="{sx + sw - 10}" y="{sy + 17}" text-anchor="end" font-size="10" letter-spacing="1" fill="#45d4f0">'
+               f'SPAN {len(guides)} GUIDES<tspan fill="#6f7a86"> / </tspan>{chapters} CHAPTERS</text>')
+    out.append(f'<clipPath id="scope-screen"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="5"/></clipPath>')
+    out.append(f'<g clip-path="url(#scope-screen)"><polyline points="{trace}" fill="none" stroke="#4be08a" stroke-width="1.4" stroke-linejoin="round"/>'
+               f'<path class="sweep" d="M{sx},{sy}v{sh}" stroke="#4be08a" stroke-opacity=".5"/></g>')
+    key_w = sw / count
+    for i, g in enumerate(guides):
+        colour = SCREEN.get(g.flavour, "#45d4f0")
+        cx, top = xs[i], floor - amps[i]
+        label = g.slug.upper()[:8]
+        out.append(
+            f'<a href="{g.page.url}" aria-label="{esc(g.page.title)}"><title>{esc(g.page.title)}: {len(g.chapters)} chapters</title>'
+            f'<rect class="hit" x="{sx + key_w * i:.1f}" y="{sy + 26}" width="{key_w:.1f}" height="{sh - 27}"/>'
+            f'<path d="M{cx:.1f},{top - 9:.1f}l5,-6 -5,-6 -5,6z" fill="{colour}"/>'
+            f'<text x="{cx:.1f}" y="{top - 26:.1f}" text-anchor="middle" font-size="11" font-weight="600" fill="{colour}">{i + 1}</text>'
+            f'<text x="{cx:.1f}" y="{sy + sh - 12}" text-anchor="middle" font-size="9.5" letter-spacing=".8" fill="#a9b3bd">{label}</text>'
+            f'<rect class="key" x="{sx + key_w * i + 4:.1f}" y="{sy + sh + 14}" width="{key_w - 8:.1f}" height="30" rx="3" '
+            f'fill="#e9e7dd" stroke="var(--bezel2)"/>'
+            f'<rect x="{sx + key_w * i + 10:.1f}" y="{sy + sh + 25}" width="8" height="8" fill="{colour}" stroke="#55534a" stroke-width=".8"/>'
+            f'<text x="{sx + key_w * i + 23:.1f}" y="{sy + sh + 33.5}" font-size="10" font-weight="600" fill="#33312b">{len(g.chapters)} CH</text></a>')
+    out.append("</svg></div>")
+    return "".join(out)
 
 
 def render_home(site, page):
     cards = []
     for n, g in enumerate(site.guides, 1):
         chapters = "".join(f'<li><a href="{c.url}" data-page="{c.url}">{esc(c.title)}</a></li>' for c in g.chapters)
+        segments = "".join(f'<i data-page="{c.url}"></i>' for c in g.chapters)
         cards.append(
-            f'<section class="card f-{g.flavour}"><header><span class="num">{n:02d}</span>{icon(g.icon, 36)}'
+            f'<section class="card f-{g.flavour}"><header><span class="num">Guide {n:02d}</span>'
             f'<span class="level">{esc(g.level)}</span></header>'
-            f'<h2><a href="{g.page.url}">{esc(g.page.title)}</a></h2><p>{esc(g.page.summary)}</p>'
-            f'<ol>{chapters}</ol><a class="button" href="{g.chapters[0].url if g.chapters else g.page.url}">Open</a></section>')
+            f'<h2>{icon(g.icon, 28)}<a href="{g.page.url}">{esc(g.page.title)}</a></h2><p>{esc(g.page.summary)}</p>'
+            f'<ol>{chapters}</ol><footer><span class="gauge" title="Chapters you have opened">{segments}</span>'
+            f'<a class="button" href="{g.chapters[0].url if g.chapters else g.page.url}">Open</a></footer></section>')
     with open(os.path.join(THEME, "home.html"), encoding="utf-8") as f:
         hero = f.read()
     first = site.guides[0].chapters[0].url if site.guides and site.guides[0].chapters else ""
-    hero = hero.replace("{{mark}}", mark(72)).replace("{{first}}", first).replace("{{intro}}", re.sub(r"^\s*<p>.*?</p>", "", page.html, count=1, flags=re.S))
+    # The index's own summary is the hero's text, and its pointer to this site is no use on this site.
+    intro = re.sub(r"^\s*<p>.*?</p>", "", page.html, count=1, flags=re.S)
+    intro = re.sub(r"<p>(?:(?!</p>).)*" + re.escape(site.meta["url"].split("//")[-1]) + r"(?:(?!</p>).)*</p>", "", intro, flags=re.S)
+    hero = hero.replace("{{mark}}", mark(64)).replace("{{scope}}", scope(site)).replace("{{first}}", first).replace("{{intro}}", intro)
     extras = "".join(f'<li><a href="{p.url}"><strong>{esc(p.title)}</strong><small>{esc(p.summary)}</small></a></li>' for p in site.extras)
     main = (f'{hero}<h2 class="shelf" id="guides">The guides</h2><div class="cards">{"".join(cards)}</div>'
             f'<h2 class="shelf" id="reference">Reference</h2><ul class="extras">{extras}</ul>')

@@ -147,7 +147,7 @@ void view(const Model& m, Buffer& frame) {
   }
   if (m.clicked)
     frame.put(m.click_x, m.click_y, "\xe2\x97\x86",
-              Style{.fg = Color::rgb(240, 138, 166)});
+              Style{.fg = Color::rgb(240, 106, 203)});
 
   char status[80];
   int n = snprintf(status, sizeof(status),

@@ -2,7 +2,7 @@
 
 Start a thread, protect what two threads share, and spread a loop over every core with the job system.
 
-A thread is a second line of execution inside the same program: it runs a function of yours while `main` carries on, and both see the same memory. This chapter assumes [Choosing a backend](01-backends.md), and that you know what a function pointer is: the address of a function, passed around like any other value.
+A thread is a second line of execution inside the same program: it runs a function of yours while `main` carries on, and both see the same memory. A processor has several cores, and each core runs one thread at a time, so four threads on four cores do four things at once. This chapter assumes [Choosing a backend](01-backends.md), and that you know what a function pointer is: the address of a function, passed around like any other value.
 
 ## Two threads, one counter
 
@@ -70,11 +70,11 @@ two threads counted to 200000
 The function is a plain function and the context is a `void*`, here the address of a `Tally` that both threads share. `tally->count += 1` is three steps (read, add, write), and two threads doing them at once lose counts. A `Mutex` is a lock only one thread can hold: `MutexLock` takes it and gives it back at the end of the block, so the three steps happen whole. Take the `MutexLock` line out and the program prints a different, smaller number on each run; on the machine this was written on, `121254`, then `122757`.
 
 > [!WARNING]
-> Never lock a `Mutex` the thread already holds. With the `posix` backend that thread then waits for itself, for ever.
+> Never lock a `Mutex` the thread already holds. oat does not promise what happens then. With the `posix` backend on Linux the thread waits for itself, for ever.
 
 ## A callback is a function and a pointer
 
-Every callback in oat has this shape: a function pointer and a `void* ctx`. A lambda works only if it captures nothing, because only then is it a plain function. A capturing lambda is refused:
+Every callback in oat has this shape: a function pointer and a `void* ctx`. A lambda, which is a function written in place where it is used, works only if it captures nothing, because only then is it a plain function. One that captures a local variable is refused:
 
 ```cpp fails="Thread::Fn"
 u32 total = 0;
@@ -93,7 +93,7 @@ GCC 14 words it `cannot convert 'main()::<lambda(void*)>' to 'oat::os::Thread::F
 | `os::Semaphore` | A counter that threads wait on: `signal()` adds one, `wait()` takes one or sleeps. |
 | `Atomic<T>` | One number shared without a lock: `load`, `store`, `fetch_add`. |
 
-A `CondVar` always goes with a mutex and a condition, and the wait sits in a loop, because a wait can return when nothing has changed:
+Like a `Mutex`, a `CondVar` and a `Semaphore` are made with `create()` and released with `destroy()`. A `CondVar` always goes with a mutex and a condition, and the wait sits in a loop, because a wait can return when nothing has changed:
 
 ```cpp decl
 struct Mailbox {
@@ -219,7 +219,9 @@ static void load_all(os::JobSystem& jobs, Span<Level> levels) {
 }
 ```
 
-Three rules, all about addresses. The context must stay valid until the job has run. The `JobGroup` must stay where it is until `wait()` returns. The `JobSystem` must not be moved or copied between `start()` and `stop()`, because the workers hold a pointer to it. `stop()` runs whatever is still queued and joins the workers; call it before the program ends.
+Three rules, all about addresses. The context must stay valid until the job has run. The `JobGroup` must stay where it is until `wait()` returns. The `JobSystem` must not be moved or copied between `start()` and `stop()`, because the workers hold a pointer to it. `stop()` lets the workers finish whatever is still queued and then joins them; call it before the program ends.
+
+A job may itself call `parallel_for` or wait for a group: the waiting thread runs queued jobs in the meantime, each on top of the last on its stack. A few levels of that are fine. A chain of jobs that wait on jobs with no end to it is not.
 
 ## Memory inside a job
 
@@ -234,7 +236,7 @@ static void build_path(void*) {
 }
 ```
 
-`os::scratch_arena()` is an arena per thread, created the first time that thread asks. The `ArenaScope` gives back everything the job allocated, so the next job on that worker starts clean.
+`os::scratch_arena()` is an arena per thread, created the first time that thread asks. The `ArenaScope` gives back everything the job allocated, so the next job on that worker starts clean. The arena itself keeps its block. Workers free theirs in `stop()`. A thread of your own that used one frees it with `os::free_scratch_arena()`. That includes `main`, which runs jobs while it waits: without the call, `heap_stats()` shows one block still allocated at exit.
 
 | | Safe from several threads at once |
 | --- | --- |
@@ -245,7 +247,7 @@ static void build_path(void*) {
 
 ## When not to use threads
 
-For work that is already fast. Waking a worker and handing it a batch has a cost of its own, so a loop over a few hundred small items is quicker on one thread. Threads also make bugs that depend on timing and show up one run in a thousand. Reach for `parallel_for` when a profiler shows one loop taking milliseconds, and keep everything else on one thread.
+For work that is already fast. Waking a worker and handing it a batch has a cost of its own, so a loop over a few hundred small items is quicker on one thread. Threads also make bugs that depend on timing and show up one run in a thousand. Reach for `parallel_for` when you have measured one loop taking milliseconds, with `os::now_ns()` as above or with a profiler, and keep everything else on one thread.
 
 ## In short
 

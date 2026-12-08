@@ -23,7 +23,7 @@ add_executable(game src/main.cpp)
 oat_use(game os net LINT src)
 ```
 
-SDL3_net builds the same way as SDL3 in [Choosing a backend](01-backends.md), from `https://github.com/libsdl-org/SDL_net.git`, into the same prefix. Start it after the OS layer:
+SDL3_net builds the same way as SDL3 in [Choosing a backend](01-backends.md), from `https://github.com/libsdl-org/SDL_net.git` at the same tag, `release-3.2.0`, and into the same prefix. Add `-DCMAKE_PREFIX_PATH=$HOME/sdl3` to its first `cmake` line so that it finds SDL3. Start the library after the OS layer:
 
 ```cpp decl
 static Result<void> start_network() {
@@ -75,6 +75,13 @@ struct Client {
   u32 received = 0;
 };
 
+// `server` came from net::resolve. The port is the server's.
+static Result<void> client_start(Client& c, const net::Address& server) {
+  OAT_TRY(stream, net::TcpStream::connect(server, 7000));
+  c.stream = stream;
+  return {};
+}
+
 // Call once a frame. False once the connection has failed or closed.
 static bool client_frame(Client& c) {
   if (!c.connected) {
@@ -95,9 +102,11 @@ static bool client_frame(Client& c) {
 
 ## Writes are queued
 
-`write` never blocks and never sends "part" of what you gave it. What the system cannot take yet goes into a queue inside the stream, and is sent as the other side makes room.
+`write` never blocks and never leaves part of what you gave it for you to send again. It hands the system as much as the system will take at once, and what is left goes into a queue inside the stream.
 
-![A stream's queue between your program and the network. write adds bytes to the queue and returns at once; the system sends them as the other side reads. With a slow reader the queue grows without limit, so check pending_writes. close throws the queue away, so call drain first.](../../images/guide/os-net-queue.svg "`write` only queues. `pending_writes()` is how full the queue is; `close()` empties it into nowhere.")
+Nothing sends that queue in the background. SDL3_net `release-3.2.0`, the version oat's CI builds, sends it a piece at a time inside your later calls on the stream: `write`, `read`, `pending_writes`, `drain`, and `wait_for_input` with the stream in its list. That is read from SDL3_net's source; `<oat/net.h>` does not spell it out. A program that reads every stream once a frame, as `client_frame` does, keeps the queue moving without doing anything more.
+
+![A stream's queue between your program and the network. write hands bytes to the stream and returns at once; the bytes that have not gone yet wait in the queue and leave as the other side reads. With a slow reader the queue grows without limit, so check pending_writes. close throws the queue away, so call drain first.](../../images/guide/os-net-queue.svg "`write` never waits: what cannot go yet is queued. `pending_writes()` is how full the queue is; `close()` empties it into nowhere.")
 
 Two things follow, and both are yours to handle.
 
@@ -200,7 +209,7 @@ static void echo_packets(net::UdpSocket& socket) {
 | Waiting | `wait_for_input`: how many are ready | `Poller`: which, and whether to read or write |
 | UDP | yes | no |
 
-Use `oat::net` in a game and in anything for Windows. For a dedicated server on Linux, the poll loop scales to more connections and tells you more about each.
+Use `oat::net` in a game, in anything that needs UDP, and in anything for Windows. For a server that runs only on Linux or macOS, the `posix` backend needs nothing installed, and its poller tells you which connection is ready and for what.
 
 ## In short
 

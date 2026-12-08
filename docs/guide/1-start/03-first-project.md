@@ -40,7 +40,7 @@ Line by line:
 | Line | What it does |
 | --- | --- |
 | `cmake_minimum_required`, `project` | Every CMake project starts with these two. `3.29` is the oldest CMake oat accepts. |
-| `set(OAT_BUILD_OS OFF)` | oat is several libraries. This turns off the one that needs SDL3, so there is nothing else to install. You will turn it back on in [The operating system](../4-os/README.md). |
+| `set(OAT_BUILD_OS OFF)` | oat is several libraries. This turns off the one that needs SDL3, so there is nothing else to install. [The operating system](../4-os/README.md) shows when to turn it back on. |
 | `FetchContent_...` | Downloads oat at the release `v0.2.4` into the build folder and adds it to this build. |
 | `add_executable` | The program is called `hello` and is made from `src/main.cpp`. |
 | `oat_use(hello LINT src)` | Sets `hello` up to use oat. [The next chapter](04-how-the-build-works.md) takes this line apart. |

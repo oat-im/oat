@@ -262,7 +262,7 @@ def halfblock():
     f = Figure("tui-halfblock", 960, 400, "Half blocks: each terminal cell shows two pixels of an image, the "
                "upper as the foreground colour of a half-block character and the lower as its background")
     f.add(f.text(40, 54, "Half blocks: two pixels in every cell", 26, weight=700))
-    pink, cream, cup, tea, pearl = "#f08aa6", "#fffdf8", "#c9c1aa", "#d6aa78", "#3c281e"
+    pink, cream, cup, tea, pearl = "#f06acb", "#ffffff", "#a9b3bd", "#d6aa78", "#3c281e"
     image = [[None, None, pink, None], [cream, cream, pink, cream], [cup, tea, tea, cup], [cup, pearl, tea, cup]]
     px, x0, y0 = 52, 60, 128
     f.add(f.text(x0, y0 - 18, "the image: 4 x 4 pixels", 16, "tx2"))

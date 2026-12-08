@@ -152,7 +152,7 @@ Every piece of memory the program asks for comes from one arena that `main` dest
 
 `os::exe_dir()` is the folder the program itself is in, ending in `/`. The program builds every path from it, so it finds `saves/` wherever it is started from.
 
-A relative path such as `"saves/slot1.sav"` is looked up in the *working directory*: the folder the terminal was in, or whatever the editor's Run button chose. That is the usual reason a file "is not there" when it plainly is. Start from `exe_dir()` for files that ship with the program, and from `os::user_data_dir("studio", "game", a)` for saves and settings of an installed program: it creates and returns a per-user folder (`~/.local/share/studio/game/` on Linux).
+A relative path such as `"saves/slot1.sav"` is looked up in the *working directory*: the folder the terminal was in, or whatever the editor's Run button chose. That is the usual reason a file "is not there" when it plainly is. Start from `exe_dir()` for files that ship with the program. An installed program is often not allowed to write next to itself, so its saves and settings start from `os::user_data_dir("studio", "game", a)`: it creates a per-user folder and returns its path as a `Result<Str>` (`~/.local/share/studio/game/` on Linux, `~/Library/Application Support/studio/game/` on macOS). The program above keeps its saves beside the executable only so that you can see them in the build folder.
 
 Paths are UTF-8 text with `/` between the parts, on Windows too. The path helpers only cut and join strings; none of them touches the disk:
 
@@ -179,19 +179,19 @@ if (!bytes) return;
 h.free(bytes->data(), bytes->size() + 1);   // + 1 for the zero byte
 ```
 
-With an arena there is nothing to remember, which is how `read_text` above gets away with one line.
+With an arena there is nothing to remember, which is how `read_text` above gets away with one line. Its `reinterpret_cast` copies nothing: it tells the compiler to read the same bytes as characters.
 
 ## Writing a whole file safely
 
-`os::write_entire_file(path, text)` does not write to `path`. It writes a new file next to it, forces that file onto the disk, and then renames it over the old one.
+`os::write_entire_file(path, text)` does not write into the file at `path`. It writes a new file next to it, `<path>.tmp`, forces that file onto the disk, and then renames it over the old one. It takes text as a `Str` or bytes as a `Span<const u8>`.
 
 ![Three steps. First the new contents are written to slot1.sav.tmp while slot1.sav still holds the old save. Then the temporary file is forced to disk. Last, the temporary file is renamed over slot1.sav. A power cut at any step leaves slot1.sav holding either the whole old save or the whole new one.](../../images/guide/os-atomic-write.svg "`write_entire_file`: the name `slot1.sav` always points at a complete file.")
 
-A program that writes straight into the save can be stopped half-way, by a crash or a power cut, and the player's only save is then half a file. With the rename, the path holds the complete old contents or the complete new ones and never anything in between.
+A program that writes straight into the save can be stopped half-way, by a crash or a power cut, and the player's only save is then half a file. With the rename, the path holds the complete old contents or the complete new ones and never anything in between. The most a crash leaves behind is the `.tmp` file, which the next save overwrites.
 
 The price is the step in the middle: forcing data to disk waits for the drive, which can take many milliseconds.
 
-It returns a `Result<void>`, and ignoring it is how a full disk goes unnoticed. The compiler warns:
+It returns a `Result<void>`, and ignoring it is how a full disk goes unnoticed. GCC warns:
 
 ```console
 warning: ignoring return value of 'oat::Result<void>

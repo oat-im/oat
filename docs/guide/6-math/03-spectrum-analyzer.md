@@ -85,8 +85,8 @@ static constexpr u32 HISTORY = 48;  // spectra the waterfall keeps: two seconds
 static constexpr f32 RATE = 48000;  // samples per second
 static constexpr f32 LO_HZ = 55, HI_HZ = 14080;
 static constexpr f32 TAU = 6.2831853f;
-static constexpr Color DIM = Color::rgb(140, 135, 115);
-static constexpr Color HONEY = Color::rgb(226, 174, 104);
+static constexpr Color DIM = Color::rgb(111, 122, 134);
+static constexpr Color HONEY = Color::rgb(255, 166, 48);
 
 struct Model {
   bool quit = false;
@@ -182,7 +182,7 @@ static void view(const Model& m, Buffer& f) {
   bars.peaks = m.peaks;
   bars.bar_width = bar;
   bars.gap = 0;
-  bars.peak = Color::rgb(240, 236, 224);
+  bars.peak = Color::rgb(232, 237, 241);
   draw_spectrum(f, inner[0], bars);
   static const Str OCTAVES[] = {"55",  "110",  "220",  "440",
                                 "880", "1.8k", "3.5k", "7k"};

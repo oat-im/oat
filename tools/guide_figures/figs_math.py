@@ -463,7 +463,7 @@ def analyzer_pipeline():
         if i:
             f.add(f.arrow(x - gap + 1, top + h / 2, x - 2, top + h / 2, "ink", flow=True))
     f.add(f.text(40, 352, "Every stage writes into an array the model already owns. After Fft::create, "
-                 "nothing allocates.", 16, "tx2"),
+                 "no stage allocates.", 16, "tx2"),
           f.text(40, 376, "The thumbnails are this tick's real data: on an even scale of hertz (spectrum) the "
                  "tones crowd the left edge.", 16, "tx2"))
     return f

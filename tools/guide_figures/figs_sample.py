@@ -1,5 +1,4 @@
-"""Figures shared by several chapters, and the two example programs as screenshots."""
-from . import term
+"""Figures shared by several chapters."""
 from .lib import Figure
 
 
@@ -131,17 +130,4 @@ def result_flow():
     return f
 
 
-def shot_sdr(find_bin):
-    frames = term.capture([find_bin("oat_sdr")], 110, 34, [(2.0, None)], quit_keys=b"q")
-    return term.render(frames, "oat_sdr", name="shot-sdr")
-
-
-def shot_dashboard(find_bin):
-    down = b"\x1b[B"
-    frames = term.capture([find_bin("oat_tui_dashboard")], 110, 34, [(2.0, None), (0.5, down), (0.5, down)],
-                          quit_keys=b"q")
-    return term.render(frames, "oat_tui_dashboard", seconds=2.0, name="shot-dashboard")
-
-
 FIGURES = {"array-growth": array_growth, "arena-bump": arena_bump, "result-flow": result_flow}
-SHOTS = {"shot-sdr": shot_sdr, "shot-dashboard": shot_dashboard}
