@@ -4,14 +4,14 @@ Read text through `Str` views, build it in a `StrBuf`, and turn lines of `key = 
 
 Everything here is declared in [`oat/str.h`](../../../include/oat/str.h), except `Str` itself, which comes from [`oat/base.h`](../../../include/oat/base.h). The chapter builds a parser for a settings file.
 
-## Two types, two jobs
+## Str and StrBuf
 
 | Type | What it is | Owns the characters | Ends with a zero byte |
 | --- | --- | --- | --- |
 | `Str` | A pointer and a length: a view of text that lives somewhere else | No | Not promised |
 | `StrBuf` | A growable buffer you append to | Yes: you `free` it | Always |
 
-Functions that read text take a `Str`. Functions that produce text append to a `StrBuf`, or return a `Str` into memory that an arena owns. There is no type that does both, and that is deliberate: it is always clear who frees the characters.
+Functions that read text take a `Str`. Functions that produce text append to a `StrBuf`, or return a `Str` into memory that an arena owns. No type does both: a `Str` never owns its characters, and a `StrBuf` always does.
 
 ## Str: a view
 
@@ -34,7 +34,7 @@ The `printf` line shows the one awkward part. `first` views six bytes in the mid
 
 When a C function needs zero-terminated text, `to_cstr(s, a)` makes a terminated copy in memory from `a`. Hand it an arena's allocator and there is nothing to free.
 
-A view is only good while the characters it points at are. A `Str` into a file's contents dies when the file's memory is freed; a `Str` from `StrBuf::view()` dies at the buffer's next append. This is the same rule as [indices, not pointers](../2-thinking/04-indices-not-pointers.md), for text.
+A view is only good while the characters it points at are. A `Str` into a file's contents dies when the file's memory is freed; a `Str` from `StrBuf::view()` dies at the buffer's next append. This is the same rule as [indices, not pointers](../2-thinking/04-indices-and-handles.md), for text.
 
 ## Taking a line apart
 
@@ -195,18 +195,16 @@ error on line 1: NotFound: colour = teal
 error on line 1: InvalidArgument: fullscreen
 ```
 
-What to notice:
-
 - The parser allocates nothing while the file is good. Every `Str` it handles is a view into `text`. The only allocation is the error message.
 - `Settings::title` is such a view. It is valid for as long as the text it was parsed from is, and no longer. A program that frees the file's contents after loading must copy the title somewhere first, or [intern it](05-interning.md).
-- `OAT_TRY(n, parse_int(value))` returns the error from `apply` if the parse failed, and otherwise names the number `n`. [Errors are values](../2-thinking/05-errors-are-values.md) covers it.
+- `OAT_TRY(n, parse_int(value))` returns the error from `apply` if the parse failed, and otherwise names the number `n`. [Errors and asserts](../2-thinking/05-errors-and-asserts.md) covers it.
 - The message is built in two calls. `appendf` formats the number and the error's name; `append(line, a)` adds the offending line, which as a `Str` has no zero byte for `%s` to stop at.
 
 In a real program `text` comes from [`os::read_entire_file`](../4-os/02-files-and-paths.md) and the rest is the same.
 
 ## StrBuf: building text
 
-A `StrBuf` is `data`, `len` and `cap`, like an `Array<char>`, with one promise more: there is always a zero byte after the text, so `c_str()` can go straight to `printf` or any C function.
+A `StrBuf` is `data`, `len` and `cap`, like an `Array<char>`, and there is always a zero byte after the text, so `c_str()` can go straight to `printf` or any C function.
 
 ```cpp
 StrBuf b;
@@ -233,7 +231,7 @@ printf("%s\n", b.c_str());          // score -12 0.1 ( 99.5%)
 
 To build many strings in a loop, declare one `StrBuf` outside it and `clear()` it each time round: after the first few rounds it stops allocating. Appending a buffer to itself, `b.append(b.view(), h)`, is the self-insertion bug from [the arrays chapter](02-arrays.md#what-goes-wrong) and asserts in a debug build.
 
-## Text is bytes
+## UTF-8 and byte lengths
 
 oat treats text as UTF-8 and does not look inside it. `size()` and `len` count bytes, `s[i]` is a byte, and `substr` cuts at bytes. For English text a byte is a character and you never notice. For anything else, walk the characters with `utf8_decode`, which returns each one's code point, its number in Unicode:
 
@@ -247,7 +245,7 @@ for (u32 i = 0; i < word.size();) {
 // word.size() is 5; letters is 4
 ```
 
-Bytes that are not valid UTF-8 decode as U+FFFD, the replacement character, one byte at a time, so the loop always ends. `utf8_encode(code_point, out)` goes the other way: it writes one to four bytes into a `char[4]` and returns how many, or 0 for a number that is not a code point.
+Bytes that are not valid UTF-8 decode as U+FFFD, the replacement character, one byte at a time, so the loop always ends. `utf8_encode(code_point, out)` goes the other way: it writes one to four bytes into a `char[4]` and returns how many, or 0 for a number that is not a Unicode scalar value: a surrogate, or anything above U+10FFFF.
 
 What a user thinks of as one character can still be several code points, and how wide it draws is another question again. [The terminal guide](../5-tui/02-drawing.md) deals with width.
 

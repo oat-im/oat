@@ -102,7 +102,7 @@ def loop():
     ]
     steps = [  # the boxes lit, the arrow lit, the caption
         ([0], 0, "You press +. The terminal sends one byte, 2b."),
-        ([1], 1, "wait() wakes up, and next() hands out a Key message."),
+        ([1], 1, "wait() returns, and next() returns a Key message."),
         ([2, 3], 2, "update changes the model: cups goes from 2 to 3. It draws nothing."),
         ([4], 3, "view draws the whole screen from the model into a blank Buffer."),
         ([5], 4, "end_frame compares it with the last frame and sends the one cell that differs."),
@@ -142,7 +142,7 @@ def loop():
 def cells():
     f = Figure("tui-cells", 960, 300, "A row of cells: narrow characters take one cell, a wide character takes "
                "two, the second of which is an empty cell of width 0")
-    f.add(f.text(40, 54, "A wide character owns two cells", 26, weight=700),
+    f.add(f.text(40, 54, "A wide character takes two cells", 26, weight=700),
           f.code(920 - 39 * 9.6, 52, 'frame.put(2, 2, "Special: \u62b9\u8336 latte", s);', 16))
     values = list("Special:") + ["", "\u62b9", "", "\u8336", "", ""] + list("latte")
     states = ["used"] * 8 + ["used", "matcha", "ghost", "matcha", "ghost", "used"] + ["used"] * 5
@@ -151,7 +151,7 @@ def cells():
           f.brace(row.cell_left(9), row.cell_right(10), row.bottom + 10,
                   "one character, two cells: width 2, then width 0"),
           f.text(40, row.bottom + 44, "column", 16, "tx3"),
-          f.text(40, row.bottom + 96, "The text is 21 bytes and 17 characters, and text_width() says it is 19 columns.",
+          f.text(40, row.bottom + 96, "The text is 21 bytes and 17 characters, and text_width() returns 19 columns.",
                  17, "tx2"))
     return f
 
@@ -204,9 +204,9 @@ def constraints():
     colours = ["honey", "taro", "matcha"]
     plan = [  # window, the three sizes, the caption
         (60, [12, 15, 33], "60 columns: 12 fixed, a quarter is 15, and fill takes the 33 that are left."),
-        (40, [12, 10, 18], "40 columns: the fixed piece keeps its 12. The other two give way."),
+        (40, [12, 10, 18], "40 columns: the fixed piece keeps its 12. The other two get smaller."),
         (20, [12, 5, 3], "20 columns: fill is what is left over, so it shrinks first."),
-        (10, [10, 0, 0], "10 columns: not enough for the first piece. Earlier pieces win; the rest get 0."),
+        (10, [10, 0, 0], "10 columns: not enough for the first piece, which gets all 10; the rest get 0."),
     ]
 
     def frame(i):
@@ -236,7 +236,7 @@ def constraints():
 def bytes_to_messages():
     f = Figure("tui-bytes", 960, 500, "The bytes a terminal sends for five kinds of input, and the message "
                "Input makes of each")
-    f.add(f.text(40, 54, "What the terminal sends, and what you get", 26, weight=700),
+    f.add(f.text(40, 54, "Terminal bytes and the messages they become", 26, weight=700),
           f.text(40, 96, "bytes, in hex", 16, "tx2"), f.text(590, 96, "the message", 16, "tx2"))
     rows = [
         (["61"], ["a"], "Key::Char  'a'", None),
@@ -294,7 +294,7 @@ def pieces():
     f = Figure("tui-pieces", 960, 430, "The pieces of oat::tui without Application: Input turns bytes into "
                "messages, Detect takes the replies, update changes the model, view draws a Buffer, and "
                "Terminal sends the difference to a Sink")
-    f.add(f.text(40, 54, "The pieces, with the plumbing showing", 26, weight=700))
+    f.add(f.text(40, 54, "The pieces under Application", 26, weight=700))
     w, h, top, low = 150, 70, 118, 280
     w, xs = 144, [222, 426, 630]
     user = f.box(40, top, 104, h + 162, "the user's", "tan", sub="terminal", dashed=True, shadow=False)

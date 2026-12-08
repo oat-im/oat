@@ -53,7 +53,7 @@ int main() {
   };
   Span<Score> scores(board);
 
-  // Highest first. The lambda answers one question: does x go before y?
+  // Highest first. The lambda returns true when x goes before y.
   sort(scores, [](const Score& x, const Score& y) { return x.points > y.points; });
   show("by points", scores);
 
@@ -82,7 +82,7 @@ by team, then points   bo:90 dee:40 cy:90 ada:70 eli:55
 nearest first:         rock:45 player:120 coin:120 tree:300 cloud:900
 ```
 
-There are three sorts, and the program uses each for what it is good at:
+The program uses each sort for what it is good at:
 
 | Call | Use it when | Notes |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ There are three sorts, and the program uses each for what it is good at:
 | `sort_stable(span, less, scratch)` | Equal elements must keep the order they had, as when sorting by a second column. | Borrows room for a copy of the span from `scratch` and returns it before the call ends. |
 | `radix_sort(keys, order, scratch)` | The thing you sort by is a `u32` or `u64` and there are thousands of them. | No comparison function: ascending only. Stable. Borrows from `scratch` too. |
 
-The second line of output is what stability buys. Blue comes before red, and inside each team the players are still highest first, because `sort_stable` did not disturb the order the first sort left them in. A plain `sort` by team makes no such promise.
+The second line of output shows the stable sort. Blue comes before red, and inside each team the players are still highest first, because `sort_stable` did not disturb the order the first sort left them in. A plain `sort` by team makes no such promise.
 
 The `scratch` allocator is where a sort gets its temporary memory. The program passes the heap; in a frame loop, pass an [arena's allocator](../2-thinking/02-arenas.md).
 
@@ -103,7 +103,7 @@ The `scratch` allocator is where a sort gets its temporary memory. The program p
 
 Sorting moves elements by copying them, so they must be plain data like any oat element. To sort large structs, sort an array of indices or handles instead and leave the structs where they are.
 
-`sort` takes a `Span`, not an `Array`. Passing the array itself is the mistake everyone makes once:
+`sort` takes a `Span`, not an `Array`. Passing the array itself does not compile:
 
 ```cpp fails
 Array<u32> a;
@@ -187,7 +187,7 @@ seed 5           2 4 4 5 4 5
 shuffled         5 8 3 7 2 1 6 4
 ```
 
-Three uses come out of those two calls:
+What the two calls are used for:
 
 - **Insert in order.** `a.insert(lower_bound(a.span(), v, less), v, h)` keeps an array sorted as it is filled.
 - **Is it there?** `lower_bound` returns a position even when the key is absent, so test it: the position must be inside the array and the element there must equal the key.
@@ -214,7 +214,7 @@ u32 first_with(Span<const Entry> by_points, u32 points) {
 
 ## Hashing
 
-A hash function turns data into a 64-bit number that looks random but is the same every time for the same input. `Map` hashes its keys with the first and the last of these three, and you call them when you write [`KeyTraits`](03-maps-and-sets.md#what-can-be-a-key) for a key of your own:
+A hash function turns data into a 64-bit number that looks random but is the same every time for the same input. `Map` hashes its keys with `hash_u64` and `hash_bytes`, and you call these when you write [`KeyTraits`](03-maps-and-sets.md#what-can-be-a-key) for a key of your own:
 
 | Call | What it hashes |
 | --- | --- |
@@ -235,7 +235,7 @@ Two things to know before you use a hash for anything but a map. The functions a
 
 ## Random numbers
 
-`Rng` is a random number generator in 32 bytes of state, with no allocation. The second program above shows the property that matters most. Two generators made from seed 4 produce the same rolls, and a different seed produces different ones.
+`Rng` is a random number generator in 32 bytes of state, with no allocation. The second program above shows that the sequence depends only on the seed. Two generators made from seed 4 produce the same rolls, and a different seed produces different ones.
 
 | Call | What it gives |
 | --- | --- |
@@ -251,7 +251,7 @@ bool critical = rng.next_f32() < 0.25f;    // true one time in four
 u32 index = rng.range(0, 10);              // a position in an array of 10
 ```
 
-A fixed seed is a feature. A level made from seed 2024 is the same level tomorrow, a failing test fails the same way each time, and a replay needs only the seed and the inputs. When you want a different sequence every run, seed from the date and time: [`os::wall_clock()`](../4-os/02-files-and-paths.md) in the OS library.
+A level made from seed 2024 is the same level tomorrow, a failing test fails the same way each time, and a replay needs only the seed and the inputs. When you want a different sequence every run, seed from the date and time: [`os::wall_clock()`](../4-os/02-files-and-paths.md) in the OS library.
 
 An `Rng` is a plain struct, and that has one trap. Copying it copies the state, so the copy and the original both produce the same numbers next. Pass it to functions as `Rng&`. A function that takes `Rng` by value rolls the same dice on every call.
 

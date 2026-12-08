@@ -1,6 +1,6 @@
 # Choosing a backend
 
-Pick the `sdl3` or the `posix` backend, turn it on in CMake, and run a program that asks the operating system three questions.
+Pick the `sdl3` or the `posix` backend, turn it on in CMake, and run a program that starts the OS layer, reads the clock and opens a file.
 
 Everything so far ran on the core library, which never talks to the operating system: no files, no clock, no threads. Those live in a second library, the OS layer, and it comes in two versions. This chapter assumes you have built [your first project](../1-start/03-first-project.md).
 
@@ -58,7 +58,7 @@ set(OAT_BUILD_OS ON)
 <details>
 <summary>Installing SDL3</summary>
 
-oat finds SDL3 with `find_package(SDL3 CONFIG)`, so any installation that CMake can find will do. oat's own tests build it from source, on all three systems:
+oat finds SDL3 with `find_package(SDL3 CONFIG)`, so any installation that CMake can find will do. To build it from source, on any of the three systems:
 
 ```bash
 git clone --depth 1 --branch release-3.2.0 \
@@ -71,9 +71,9 @@ cmake --install SDL/build --config Release
 
 Then tell your own project where it went: `cmake -S . -B build -DCMAKE_PREFIX_PATH=$HOME/sdl3`. SDL3 is a shared library, a separate file that is loaded when the program starts, so the program has to find it again when it runs: add `$HOME/sdl3/lib` to `LD_LIBRARY_PATH` on Linux and to `DYLD_LIBRARY_PATH` on macOS, or `$HOME/sdl3/bin` to `PATH` on Windows.
 
-On Linux, SDL3 wants the development packages of X11 or Wayland before it will configure. oat's tests open no window, so they add `-DSDL_UNIX_CONSOLE_BUILD=ON` to the first `cmake` line, which lets SDL3 build without them. That is enough for `<oat/os.h>` and not for a game.
+On Linux, SDL3 wants the development packages of X11 or Wayland before it will configure. A program that opens no window can add `-DSDL_UNIX_CONSOLE_BUILD=ON` to the first `cmake` line, which lets SDL3 build without them. That is enough for `<oat/os.h>` and not for a game.
 
-A package manager is quicker where it has SDL3. On Windows, oat's CI also takes SDL3 from vcpkg (`vcpkg install sdl3`, then configure with vcpkg's toolchain file). The other names are the packagers' own and were not tried for this guide: `brew install sdl3` on macOS; `libsdl3-dev` on Debian and Ubuntu, `SDL3-devel` on Fedora, `sdl3` on Arch. Ubuntu 24.04 has no SDL3 package.
+A package manager is quicker where it has SDL3. On Windows, use vcpkg (`vcpkg install sdl3`, then configure with vcpkg's toolchain file). The other names are the packagers' own and were not tried for this guide: `brew install sdl3` on macOS; `libsdl3-dev` on Debian and Ubuntu, `SDL3-devel` on Fedora, `sdl3` on Arch. Older releases of some distributions have no SDL3 package.
 
 </details>
 
@@ -110,8 +110,6 @@ slept 20 ms, and the clock moved on: yes
 open failed: NotFound (No such file or directory)
 ```
 
-Three calls, one from each corner of the OS layer: start-up, the clock, and a file that is not there.
-
 <details>
 <summary>On Windows</summary>
 
@@ -127,11 +125,11 @@ The rest of `oat::os` works without it. Calling it anyway costs nothing and mean
 
 ## Errors have a code and a text
 
-Every `oat::os` function that can fail returns a `Result`, as in [Errors are values](../2-thinking/05-errors-are-values.md). The `Error` inside is one of eleven codes, and it is what your program branches on: `NotFound` means "start a new save", anything else means "tell the player".
+Every `oat::os` function that can fail returns a `Result`, as in [Errors and asserts](../2-thinking/05-errors-and-asserts.md). The `Error` code inside is what your program branches on: `NotFound` means "start a new save", anything else means "tell the player".
 
-The code is oat's reading of what happened. `os::last_error_text()` is what the system itself said, as a `Str`, and it is for people: print it or log it. It belongs to the calling thread and is replaced by that thread's next `oat::os` call, so read it straight away, as the program does.
+The code is oat's classification of the failure. `os::last_error_text()` is what the system itself said, as a `Str`, and it is for people: print it or log it. It belongs to the calling thread and is replaced by that thread's next `oat::os` call, so read it straight away, as the program does.
 
-The two backends differ here. `posix` maps the system's error number, so the code is exact and the text is the system's (`No such file or directory`, above). SDL reports failures as text only, so `sdl3` picks the code by looking at the path afterwards: a file that exists but cannot be opened says `PermissionDenied`, whatever the real reason was. Branch on the common codes; trust the text.
+The two backends differ here. `posix` maps the system's error number, so the code is exact and the text is the system's (`No such file or directory`, above). SDL reports failures as text only, so `sdl3` picks the code by looking at the path afterwards: a file that exists but cannot be opened says `PermissionDenied`, whatever the real reason was. Branch on common codes such as `NotFound`, and log the text for the exact cause.
 
 > [!NOTE]
 > `Str` is not NUL-terminated, which is why the program prints it with `%.*s` and a length. [Strings and text](../3-core/04-strings.md) explains the idiom.

@@ -106,7 +106,7 @@ struct HeatmapData {
 };
 
 // The grid stretched over the area with two values per cell vertically, in
-// half blocks. A spectrogram is a heatmap with one row per moment.
+// half blocks. For a spectrogram, give one row per moment.
 void draw_heatmap(Buffer& buf, Rect area, const HeatmapData& heat);
 
 struct EyeData {

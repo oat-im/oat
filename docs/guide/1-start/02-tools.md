@@ -10,7 +10,7 @@ oat is written in C++23, the 2023 edition of the language, and needs tools recen
 
 | Tool | Oldest version | What it does |
 | --- | --- | --- |
-| A C++ compiler | GCC 14, Clang 19, Apple Clang 21, or Visual Studio 2022 17.8 | Turns each `.cpp` file into machine code, and links the pieces into a program. |
+| A C++ compiler | The versions in [Where it runs](01-what-is-oat.md#where-it-runs) | Turns each `.cpp` file into machine code, and links the pieces into a program. |
 | CMake | 3.29 | Reads a file called `CMakeLists.txt` that describes your project, works out what has to be compiled and in what order, and hands that plan to a build tool. |
 | Git | any | CMake uses it to download oat. You do not need to know Git to follow this guide. |
 | A build tool | any | Runs the compiler, file by file: Make on Linux and macOS, MSBuild with Visual Studio. The installation steps below include it. Ninja is an optional replacement. |
@@ -37,7 +37,7 @@ Your numbers will differ. What matters:
 
 - `cmake` says 3.29 or higher.
 - `git` says anything at all.
-- The compiler says at least the version in the table. On macOS the command is `clang++ --version`, and the line to read starts with `Apple clang version`. Visual Studio shows its version in the Visual Studio Installer and under Help, About.
+- The compiler says at least the version in [the table of compilers](01-what-is-oat.md#where-it-runs). On macOS the command is `clang++ --version`, and the line to read starts with `Apple clang version`. Visual Studio shows its version in the Visual Studio Installer and under Help, About.
 
 A reply of `command not found` (or, on Windows, `is not recognized`) means the tool is not installed, or the terminal was opened before it was.
 
@@ -105,7 +105,7 @@ Open a new PowerShell window afterwards, so that it sees the new commands, and r
 
 Ubuntu 24.04 is common enough, on laptops and in the Windows Subsystem for Linux, that its two traps get a section of their own. Its `cmake` package is 3.28 and its `g++` is GCC 13.
 
-The CMake one announces itself. Every oat project stops at its first line:
+The old CMake stops every oat project with an error at its first line:
 
 ```console
 $ cmake -S . -B build
@@ -113,7 +113,7 @@ CMake Error at CMakeLists.txt:1 (cmake_minimum_required):
   CMake 3.29 or higher is required.  You are running version 3.28.3
 ```
 
-The compiler one does not. GCC 13 gets through a small program without complaint, but oat is not tested with it, and you would be the first to find what breaks. Install GCC 14 next to it, and a current CMake for your user:
+The old compiler gives no error: GCC 13 gets through a small program without complaint, but it is older than the oldest supported GCC. Install GCC 14 next to it, and a current CMake for your user:
 
 ```bash
 sudo apt install g++-14 make git ninja-build pipx
@@ -160,7 +160,7 @@ In each of them, open the folder that holds `CMakeLists.txt`, not a single sourc
 
 | | |
 | --- | --- |
-| Compiler | GCC 14, Clang 19, Apple Clang 21 or Visual Studio 2022 17.8, or newer |
+| Compiler | A version in [Where it runs](01-what-is-oat.md#where-it-runs), or newer |
 | CMake | 3.29 or newer: `cmake --version` |
 | Git | any version: `git --version` |
 | Ninja | optional: `-G Ninja` |

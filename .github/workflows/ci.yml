@@ -290,7 +290,7 @@ jobs:
           cmake --build build-consumer --config Debug
           ctest --test-dir build-consumer -C Debug --output-on-failure --timeout 180
       # vcpkg checks a feature's "supports" itself and stops first; with that
-      # check waived, the port must still refuse, in its own words.
+      # check waived, the portfile must still refuse with its own error message.
       - name: oat[posix] is refused on Windows
         if: runner.os == 'Windows'
         shell: bash

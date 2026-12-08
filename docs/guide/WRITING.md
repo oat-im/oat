@@ -25,7 +25,8 @@ The guides sound like the README: plain, exact and short.
 
 - Say what a thing does, then when to use it, then what goes wrong. "An `Arena` hands out memory by moving a pointer forward" before any philosophy.
 - Second person, present tense, active verbs. "`push` copies the value in", not "the value will be copied".
-- No selling: nothing is "powerful", "blazing", "simple" or "just". If something is fast, give the number from `docs/benchmarks.md`.
+- No selling: nothing is "powerful", "blazing", "simple" or "just". If something is fast, give a rounded comparison ("about a tenth of the time") and link `docs/benchmarks.md`, which holds the exact numbers.
+- Nothing that goes stale: no exact timings, no counts of things that grow (libraries, containers, error codes), no versions of other software outside the requirements in [What oat is](1-start/01-what-is-oat.md) and [Install the tools](1-start/02-tools.md), and no "currently" or "new".
 - No exclamation marks, no emoji, no rhetorical questions as headings. Headings are sentence case.
 - Colons and full stops rather than dashes. British spelling where the repository uses it (colour, centre, behaviour), `-ize` endings.
 - Never state what you have not checked in the headers or by running it. An error message in a chapter is one the compiler really printed.

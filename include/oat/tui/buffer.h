@@ -67,7 +67,7 @@ struct Buffer {
   // at (x, y). Writing over either half of a wide glyph blanks the other
   // half; a wide cluster in the last column becomes a space. Outside the
   // buffer: nothing. A cluster made by hand is checked like any other for
-  // what it may hold (see Cell), but its width, at most 2, is taken on trust.
+  // what it may hold (see Cell), but its width, at most 2, is not checked.
   void set(u16 x, u16 y, Cluster c, Style s);
 
   // Writes `text` on row y from column x, one cluster per cell, clipped to

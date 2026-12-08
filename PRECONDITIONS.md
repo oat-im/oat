@@ -35,14 +35,14 @@ template <> constexpr bool oat::is_relocatable<Mesh> = true;
 
 oat's own containers are plain structs with no destructor, so they qualify already and can be nested (`Array<Array<u32>>`, `Map<u64, StrBuf>`).
 
-**What the assert cannot see.** It checks how the type is copied, not what its pointers point at. A trivially copyable type that points into itself passes the assert and then breaks silently when the container grows:
+**Pointers into the element.** The assert checks how the type is copied, not what its pointers point at. A trivially copyable type that points into itself passes the assert and then breaks silently when the container grows:
 
 ```cpp
 struct Buffer { char text[32]; char* cursor = text; };   // compiles, and is wrong in an Array
 struct Node   { Node* self = this; };                    // same
 ```
 
-After growth, `cursor` and `self` still point at the old, freed storage. The same goes for anything outside the container that holds a pointer to an element (rule 11). Nothing in the language lets a library detect this, so it is a rule to follow, not one oat can enforce: store an offset or an index instead of a pointer into the same object, or keep such objects in a `Pool`, whose elements never move.
+After growth, `cursor` and `self` still point at the old, freed storage. The same goes for anything outside the container that holds a pointer to an element (rule 11). Nothing in the language lets a library detect this, so oat does not check it. Store an offset or an index instead of a pointer into the same object, or keep such objects in a `Pool`, whose elements never move.
 
 **2. Destructors.** Give a type that owns something an explicit `destroy()` or `free(Allocator&)` and call it before removing the element. The asserts are inside member functions, not at class scope, so self-referential types compile: `struct Node { Array<Node> children; };`.
 
@@ -50,7 +50,7 @@ After growth, `cursor` and `self` still point at the old, freed storage. The sam
 
 **5. Results.** Write `(void)` in front of a call whose failure really does not matter.
 
-**6 and 7.** Use `if (r)` and `*r`, or `OAT_TRY`. The lint is a tripwire, not a parser: it matches text, so it catches the direct forms (`.value()`, `->value()`, `std::`, `#include <...>`, `#include "vector"`) and can be fooled by a macro or a typedef. The oat names for the standard types are `Result`, `Expected`, `Option`, `none`, `Str`, `Span`, `Atomic`, `oat::move` and `oat::forward`. The lint does not skip comments, so a comment that mentions a banned name is flagged too.
+**6 and 7.** Use `if (r)` and `*r`, or `OAT_TRY`. The lint matches text and does not parse C++, so it catches the direct forms (`.value()`, `->value()`, `std::`, `#include <...>`, `#include "vector"`) and can be fooled by a macro or a typedef. The oat names for the standard types are `Result`, `Expected`, `Option`, `none`, `Str`, `Span`, `Atomic`, `oat::move` and `oat::forward`. The lint does not skip comments, so a comment that mentions a banned name is flagged too.
 
 **9. 32-bit sizes.** `Array`, `StrBuf`, `BitSet` and `Pool` stop at 2^32 - 1 elements, `Map` at 2^31 slots.
 
@@ -60,7 +60,7 @@ After growth, `cursor` and `self` still point at the old, freed storage. The sam
 
 **12. Threads.** `Heap` is thread-safe. `Arena` is not; hand one to another thread with `adopt_thread()`, or use `os::scratch_arena()`, which is per thread. Containers are never thread-safe.
 
-**14 and 15. Backends.** Both backends define every `oat::os` symbol, so linking both would be a duplicate-symbol error; CMake reports it first, naming the property. Code above `<oat/os.h>` is the same for either. `<oat/posix.h>` (sockets and the poll loop) exists only in the posix backend.
+**14 and 15. Backends.** Both backends define every `oat::os` symbol, so linking both would be a duplicate-symbol error; CMake reports it first, naming the property. Code that uses `<oat/os.h>` is the same for either. `<oat/posix.h>` (sockets and the poll loop) exists only in the posix backend.
 
 **16. Descriptors.** Unwatch, then close, then skip any later event in the same batch that carries the old tag: the number may already belong to a new descriptor. The poller itself never reads, writes or closes a descriptor.
 
@@ -68,4 +68,4 @@ After growth, `cursor` and `self` still point at the old, freed storage. The sam
 
 **18. Placements.** A placement that is empty or not wholly on screen is not an error; it is not shown until it fits.
 
-**Out of memory is fatal.** A failed allocation calls the assert handler and aborts, which is why `push` and friends do not return a `Result`.
+**Out of memory is fatal.** A failed allocation calls the assert handler and aborts, which is why `push` and the other calls that grow do not return a `Result`.

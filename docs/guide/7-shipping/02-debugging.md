@@ -2,7 +2,7 @@
 
 Read an assert, find a leak, catch a stale pointer with AddressSanitizer, and see inside a container in a debugger.
 
-oat checks a good deal for you, but each check lives in a particular kind of build. This chapter goes through the four tools in the order you will reach for them. It assumes you know what an arena is ([Arenas and lifetimes](../2-thinking/02-arenas.md)) and what a Debug build is ([What `oat_use` set up](../1-start/04-how-the-build-works.md)).
+Which of oat's checks run depends on the build type. This chapter goes through the four tools in the order you will reach for them. It assumes you know what an arena is ([Arenas and lifetimes](../2-thinking/02-arenas.md)) and what a Debug build is ([What `oat_use` set up](../1-start/04-how-the-build-works.md)).
 
 ## Which build has the checks
 
@@ -116,7 +116,7 @@ The process still ends: when the handler returns, oat calls `abort`. A handler r
 
 ## Finding a leak
 
-[Memory is an argument](../2-thinking/01-memory-is-an-argument.md) showed `heap_stats()`: the number of blocks the heap has handed out and not had back. Print it at the end of `main` and a leak has nowhere to hide. This program frees its array and still leaks:
+[Allocators](../2-thinking/01-allocators.md) showed `heap_stats()`: the number of blocks the heap has handed out and not had back. Print it at the end of `main`: anything above 0 is a leak. This program frees its array and still leaks:
 
 ```cmake file=shipping-leak/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -265,7 +265,7 @@ before reset: 21.5
 after reset:  21.5
 ```
 
-It prints the right number, and it is wrong: after `reset` the arena will hand those bytes to the next thing that asks, and `first` will then read someone else's data. Nothing crashes, because the memory still belongs to the program.
+The right number is printed only because the bytes have not been reused yet: after `reset` the arena will hand those bytes to the next thing that asks, and `first` will then read someone else's data. Nothing crashes, because the memory still belongs to the program.
 
 ![An arena block holding one reading, with a pointer to it. After reset the bytes are marked as poisoned while the pointer still points there. Reading through the pointer stops the program with a use-after-poison report.](../../images/guide/shipping-arena-poison.svg "oat tells AddressSanitizer which arena bytes are not in use, so a read through a stale pointer stops the program.")
 
@@ -296,7 +296,7 @@ before reset: 21.5
 ...
 ```
 
-The second line never prints. In its place is a report of some sixty lines, of which these matter:
+The second line never prints. In its place is a long report, of which these lines matter:
 
 ```console
 ==14529==ERROR: AddressSanitizer: use-after-poison on address ...
@@ -331,7 +331,7 @@ WARNING: ThreadSanitizer: data race (pid=4331)
 SUMMARY: ThreadSanitizer: data race /home/you/race/src/main.cpp:6 in count_hits
 ```
 
-These are GCC and Clang options. On Linux, oat's CI runs every test under `address,undefined` and the tests that use threads under `thread`. The same runs were done by hand on macOS, and none on Windows.
+These are GCC and Clang options. [Tests and status](../../testing.md) lists where oat's own tests are run under them.
 
 ## Seeing inside containers
 
@@ -345,7 +345,7 @@ $ gdb -q ./build/leak
 $1 = {data = 0x55555556f2d0, len = 2, cap = 8}
 ```
 
-The folder [`debug/`](../../../debug) in oat holds scripts that teach a debugger to show the elements. Load the one for your debugger and print again:
+The folder [`debug/`](../../../debug) in oat holds scripts that make a debugger print the elements. Load the one for your debugger and print again:
 
 ```console
 (gdb) source build/_deps/oat-src/debug/oat_gdb.py
@@ -363,7 +363,7 @@ They cover `Array`, `FixedArray`, `RingBuffer`, `Map`, `Set`, `StrBuf`, `Pool` a
 | `oat_lldb.py` | LLDB | `command script import path/to/oat_lldb.py`, typed or as a line in `~/.lldbinit` |
 | `oat.natvis` | Visual Studio | Add the file to the project |
 
-Build oat itself with its tests and you also get `oat_visualizer_demo`, a program with one of each container and a marked line to break on. The GDB sessions in this chapter are real ones, on Linux, and `oat_lldb.py` was tried there on the same program. `oat.natvis` has not been run: [Tests and status](../../testing.md) lists it so.
+Build oat itself with its tests and you also get `oat_visualizer_demo`, a program with one of each container and a marked line to break on. [Tests and status](../../testing.md) lists which of the three files have been tried, and where.
 
 ## In short
 

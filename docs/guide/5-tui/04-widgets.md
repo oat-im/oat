@@ -2,13 +2,13 @@
 
 Draw boxes, lists, tables, tabs, gauges, logs and sparklines from plain structs, and keep selection and scrolling in your model.
 
-A widget in `oat::tui` is a function. You fill in a struct that says what to show, and call `draw_...` with the frame and a rectangle. This chapter tours the eight that come with the library. It assumes [Layout](03-layout.md).
+Each widget in `oat::tui` is a `draw_` function: you fill in a struct that says what to show, and call it with the frame and a rectangle. This chapter covers the ones that come with the library. It assumes [Layout](03-layout.md).
 
 <!-- prelude
 using namespace oat::tui;
 -->
 
-## Data in, cells out
+## How a widget is called
 
 ```cpp
 Buffer frame = Buffer::create(40, 12, h);
@@ -23,9 +23,9 @@ Every widget follows this shape:
 
 - **A struct of data.** `BlockData`, `ListData` and the rest are plain structs with defaults, so you name the fields you care about and leave the others out.
 - **A `draw_` function** that takes the frame, the rectangle to draw in and the data. It clips to the rectangle, allocates nothing, and is done when it returns.
-- **No memory between frames.** A widget is not an object that lives somewhere. Which row is selected and how far a list has scrolled are in your model, and you pass them in every frame.
+- **No memory between frames.** Which row is selected and how far a list has scrolled are in your model, and you pass them in every frame.
 
-That last point is the one that differs from most UI libraries. It is the model, update and view split again: a widget is a piece of `view`, so it cannot own state.
+That last point is the one that differs from most UI libraries. Widgets are called from `view`, which does not change the model, so all state stays in the model.
 
 ## The gallery
 
@@ -197,7 +197,7 @@ int main() {
 
 ![A terminal with two tabs, Counter and About. The Counter page has a menu list with one drink selected, a gauge of pearls left, a table of drinks with prices and counts, a sparkline and a log of drinks sold. Drinks are sold one after another and the gauge falls; the last frame shows the About page with a paragraph in a rounded box.](../../images/guide/tui-widgets.svg "`tui-widgets`: Up and Down choose, Enter sells, Tab changes the page.")
 
-## The eight widgets
+## The widgets
 
 **`draw_block`** draws a border with a title and returns the rectangle inside it, which is where the next widget goes. `borders` chooses the sides (`border::Top`, `border::All`, ...), and `type` the line style: `Plain`, `Rounded`, `Double` or `Thick`. The title is drawn on the top border; the program puts a space on each side of it so it does not touch the line.
 
@@ -211,7 +211,7 @@ int main() {
 
 **`draw_gauge`** draws a bar filled to `ratio`, from 0 to 1, with the percentage in the middle or a `label` of your own. The edge of the bar moves in eighths of a cell.
 
-**`draw_log`** draws the last lines that fit, newest at the bottom, the way a terminal scrolls.
+**`draw_log`** draws the last lines that fit, the way a terminal scrolls: from the top row until the area is full, then with the newest line on the bottom row.
 
 **`draw_sparkline`** draws a small bar per value, newest at the right. `max` is the value of a full bar; leave it 0 and the largest value shown is used. `braille = true` packs two values into each cell.
 
@@ -245,9 +245,9 @@ offset = draw_list(frame, frame.area(), list); // what it used: store it
 
 Either way works. What does not work is leaving `offset` at 0 forever: the list then jumps to show the selection but forgets where it was, and scrolling back up looks wrong.
 
-## The data must outlive the call, and no longer
+## Keep the data alive until `draw_` returns
 
-`ListData::items` is a `Span<const Str>`: it points at your strings and copies nothing. So does every other field that is a `Span` or a `Str`. Whatever they point at has to exist until `draw_` returns, and only until then.
+`ListData::items` is a `Span<const Str>`: it points at your strings and copies nothing. So does every other field that is a `Span` or a `Str`. Whatever they point at has to exist until `draw_` returns. After that the widget no longer looks at it.
 
 That makes arrays on the stack the natural place for text you build each frame. The table's "Sold" column is made that way: `view` formats the counts into `counts`, a local array of small character buffers, and points the cells at them. Nothing is allocated and nothing needs freeing.
 
@@ -268,7 +268,7 @@ A widget drawn into an empty rectangle draws nothing and reports nothing. When a
 
 ## Writing your own
 
-The eight are a starting set, not a framework. A widget of your own is a function with the same shape, built from `put` and `fill`:
+A widget of your own is a function with the same shape, built from `put` and `fill`:
 
 ```cpp decl
 struct BadgeData {
@@ -285,7 +285,7 @@ u16 draw_badge(Buffer& frame, u16 x, u16 y, const BadgeData& badge) {
 }
 ```
 
-The widgets in [`src/tui/widgets.cpp`](../../../src/tui/widgets.cpp) are written the same way and are short enough to read in one sitting.
+The widgets in [`src/tui/widgets.cpp`](../../../src/tui/widgets.cpp) are written the same way.
 
 ## When not to use them
 

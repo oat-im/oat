@@ -298,7 +298,8 @@ TEST(tui_render_long_cluster) {
   CHECK(row(b, 0) == FFFD " x ");
   CHECK(f.end() == SYNC_ON CSI "1;1H" FFFD CSI "1;3Hx" SYNC_OFF);
 
-  // Found by fuzz_render: the second column used to keep what it showed.
+  // Found by fuzz_render: the blank column after the U+FFFD kept the character
+  // it showed before.
   Buffer& b2 = f.begin();
   b2.put(0, 0, "ab", Style{});
   f.end();

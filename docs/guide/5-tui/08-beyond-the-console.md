@@ -11,9 +11,9 @@ void update(Model& m, const Msg& msg);
 void view(const Model& m, Buffer& frame);
 -->
 
-## Bytes in, bytes out
+## The three pieces under `Application`
 
-![Bytes from the user enter Input and come out as messages. Detect takes the terminal's replies; the other messages go to update, which changes the model. View draws the model into a Buffer. Terminal compares it with the last frame and hands the difference, as bytes, to a Sink function.](../../images/guide/tui-pieces.svg "The pieces. Only the two ends touch the outside world, and both ends are yours.")
+![Bytes from the user enter Input and come out as messages. Detect takes the terminal's replies; the other messages go to update, which changes the model. View draws the model into a Buffer. Terminal compares it with the last frame and hands the difference, as bytes, to a Sink function.](../../images/guide/tui-pieces.svg "The pieces. None of them does input or output: you supply the bytes that go in and the Sink that takes the bytes out.")
 
 | Piece | In | Out |
 | --- | --- | --- |
@@ -207,11 +207,11 @@ the queries:  43 bytes
 detected:     sixel = 1, a cell is 10 x 20 pixels
 ```
 
-`Model`, `update` and `view` are the ones from [chapter one](01-first-app.md), character for character. Nothing in them knew about `Application`, so nothing had to change.
+`Model`, `update` and `view` are the ones from [chapter one](01-first-app.md), character for character.
 
 Read the output from the top:
 
-- **The first three numbers of bytes** are the diffing renderer at work. The first frame paints all 640 cells. The second sends one changed digit, with the cursor move that reaches it and its bold switched on and off. The third sends only the two markers that begin and end every frame, 8 bytes each.
+- **The first three numbers of bytes** come from the diffing renderer. The first frame paints all 640 cells. The second sends one changed digit, with the cursor move that reaches it and its bold switched on and off. The third sends only the markers that begin and end every frame.
 - **`term.front`** is the buffer that holds what the terminal shows after `end_frame`. A test asserts on its cells: their text with `at(x, y).str()`, their colours with `at(x, y).fg`.
 - **The line about ticks** is `update` called with messages the test made up: a space to start pouring, then two ticks. No timer ran and no time passed.
 - **The Esc lines** show the wait from [the input chapter](05-input.md), with the test's own clock. The byte is held, `has_pending()` says so, and `flush` 60 milliseconds later releases it as a key. Because time is an argument, the test does not sleep.
@@ -285,16 +285,16 @@ void session_end(Session& s, void* peer, Allocator& a) {
 What to know when the terminal is far away:
 
 - **The sink must take every byte.** `end_frame` calls it once per frame and does not ask whether the socket had room. If the socket is non-blocking, queue what it refuses and send it later. [The sockets chapter](../4-os/05-sockets.md) shows that queue.
-- **Raise `input.esc_timeout_ns`.** Over a network the bytes of one arrow key can arrive more than 50 milliseconds apart, and would be read as Esc and two letters.
+- **Raise `input.esc_timeout_ns`.** Over a network the bytes of one arrow key can arrive further apart than the default 50 milliseconds, and would be read as Esc and two letters.
 - **Tell it the size.** There is no window to ask. When the user's terminal reports a new size, call `s.term.resize(cols, rows, a)` and pass `Msg::make_resize(cols, rows)` to `update`.
 - **Fill `Caps` by hand if you know them.** A browser client with its own terminal emulator has no need to be asked: skip `Detect` and pass the `Caps` you know to `Terminal::create`.
-- **One session, one thread at a time.** Nothing here locks. Different sessions can run on different threads; one session cannot be shared.
+- **Use each session from one thread at a time.** Nothing here locks. Different sessions can run on different threads; one session cannot be shared.
 
 ## When to stay with `Application`
 
 For a program run from a shell, always. `Application` also restores the terminal on every exit, handles the window-size signal and reads the environment for hints, and you would write all of that again. Go below it for the two cases in this chapter: tests, and terminals that are not your own.
 
-For tests, this is worth doing early. A `view` that is checked by looking at cells keeps working when you rearrange the screen, and an `update` that is fed real key bytes cannot drift from what users type.
+A test built this way checks the cells on screen, and feeds `update` the same key bytes a terminal sends.
 
 ## In short
 

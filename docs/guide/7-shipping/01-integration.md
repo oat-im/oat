@@ -2,9 +2,9 @@
 
 Get oat by download, as a folder in your repository or as an installed package, and know which one fits your project.
 
-Every project in these guides so far let CMake download oat. That is one way of three. They differ in where oat's source lives and when it is compiled, and in nothing else: whichever you pick, the build file ends with the same `oat_use(...)` line. This chapter assumes you have read [What `oat_use` set up](../1-start/04-how-the-build-works.md).
+Every project in these guides so far let CMake download oat. oat can also be added from a folder in your repository or as an installed package. The three ways differ in where oat's source lives and when it is compiled, and in nothing else: whichever you pick, the build file ends with the same `oat_use(...)` line. This chapter assumes you have read [What `oat_use` set up](../1-start/04-how-the-build-works.md).
 
-![Three columns: FetchContent downloads oat into the build folder, add_subdirectory reads it from a folder in your repository, find_package finds a copy that was compiled earlier. All three arrive at the same oat_use line.](../../images/guide/shipping-three-ways.svg "Where oat comes from changes. The targets it gives you, and the line that uses them, do not.")
+![Three columns: FetchContent downloads oat into the build folder, add_subdirectory reads it from a folder in your repository, find_package finds a copy that was compiled earlier. All three arrive at the same oat_use line.](../../images/guide/shipping-three-ways.svg "All three give the same targets and use the same `oat_use` line.")
 
 ## One program, three build files
 
@@ -146,7 +146,7 @@ $ ./build/about
 oat is linked; asserts are on; heap blocks in use: 0
 ```
 
-The two halves disagree. Your code was compiled with asserts on, so the checks in oat's headers work; the library was compiled with them off, so the heap counts nothing and the checks inside the library are gone. `OAT_DEBUG` must have the same value on both sides. Keep two installs, one made with `-DCMAKE_BUILD_TYPE=Debug` and one with `Release`, each under its own `--prefix`, and point each build of your program at the matching one. The first two ways cannot go wrong like this: oat is compiled together with your program, with the same settings.
+Your code and the library disagree on `OAT_DEBUG`. Your code was compiled with asserts on, so the checks in oat's headers work; the library was compiled with them off, so the heap counts nothing and the checks inside the library are gone. `OAT_DEBUG` must have the same value on both sides. Keep two installs, one made with `-DCMAKE_BUILD_TYPE=Debug` and one with `Release`, each under its own `--prefix`, and point each build of your program at the matching one. The first two ways cannot go wrong like this: oat is compiled together with your program, with the same settings.
 
 ## vcpkg
 
@@ -170,7 +170,7 @@ cmake -S . -B build \
 > [!IMPORTANT]
 > Without the toolchain file CMake never runs vcpkg, and you get the same `Could not find a package configuration file provided by "oat"` as above. In CLion and Visual Studio the `-DCMAKE_TOOLCHAIN_FILE=...` goes in the CMake options of the build profile.
 
-The copied port builds the tag `v0.2.5`. This is the one set-up in these guides that the guides' own checker does not build. oat's CI builds a project set up the same way, [`tests/vcpkg_consumer`](../../../tests/vcpkg_consumer), on Linux, macOS and Windows.
+The copied port builds the tag `v0.2.5`. [`tests/vcpkg_consumer`](../../../tests/vcpkg_consumer) in oat's repository is a complete project set up the same way.
 
 ## The options
 
@@ -258,7 +258,7 @@ You write the includes yourself and nothing checks the rules. The last line of t
 | Several projects share one oat, or your team already has a place for installed libraries | An installed package |
 | You already use vcpkg, or want it to fetch SDL3 on Windows | The vcpkg port |
 
-Compile time is not a reason to choose: each oat library is at most three source files, so building it inside your project costs little.
+Compile time is rarely a reason to choose: with the first two ways oat is compiled once per build folder, and again only when it changes.
 
 ## In short
 

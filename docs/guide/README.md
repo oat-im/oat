@@ -2,8 +2,8 @@
 
 Seven guides that take you from an empty folder to a game or a server built on oat, in the order a newcomer needs them.
 
-- **New to oat?** Read [Start here](1-start/README.md) from the top, then [Thinking in oat](2-thinking/README.md). Those two are the whole mental model; everything after them is a tour of one library at a time, and can be read in any order.
-- **Every sample is real.** The code in these pages is compiled, and the programs are run and their output compared, by `tools/guide_check.py` on every change. A block marked *does not compile* is checked too: it must fail, with the message shown.
+- **New to oat?** Read [Start here](1-start/README.md) from the top, then [Thinking in oat](2-thinking/README.md). Read those two first. Each later guide covers one library and can be read in any order.
+- **Every sample is tested.** The code in these pages is compiled, and the programs are run and their output compared, by `tools/guide_check.py`. A block marked *does not compile* is checked too: it must fail, with the message shown.
 - **You only need a little C++.** Variables, functions, structs, pointers and references are assumed. Templates, move semantics, exceptions and the standard library are not: where oat touches one of them, the guide says what you need to know.
 
 The pages are also published at [library.oat.im](https://library.oat.im), where they are easier to read.
@@ -13,7 +13,7 @@ The pages are also published at [library.oat.im](https://library.oat.im), where 
 
 From nothing to a program that builds and runs on oat, with every command and every screen you should see along the way.
 
-1. [What oat is](1-start/01-what-is-oat.md): What the library is for, the six pieces it comes in, what it asks of your code, and where to read next.
+1. [What oat is](1-start/01-what-is-oat.md): What the library is for, the libraries it comes in, the rules your code must follow, and where to read next.
 2. [Install the tools](1-start/02-tools.md): Get a C++23 compiler, CMake 3.29 or newer and Git onto your machine, and check that each one is new enough.
 3. [Your first project](1-start/03-first-project.md): A folder, two files and three commands: a program that builds against oat and prints a line.
 4. [What oat_use set up](1-start/04-how-the-build-works.md): What the line `oat_use(hello LINT src)` does to a build, and how to add source files, headers and build types to it.
@@ -21,13 +21,13 @@ From nothing to a program that builds and runs on oat, with every command and ev
 
 ### [Thinking in oat](2-thinking/README.md)
 
-The five ideas the whole library is built on, and why code written with oat looks different from code written with `std`.
+The rules oat code follows, and why code written with oat looks different from code written with `std`.
 
-1. [Memory is an argument](2-thinking/01-memory-is-an-argument.md): Where memory comes from in oat, why every call that can grow takes an allocator, and how to find a leak.
-2. [Arenas and lifetimes](2-thinking/02-arenas.md): Give memory a lifetime instead of an owner: allocate from an arena, then release everything in it with one call.
-3. [Plain data that moves](2-thinking/03-plain-data.md): What an oat container really is, what copying one copies, and which types are allowed inside one.
-4. [Indices, not pointers](2-thinking/04-indices-not-pointers.md): Why a pointer into a container goes stale when the container grows, and the three things to keep in its place.
-5. [Errors are values](2-thinking/05-errors-are-values.md): How an oat function says it failed, how you pass a failure up in one line, and what an assert is for.
+1. [Allocators](2-thinking/01-allocators.md): Where memory comes from in oat, why every call that can grow takes an allocator, and how to find a leak.
+2. [Arenas and lifetimes](2-thinking/02-arenas.md): Allocate things that are finished with at the same time from an arena, then release all of them with one call.
+3. [Plain-data containers](2-thinking/03-plain-data.md): The fields of an oat container, what copying one copies, and which types are allowed inside one.
+4. [Indices and handles](2-thinking/04-indices-and-handles.md): Why a pointer into a container goes stale when the container grows, and the three things to keep in its place.
+5. [Errors and asserts](2-thinking/05-errors-and-asserts.md): How an oat function says it failed, how you pass a failure up in one line, and what an assert is for.
 6. [The standard library, as oat spells it](2-thinking/06-oat-names.md): The few standard types oat keeps, the names it gives them, and what to reach for in place of everything else.
 
 ### [The core library](3-core/README.md)
@@ -46,7 +46,7 @@ A tour of `<oat/oat.h>`: arrays, maps, strings, pools, sorting, hashing and rand
 
 Files, paths, clocks, threads, jobs, hot reload and sockets through `<oat/os.h>`, on a backend you choose once.
 
-1. [Choosing a backend](4-os/01-backends.md): Pick the `sdl3` or the `posix` backend, turn it on in CMake, and run a program that asks the operating system three questions.
+1. [Choosing a backend](4-os/01-backends.md): Pick the `sdl3` or the `posix` backend, turn it on in CMake, and run a program that starts the OS layer, reads the clock and opens a file.
 2. [Files, paths and time](4-os/02-files-and-paths.md): Read and write whole files safely, walk folders, build paths that work on every system, and read the clock.
 3. [Threads and jobs](4-os/03-threads-and-jobs.md): Start a thread, protect what two threads share, and spread a loop over every core with the job system.
 4. [Hot reload](4-os/04-hot-reload.md): Put the code you are working on in a shared library, and see a change take effect while the program is still running.
@@ -57,7 +57,7 @@ Files, paths, clocks, threads, jobs, hot reload and sockets through `<oat/os.h>`
 
 Build full-screen terminal programs with `oat::tui`: a model, an update function and a view, drawn with widgets, charts and images.
 
-1. [Your first terminal app](5-tui/01-first-app.md): Take over the terminal, run a loop of messages and draw a counter that reacts to keys: the shape every `oat::tui` program has.
+1. [Your first terminal app](5-tui/01-first-app.md): Take over the terminal, run a loop of messages and draw a counter that reacts to keys, in the structure every `oat::tui` program uses.
 2. [Cells, colours and text](5-tui/02-drawing.md): Draw into the frame yourself: put text at a cell, fill rectangles, and style both with colours and attributes.
 3. [Layout](5-tui/03-layout.md): Divide the window into rectangles with constraints, share one layout function between drawing and mouse clicks, and survive a resize.
 4. [Widgets](5-tui/04-widgets.md): Draw boxes, lists, tables, tabs, gauges, logs and sparklines from plain structs, and keep selection and scrolling in your model.

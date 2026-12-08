@@ -78,7 +78,7 @@ TEST(pool_against_model) {
     if (step % 64 == 0) {
       for (const Live& l : live) {
         u64* p = pool.get(l.handle);
-        // Same value, and the same address as the day it was added.
+        // Same value, and the same address as when it was added.
         ok = ok && p && *p == l.value && p == l.address;
       }
       for (Handle<u64> d : dead) ok = ok && pool.get(d) == nullptr;

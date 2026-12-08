@@ -1,12 +1,12 @@
-# Memory is an argument
+# Allocators
 
 Where memory comes from in oat, why every call that can grow takes an allocator, and how to find a leak.
 
-In most C++ you have seen, memory arrives out of sight: you write `new`, or a `vector` writes it for you. In oat, the source of memory is a value that you hold and hand to the calls that need it. The rest of the library follows from that one decision, so this guide starts with it. The chapter assumes you have built [your first project](../1-start/03-first-project.md).
+In most C++ you have seen, memory comes from `new`, which you write or a `vector` calls for you. In oat, the source of memory is a value that you hold and pass to the calls that need it. The chapter assumes you have built [your first project](../1-start/03-first-project.md).
 
 ## An allocator is two pointers
 
-An `Allocator` is where memory comes from. It is a small struct: a pointer to a function, and a pointer to whatever that function needs. `heap()` returns the ordinary one, which calls `malloc`.
+An `Allocator` is a small struct: a pointer to a function, and a pointer to whatever that function needs. `heap()` returns the ordinary one, which calls `malloc`.
 
 ```cpp
 Allocator h = heap();
@@ -16,7 +16,7 @@ block = h.resize(block, 64, 256, 16); // grow it; it may move
 h.free(block, 256);                   // you say how big it was
 ```
 
-Those three calls are the whole interface. The second number given to `alloc` is the alignment: the block's address will be a multiple of it. You will rarely write these calls yourself: containers make them for you. What matters is that anything able to answer them is an allocator, and that oat's containers neither know nor care which one they are given.
+Those three calls are the whole interface. The second number given to `alloc` is the alignment: the block's address will be a multiple of it. You will rarely write these calls yourself: containers make them for you. Any function that handles all three, paired with its context, is an allocator, and every container works with any allocator.
 
 ## Calls that can grow take the allocator
 
@@ -34,7 +34,7 @@ u32 count = scores.len;   // a field: no allocator
 scores.clear();           // keeps the block: no allocator
 ```
 
-This costs a few characters on some lines. It buys three things.
+Growing calls take one extra argument. That has three benefits.
 
 **You can see where memory is used.** A container call with an allocator on it may allocate. One without it cannot. When a frame of your game, one redraw of the screen, takes too long, the suspects are the lines that mention an allocator, and a text search finds them.
 
@@ -47,7 +47,7 @@ A few long-lived objects are given an allocator once, when they are made, and ke
 > [!NOTE]
 > The parameter is a reference, `Allocator&`, so it needs a variable: `scores.push(70, heap())` does not compile. Make the `Allocator` once, near the top of `main`, and pass it down to the functions that need it.
 
-## The container does not remember
+## Freeing a container
 
 Because the array does not store its allocator, it cannot give its block back by itself, and it has no destructor that would try. You free a container with a call, and you pass the allocator that grew it:
 
@@ -118,7 +118,7 @@ One block of 28 bytes is still out. `scores` was freed; `line` was not, and 28 b
 
 ## Free where you declare
 
-The fix is one line for `line`, and where you put it matters. `OAT_DEFER` takes a statement and runs it when the enclosing `{ }` ends, on every way out: the closing brace, an early `return`, a `return` three screens further down that someone adds next year. Write it on the line after the declaration, while you are still thinking about the variable. The listing below does that for `line`, and moves the free of `scores` up to its declaration in the same way:
+The fix is one line for `line`, and where you put it matters. `OAT_DEFER` takes a statement and runs it when the enclosing `{ }` ends, on every way out: the closing brace, an early `return`, or a `return` added later. Write it on the line after the declaration, while you are still thinking about the variable. The listing below does that for `line`, and moves the free of `scores` up to its declaration in the same way:
 
 ```cpp file=thinking-leak/src/main.cpp
 using namespace oat;
@@ -173,7 +173,7 @@ int main() {
 }
 ```
 
-`OAT_ASSERT` stops the program with a message when its condition is false; [Errors are values](05-errors-are-values.md) covers it. The check has to come after `run` returns, because that is when the deferred frees inside it have run.
+`OAT_ASSERT` stops the program with a message when its condition is false; [Errors and asserts](05-errors-and-asserts.md) covers it. The check has to come after `run` returns, because that is when the deferred frees inside it have run.
 
 > [!IMPORTANT]
 > The statistics are kept only in a debug build of oat, which is what you get unless you ask CMake for `-DCMAKE_BUILD_TYPE=Release`. In a release build `heap_stats()` returns zeros, and the assert is compiled out with every other `OAT_ASSERT`.
@@ -191,9 +191,9 @@ The counter says how many blocks are out, not which line took them. To find the 
 Aborted
 ```
 
-That is a deliberate trade. If `push` could fail, every `push` would need its result checked, and almost no program has anything useful to do when it cannot get 16 more bytes. A program that must survive it works within a fixed budget instead, with containers such as `FixedArray` that hold their elements inside themselves and never allocate.
+If `push` could fail, every `push` would need its result checked, and almost no program has anything useful to do when it cannot get 16 more bytes. A program that must survive it works within a fixed budget instead, with containers such as `FixedArray` that hold their elements inside themselves and never allocate.
 
-**Using the heap for everything.** `heap()` is the right allocator for things that live a long time and are freed one by one. For the hundreds of small, short-lived things a program makes while it works, there is a better one.
+**Using the heap for everything.** `heap()` is the right allocator for things that live a long time and are freed one by one. For the hundreds of small, short-lived things a program makes while it works, use an arena, the subject of [the next chapter](02-arenas.md).
 
 ## In short
 
@@ -201,7 +201,7 @@ That is a deliberate trade. If `push` could fail, every `push` would need its re
 | --- | --- |
 | `Allocator h = heap();` | The `malloc` allocator. Make it once and pass it down. It is safe to use from several threads. |
 | `a.push(v, h)` | A call that can grow takes the allocator, by reference, as an argument. |
-| `a.free(h)` | Nothing frees itself. Free with the allocator that grew it. |
+| `a.free(h)` | Containers have no destructor. Free with the allocator that grew it. |
 | `OAT_DEFER(a.free(h));` | Runs the statement when the scope ends. Write it straight after the declaration. |
 | `heap_stats().live_count` | Blocks still allocated from the heap. Zero at the end means no leaks. Debug builds only. |
 | Out of memory | Fatal by design: `push` returns no error to check. |

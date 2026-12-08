@@ -94,9 +94,9 @@ The counting line is the idiom to remember. `get_or_insert(key, h)` returns a re
 | `m.reserve(n, h)` | Makes room for `n` pairs in total, so adding them does not grow the map. |
 | `m.clear()`, `m.free(h)` | Forget the pairs but keep the memory; give the memory back. |
 
-Keys and values obey the rule for all oat elements: plain data, no constructors that must run, no destructors. [Plain data that moves](../2-thinking/03-plain-data.md) has the details.
+Keys and values obey the rule for all oat elements: plain data, no constructors that must run, no destructors. [Plain-data containers](../2-thinking/03-plain-data.md) has the details.
 
-## A lookup is a pointer, and it does not last
+## Inserts and removes invalidate a lookup
 
 `find` returns a pointer because there may be nothing to return. The pattern is one line that both tests and names the value:
 
@@ -135,10 +135,8 @@ for (u32 id : dead) hp_by_id.remove(id);
 
 A map is one block of slots. A hash function turns the key into a number, and the number picks the key's home slot. If the home slot is taken, the pair goes into the next free slot after it; a lookup starts at the home slot and walks forward until it finds the key or an empty slot. That is linear probing. When a pair is removed, the pairs after it that were pushed along move back, so there is never a gap for a lookup to stop at by mistake. That is backward-shift deletion.
 
-That design has three consequences you can see from outside:
-
-- A lookup touches one small stretch of memory. With a million `u64` keys in an optimized build, [the benchmarks](../../benchmarks.md) measure 6.64 ns for a lookup, against 10.65 ns for `std::unordered_map`.
-- The map keeps itself at most three quarters full. It starts with 8 slots, which hold 6 pairs; the seventh insert doubles it to 16 and moves every pair. `reserve` avoids those moves.
+- A lookup touches one small stretch of memory. With a million `u64` keys in an optimized build, a lookup takes about 60% of the time of one in `std::unordered_map`: see [the benchmarks](../../benchmarks.md).
+- The map keeps itself at most three quarters full. The insert that would take it past that doubles the number of slots and moves every pair. `reserve` avoids those moves.
 - `remove` moves other pairs. That is why a pointer from `find` does not survive a remove of a different key.
 
 ## What can be a key
@@ -203,7 +201,7 @@ int main() {
   item_at.insert(Slot{1, 3}, 502, h);
   printf("bag 1, slot 3 holds item %u\n", *item_at.find(Slot{1, 3}));
 
-  // A set answers one question: have I seen this before?
+  // Every tile visited so far.
   Set<Tile> visited;
   OAT_DEFER(visited.free(h));
   Tile path[] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}, {0, 0}, {1, 0}};

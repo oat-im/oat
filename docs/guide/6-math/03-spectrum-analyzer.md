@@ -2,7 +2,7 @@
 
 Build a live spectrum analyzer with a waterfall in the terminal from `spectrum`, `log_bands`, `peak_hold` and two chart calls.
 
-This chapter puts [the first one](01-spectrum.md) on screen, with a waterfall under it: a picture of how the spectrum changed over the last seconds, one row per moment. The drawing is done by `oat::tui`; if you have not read [the terminal guide](../5-tui/README.md) yet, the program still builds and runs, and the parts that belong to it are pointed out. The sound is made by the program itself, so there is no microphone to set up. For radio instead of audio, [`examples/sdr`](../../../examples/sdr/main.cpp) in the repository is this program's larger cousin.
+This chapter puts [the first one](01-spectrum.md) on screen, with a waterfall under it: a picture of how the spectrum changed over the last seconds, one row per moment. The drawing is done by `oat::tui`; if you have not read [the terminal guide](../5-tui/README.md) yet, the program still builds and runs, and the parts that belong to it are pointed out. The sound is made by the program itself, so there is no microphone to set up. For radio instead of audio, [`examples/sdr`](../../../examples/sdr/main.cpp) in the repository is a larger version of this program.
 
 ![A terminal window. On top, a bar chart of 64 bars with a wide hump on the left, two narrow peaks in the middle and one on the right, white marks floating above them, and a frequency scale from 55 to 7k underneath. Below it, a waterfall of the same columns in which the peaks leave coloured trails; the trail on the right wanders from side to side.](../../images/guide/math-shot-analyzer.svg "The finished program: the spectrum of the last 43 milliseconds on top, the last two seconds scrolling down below it.")
 
@@ -243,13 +243,13 @@ cmake --build build
 ./build/analyzer
 ```
 
-Four things are sounding, and each teaches something about the spectrum:
+The sound has four parts:
 
 | On screen | What it is | What it shows |
 | --- | --- | --- |
 | The wide hump on the left | One pure bass tone at 110 Hz. | Resolution. A bin is 23.4 Hz wide and the window spreads a tone over three or four of them, which down here is close to an octave. |
 | Two narrow peaks that jump together | The tune and its overtone, at twice the frequency. | On a scale of octaves, a doubling is always the same distance: eight bars. |
-| The wandering line on the right | A siren gliding between 2 and 8 kHz. | The waterfall is time: a moving tone draws its own path. |
+| The wandering line on the right | A siren gliding between 2 and 8 kHz. | The waterfall's vertical axis is time, so a tone that changes frequency leaves a slanted trail. |
 | Darkness everywhere else | A faint hiss, too quiet to reach the floor. | The floor passed to `to_levels` decides what counts as silence. |
 
 Now press `w`. The program passes `Window::None` instead of `Window::Hann`, and every tone leaks across the whole display:
@@ -260,13 +260,13 @@ Press `w` again to get the window back, the space bar to freeze the picture, and
 
 ## Three things to try
 
-1. **Sharpen the bass.** Change `N` to 8192. A bin is now 5.9 Hz and the hump becomes a peak. The price is time: a frame covers 171 ms, the tune's steps blur and the siren smears, because it moves while a frame is being taken.
+1. **Sharpen the bass.** Change `N` to 8192. A bin is now 5.9 Hz and the hump becomes a peak. But a frame now covers 171 ms, the tune's steps blur and the siren smears, because it moves while a frame is being taken.
 2. **Move the floor.** Change the `-60` in `step` to `-40` and the skirts of the peaks disappear; change it to `-90` and the hiss rises out of the dark.
-3. **Feed it something real.** Only `synthesize` knows the sound is made up. Anything that fills `m.samples` with `f32` values will do: a file you read, or an audio device.
+3. **Feed it something real.** Only `synthesize` makes the sound. Replace it with anything that fills `m.samples` with `f32` values will do: a file you read, or an audio device.
 
 ## When not to use it
 
-A terminal cell is a coarse pixel: a bar here moves in steps of an eighth of a row, which is three quarters of a decibel when sixty decibels are spread over ten rows. To measure, print the numbers as the first chapter did. To watch, draw.
+A bar here moves in steps of an eighth of a row, which is three quarters of a decibel when sixty decibels are spread over ten rows. For measurements, print the numbers as the first chapter did.
 
 ## In short
 

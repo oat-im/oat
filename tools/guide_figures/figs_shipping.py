@@ -34,7 +34,7 @@ def three_ways():
               f.arrow(source.mx, source.bottom + 6, source.mx, compiled.top - 4, colour, flow=True),
               f.arrow(compiled.mx, compiled.bottom + 6, compiled.mx, bar.top - 4, colour, flow=True))
     f.add(bar, f.code(bar.x + 24, bar.y + 34, "oat_use(about LINT src)", 19, lang="cmake"),
-          f.text(bar.x + 24, bar.y + 60, "the same line, whichever way oat arrived", 16, "tx2"))
+          f.text(bar.x + 24, bar.y + 60, "the same line, whichever way oat was added", 16, "tx2"))
     at = bar.right - 20
     for name in ("oat::os", "oat::math", "oat::tui", "oat::core"):
         chip = f.chip(0, 0, name, "tan", 16)
@@ -59,7 +59,7 @@ def arena_poison():
     sentences = [
         "The reading is the first thing in the arena's block.",
         "first holds the address of those eight bytes.",
-        "reset() takes the bytes back. oat tells AddressSanitizer they are off limits.",
+        "reset() marks the bytes free, and poisons them for AddressSanitizer.",
         "Reading through first now stops the program, on the line that did it.",
     ]
     frames = []

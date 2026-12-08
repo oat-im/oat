@@ -4,7 +4,7 @@ What the line `oat_use(hello LINT src)` does to a build, and how to add source f
 
 [The last chapter](03-first-project.md) built a program without explaining why `main.cpp` has no `#include`, or what stopped the build when you added one. Both come from one line of `CMakeLists.txt`. This chapter takes that line apart and then grows the `hello` project by a second source file.
 
-## One line, four jobs
+## What `oat_use` does
 
 `oat_use` is a CMake function that comes with oat. Written out by hand, `oat_use(hello LINT src)` is these four lines:
 
@@ -56,7 +56,7 @@ target_precompile_headers(hello PRIVATE <stdio.h> <math.h>)
 | `std::string_view` | The oat name, here `Str`. Any `std::` is rejected, and so is `using namespace std`. |
 | `count.value()` | `*count`, after `if (count)`. `->value()` is rejected too. |
 
-The first three keep the standard library's own containers out of your code, so that there is one kind of array and one kind of string in the program. The fourth is about a trap. A `Result` is what an oat function that can fail returns: a value or an error. On one that holds an error, `.value()` would throw an exception, and with exceptions off it ends the program instead.
+The first three keep the standard library's own containers out of your code, so that there is one kind of array and one kind of string in the program. The fourth prevents a crash. A `Result` is what an oat function that can fail returns: a value or an error. On one that holds an error, `.value()` would throw an exception, and with exceptions off it ends the program instead.
 
 `LINT` is optional: without it, `oat_use` does its other three jobs and checks nothing. Keep it for the code you write, and name only your own folder, so that a third-party library's sources are not held to oat's rules.
 
@@ -69,7 +69,7 @@ Since C++20 a source file can be a *module*, and CMake checks every C++20 file t
 
 ## Add a second file
 
-Real programs are more than `main.cpp`. Give `hello` a header and a second source file, both in `src`. The header is `src/inventory.h`:
+Give `hello` a header and a second source file, both in `src`. The header is `src/inventory.h`:
 
 ```cpp file=hello/src/inventory.h
 #pragma once
@@ -98,7 +98,7 @@ f32 total_value(Span<const Item> items) {
 }
 ```
 
-The header spells out `oat::Str` where the `.cpp` file says `using namespace oat;` once and then writes `Str`. That is the usual C++ manners: a `using namespace` in a header would leak into every file that includes it.
+The header spells out `oat::Str` where the `.cpp` file says `using namespace oat;` once and then writes `Str`. This is standard C++ practice: a `using namespace` in a header would leak into every file that includes it.
 
 Three names are new. A `Str` is a piece of text that is stored somewhere else, here in the quoted strings of `main.cpp`. An `f32` is a `float`. A `Span<const Item>` is a read-only view of a row of items, and an array's `span()` makes one.
 
@@ -164,7 +164,7 @@ Linking `oat::core` also changes how your own files are compiled. This is the co
 Three of those came from oat:
 
 - **`-std=gnu++23`**: your target is compiled as C++23, because oat's headers need it.
-- **`-fno-exceptions`**: `throw`, `try` and `catch` are errors in your code. oat reports failure through return values, and [Errors are values](../2-thinking/05-errors-are-values.md) shows how.
+- **`-fno-exceptions`**: `throw`, `try` and `catch` are errors in your code. oat reports failure through return values, and [Errors and asserts](../2-thinking/05-errors-and-asserts.md) shows how.
 - **`-fno-rtti`**: `dynamic_cast` and `typeid` are errors.
 
 The `-include` is the precompiled header. oat adds no warning flags; those are yours to choose.
@@ -222,7 +222,7 @@ rounded up: 20
 0.00
 ```
 
-So develop in a build that has asserts, and ship the one that does not. For everyday work `Debug` is the one to configure: unlike a build with no type, it gives a debugger the line numbers it needs and optimizes oat's side. Take the line out again.
+Use a build with asserts while developing, and `Release` to ship. For everyday work `Debug` is the one to configure: unlike a build with no type, it gives a debugger the line numbers it needs and optimizes oat's side. Take the line out again.
 
 <details>
 <summary>On Windows</summary>

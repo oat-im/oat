@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Runs a tui::Application program on a pseudo-terminal and checks that it
-draws, quits on a key, and gives the terminal back, also when killed.
+draws, quits on a key, and restores the terminal, also when killed.
 
   tui_pty.py <program> [args...]
 """
@@ -36,7 +36,7 @@ def run(argv, end):
     _, status = os.waitpid(pid, 0)
     try:
         cooked = ended and bool(termios.tcgetattr(fd)[3] & termios.ICANON)
-    except termios.error:  # the terminal went with the program
+    except termios.error:  # the pty closed when the program exited
         cooked = ended
     return out, status, raw if ended else False, cooked
 
@@ -58,7 +58,7 @@ def main():
 
     out, status, _, cooked = run(argv, lambda pid, fd: os.kill(pid, signal.SIGTERM))
     good &= check("SIGTERM ends it by that signal", os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGTERM)
-    good &= check("and the terminal is given back", out.rfind(LEAVE) > out.rfind(ENTER) and cooked)
+    good &= check("and the terminal is restored", out.rfind(LEAVE) > out.rfind(ENTER) and cooked)
     sys.exit(0 if good else 1)
 
 

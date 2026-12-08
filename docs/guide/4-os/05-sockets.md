@@ -10,7 +10,7 @@ A socket is one end of a connection, and the system names it with a small intege
 
 So the program needs to be told *when* a call will get somewhere. That is the `Poller`'s job. You hand it descriptors to watch, and `wait()` puts the program to sleep until at least one of them is ready.
 
-![A loop of four steps. The poller waits, asleep, on the listener and two connections. A client sends bytes and wait returns one event: connection 2 is readable. The program reads the bytes and writes them back. It goes back to wait.](../../images/guide/os-event-loop.svg "One thread, one loop. The only place the program sleeps is `wait()`.")
+![A loop of four steps. The poller waits, asleep, on the listener and two connections. A client sends bytes and wait returns one event: connection 2 is readable. The program reads the bytes and writes them back. It goes back to wait.](../../images/guide/os-event-loop.svg "The only place the program sleeps is `wait()`.")
 
 ## The program
 
@@ -259,7 +259,7 @@ When the listener is readable, a client is waiting. `posix::accept` returns it a
 
 ## Reading and writing
 
-`posix::read(fd, buffer)` returns how many bytes it read, which is at least one and can be fewer than the buffer holds. Three errors matter:
+`posix::read(fd, buffer)` returns how many bytes it read, which is at least one and can be fewer than the buffer holds. The results to handle:
 
 | `read` returns | Meaning | What the server does |
 | --- | --- | --- |
@@ -283,11 +283,11 @@ Each watch has an *interest*: `Read`, `Write`, `ReadWrite` or `None`. An `Event`
 
 The poller is level-triggered, which means it reports a descriptor on every `wait()` for as long as it *is* ready, not once when it becomes ready. One `read` per event is therefore enough: what is left over is reported again.
 
-A socket is ready for writing nearly all the time. Leave `Write` interest on with nothing to send and `wait()` returns at once, every time. On the machine this was written on, one idle connection watched with `ReadWrite` made `wait()` return 2.7 million times in a second and used a whole core; watched with `Read`, it returned once, at the deadline. So `send_pending` ends by setting the interest: `ReadWrite` while bytes are owed, `Read` otherwise.
+A socket is ready for writing nearly all the time. Leave `Write` interest on with nothing to send and `wait()` returns at once, every time. One idle connection watched with `ReadWrite` makes `wait()` return millions of times a second and keeps a whole core busy; watched with `Read`, it returns once, at the deadline. So `send_pending` ends by setting the interest: `ReadWrite` while bytes are owed, `Read` otherwise.
 
 ## Tags, and closing in the right order
 
-`watch(fd, interest, tag, a)` takes a 64-bit tag of your choosing, and every event for that descriptor carries it back. The server uses the connection's `Handle` as the tag, and that solves a real problem.
+`watch(fd, interest, tag, a)` takes a 64-bit tag of your choosing, and every event for that descriptor carries it back. The server uses the connection's `Handle` as the tag.
 
 `wait()` fills in a batch of events, and they are a snapshot. If handling one event closes another connection, an event for that closed connection may still be sitting later in the batch. Worse, the system reuses descriptor numbers, so the number in the stale event may already belong to a new client. A `Handle` to a removed pool slot stops resolving, so `s.conns.get(...)` returns `nullptr` for the stale event and the loop skips it.
 

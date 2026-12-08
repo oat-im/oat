@@ -15,9 +15,9 @@ namespace oat::os {
 [[nodiscard]] Result<void> init();
 
 // After an oat::os function returns an error, this is the system's message
-// for it. The Error code is oat's reading of the situation (a guess on sdl3,
-// which reports failures as text only; the mapped errno on posix); this text
-// is what actually happened. Per thread, and valid until the calling thread's
+// for it. The Error code is chosen by oat (a guess on sdl3, which reports
+// failures as text only; the mapped errno on posix); this text comes from the
+// system. Per thread, and valid until the calling thread's
 // next oat::os call.
 Str last_error_text();
 

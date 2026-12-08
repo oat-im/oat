@@ -7,9 +7,9 @@ name: docs
 # documentation-only changes, so this is the only workflow they start.
 #
 # The site keeps the guides of every release: library.oat.im/latest/ is main,
-# and library.oat.im/v0.2.4/ is that release and does not change again.
-# tools/site/archive.py puts the tree together and says how a release gets its
-# folder. Pages publishes one tree and forgets the last, so the release folders
+# and library.oat.im/vX.Y.Z/ is release X.Y.Z and does not change again.
+# tools/site/archive.py puts the tree together and documents how a release gets
+# its folder. Pages keeps only the tree it last published, so the release folders
 # are kept in the gh-pages branch, which only this workflow writes.
 #
 # A release tag starts a run too, but that run publishes nothing itself: the

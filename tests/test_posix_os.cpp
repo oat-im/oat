@@ -38,7 +38,8 @@ TEST(posix_semaphore_destroyed_by_waiter) {
 }
 
 // Found in review: macOS refuses a name of 64 bytes or more, so a long name
-// left the thread unnamed there. Both systems now get as much as they take.
+// left the thread unnamed there. Each system gets as much of the name as it
+// accepts.
 TEST(posix_thread_long_name_is_cut) {
   // 69 bytes; U+00E9 straddles byte 15 and U+20AC byte 63.
   std::string name = "worker-thread-\xc3\xa9" + std::string(46, 'x') + "\xe2\x82\xac" + "tail";

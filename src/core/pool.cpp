@@ -40,7 +40,7 @@ void pool_remove(PoolRaw* p, u32 index) {
   u32 slot = index % POOL_CHUNK_SLOTS;
   OAT_ASSERT(chunk->live & (u64{1} << slot));
   chunk->live &= ~(u64{1} << slot);
-  // Bumping the generation is what makes outstanding handles stale. Skip 0,
+  // Bumping the generation makes outstanding handles stale. Skip 0,
   // which is reserved for the null handle.
   if (++chunk->generation[slot] == 0) chunk->generation[slot] = 1;
   chunk->next_free[slot] = p->free_head;

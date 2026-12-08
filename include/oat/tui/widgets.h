@@ -118,7 +118,7 @@ struct SparklineData {
 };
 
 // In eighths, a full cell is a reversed space and only the top of a column is
-// a block glyph (charts.h says why).
+// a block glyph (see charts.h for why).
 void draw_sparkline(Buffer& buf, Rect area, const SparklineData& spark);
 
 } // namespace oat::tui

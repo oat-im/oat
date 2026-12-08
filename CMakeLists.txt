@@ -12,7 +12,7 @@ option(OAT_BUILD_OS    "Build oat_os, the sdl3 OS backend (needs SDL3)" ON)
 option(OAT_BUILD_POSIX "Build oat_posix, the headless POSIX OS backend (Linux and macOS)" OFF)
 option(OAT_BUILD_TUI   "Build oat_tui, the terminal UI" OFF)
 option(OAT_BUILD_MATH  "Build oat_math, signal processing (the Fourier transform, windows, spectra)" OFF)
-option(OAT_SIMD       "Use NEON or SSE2 in oat_math where there is one; OFF builds the plain C++ kernels only" ON)
+option(OAT_SIMD       "Use NEON, SSE2, AVX2 or AVX-512 in oat_math, whichever the processor has; OFF builds the plain C++ kernels only" ON)
 option(OAT_BUILD_NET   "Build oat_net (needs SDL3_net and the sdl3 backend)" OFF)
 option(OAT_INSTALL "Generate install rules and the oat CMake package" ${PROJECT_IS_TOP_LEVEL})
 option(OAT_BUILD_TESTS "Build the oat tests" ${PROJECT_IS_TOP_LEVEL})
@@ -70,7 +70,7 @@ function(oat_internal_library target name)
 endfunction()
 
 # A program links exactly one OS backend. Both define the same oat::os
-# symbols; this makes CMake say so before the linker does.
+# symbols; this makes CMake report the conflict before the linker does.
 function(oat_internal_os_backend target name)
   set_target_properties(${target} PROPERTIES INTERFACE_OAT_OS_BACKEND ${name})
   set_property(TARGET ${target} APPEND PROPERTY COMPATIBLE_INTERFACE_STRING OAT_OS_BACKEND)
@@ -187,7 +187,7 @@ if(OAT_BUILD_TESTS)
   oat_internal_warnings(oat_tests)
   add_test(NAME oat_tests COMMAND oat_tests)
 
-  # The OS tests are the behavioural spec for every backend: the same sources
+  # The OS tests check the behaviour every backend must have: the same sources
   # are built once against each. <tests> and its <peer> link <backend>.
   function(oat_internal_os_tests tests peer backend)
     add_executable(${tests}
@@ -275,7 +275,7 @@ if(OAT_BUILD_TESTS)
 
   include(tests/compile_fail/compile_fail.cmake)
 
-  # The lint itself is tested: one directory it must accept, six it must reject.
+  # Tests of the lint: a directory it must accept, and directories it must reject.
   add_test(NAME oat_lint_accepts_good
     COMMAND ${CMAKE_COMMAND} -DOAT_LINT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/lint_cases/good
             -P ${OAT_LINT_SCRIPT})
@@ -296,8 +296,8 @@ if(OAT_BUILD_EXAMPLES)
     add_subdirectory(examples/sdr)
   endif()
 
-  # tui::Application on a pseudo-terminal: it draws, quits and gives the
-  # terminal back, also when killed.
+  # tui::Application on a pseudo-terminal: it draws, quits and restores the
+  # terminal, also when killed.
   find_package(Python3 COMPONENTS Interpreter)
   if(OAT_BUILD_TESTS AND UNIX AND Python3_FOUND)
     foreach(example oat_tui_dashboard oat_sdr)

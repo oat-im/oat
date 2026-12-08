@@ -2,11 +2,11 @@
 
 Pick the container that fits the job: what each one is for, what its operations cost, and what moves when it changes.
 
-oat has eleven containers and no more. This chapter is the map: it does not teach any of them in depth, it tells you which chapter to read. It assumes you know what an `Allocator` is and why growing calls take one, from [Memory is an argument](../2-thinking/01-memory-is-an-argument.md).
+This chapter says which of oat's containers to use and which chapter covers it; it does not teach them. It assumes you know what an `Allocator` is and why growing calls take one, from [Allocators](../2-thinking/01-allocators.md).
 
 ## Start from what you have
 
-![A chart from four questions to the types that answer them. A list of things leads to Array, FixedArray and RingBuffer; finding by key leads to Map, Set and BitSet; things that others refer to lead to Pool with Handle and to IntrusiveList; text leads to Str, StrBuf and StrTable with Sym.](../../images/guide/core-choose.svg "Four questions cover nearly every case. When two answers fit, take the one higher up: it is the plainer one.")
+![A chart from four questions to the types that answer them. A list of things leads to Array, FixedArray and RingBuffer; finding by key leads to Map, Set and BitSet; things that others refer to lead to Pool with Handle and to IntrusiveList; text leads to Str, StrBuf and StrTable with Sym.](../../images/guide/core-choose.svg "Four questions cover nearly every case. When two answers fit, take the one higher up.")
 
 The same chart as a table, with the chapter that covers each:
 
@@ -97,9 +97,7 @@ Sym                     4 bytes
 StrTable              112 bytes
 ```
 
-Two things follow from those numbers.
-
-The growable ones (`Array`, `RingBuffer`, `BitSet`, `Map`, `Set`, `Pool`, `StrBuf`) hold a pointer and some counts. The elements are in a block that an allocator handed out. Copying the struct copies the pointer, not the elements, and nothing frees the block for you: [Plain data that moves](../2-thinking/03-plain-data.md) covers both.
+The growable ones (`Array`, `RingBuffer`, `BitSet`, `Map`, `Set`, `Pool`, `StrBuf`) hold a pointer and some counts. The elements are in a block that an allocator handed out. Copying the struct copies the pointer, not the elements, and nothing frees the block for you: [Plain-data containers](../2-thinking/03-plain-data.md) covers both.
 
 The two `Fixed` ones hold their elements inside themselves: eight `u32` and a length make 36 bytes. They need no allocator and no `free`, they can be a field of another struct or a local variable, and copying one copies its elements.
 
@@ -122,7 +120,7 @@ A growing call on `Array`, `Map`, `BitSet` or `StrBuf` now and then has to move 
 
 ## What moves
 
-What moves decides more designs than speed does. A pointer or reference to an element is only good while the element stays where it is.
+A pointer or reference to an element is only good while the element stays where it is.
 
 | Container | An element moves when | So keep |
 | --- | --- | --- |
@@ -133,11 +131,11 @@ What moves decides more designs than speed does. A pointer or reference to an el
 | `Pool` | Never while it is live. | A `Handle`, or a pointer for as long as you know it is live. |
 | `StrTable` | Never, until `destroy`. | The `Sym`, or the `Str` it gave you. |
 
-[Indices, not pointers](../2-thinking/04-indices-not-pointers.md) shows the bug that the middle column causes and the habits in the right-hand column that prevent it.
+[Indices and handles](../2-thinking/04-indices-and-handles.md) shows the bug that the middle column causes and the habits in the right-hand column that prevent it.
 
 ## Two together
 
-One container often is not the answer; two small ones are. The example program in [`examples/consumer`](../../../examples/consumer) keeps an inventory as an `Array` of items, which gives it an order and a fast walk, and a `Map` from an item's name to its position in that array, which gives it a fast lookup:
+Some data needs two containers. The example program in [`examples/consumer`](../../../examples/consumer) keeps an inventory as an `Array` of items, which gives it an order and a fast walk, and a `Map` from an item's name to its position in that array, which gives it a fast lookup:
 
 ```cpp decl
 struct Item {

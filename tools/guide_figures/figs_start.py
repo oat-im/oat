@@ -25,18 +25,18 @@ def hello_memory():
     f = Figure("hello-memory", 960, 540, "The hello program's memory: the array squares is three fields on the stack "
                "that point at eight slots on the heap, which the five pushes fill one by one; the string line "
                "points at a block of its own")
-    f.add(f.text(40, 54, "Where the squares live", 26, weight=700),
+    f.add(f.text(40, 54, "Where the squares are stored", 26, weight=700),
           f.text(40, 104, "the stack: main()'s variables", 16, "tx2"),
-          f.text(400, 104, "the heap: blocks that h handed out", 16, "tx2"))
+          f.text(400, 104, "the heap: blocks allocated from h", 16, "tx2"))
     squares = [1, 4, 9, 16, 25]
     text = list("1 4 9 16 25 ")
     plan = [  # (elements pushed, text built, the statement, the sentence)
         (0, False, "Array<u32> squares;", "Before the loop, squares is 16 bytes of zeros. Nothing is on the heap."),
-        (1, False, "squares.push(1, h);", "The first push finds no room, so the array asks h for a block of 8 slots."),
+        (1, False, "squares.push(1, h);", "The first push has no room, so the array allocates a block of 8 slots from h."),
         (2, False, "squares.push(4, h);", "The second finds a free slot. Nothing is allocated: only len changes."),
         (3, False, "squares.push(9, h);", "Each push copies its value into the next slot, 4 bytes along."),
         (4, False, "squares.push(16, h);", "The h is still passed: any push may be the one that needs more room."),
-        (5, False, "squares.push(25, h);", "Five pushes, one allocation. len is 5 and cap is 8: three slots to spare."),
+        (5, False, "squares.push(25, h);", "After five pushes there has been one allocation. len is 5 and cap is 8."),
         (5, True, 'line.appendf(h, "%u ", n);', "appendf builds the text in a block of its own and ends it with a 0 byte."),
     ]
     frames = []
@@ -71,10 +71,10 @@ def hello_memory():
 
 
 def libraries():
-    f = Figure("start-libraries", 960, 480, "The six oat libraries: oat::core is the foundation and needs nothing; "
-               "oat::tui, oat::math and the two OS backends oat::sdl3 and oat::posix stand on it, and a program "
-               "links one backend; oat::net stands on oat::sdl3")
-    f.add(f.text(40, 54, "Six libraries, one foundation", 26, weight=700))
+    f = Figure("start-libraries", 960, 480, "The oat libraries: oat::core needs nothing; "
+               "oat::tui, oat::math and the two OS backends oat::sdl3 and oat::posix depend on it, and a program "
+               "links one backend; oat::net depends on oat::sdl3")
+    f.add(f.text(40, 54, "The libraries and what they need", 26, weight=700))
     core = f.box(40, 362, 880, 84, "oat::core", "honey", font="mono",
                  sub="arrays, maps, strings, pools, arenas, sorting: needs nothing but a compiler")
     tui = f.box(40, 214, 186, 76, "oat::tui", "berry", sub="terminal UI", font="mono")
@@ -90,14 +90,14 @@ def libraries():
     for box in (tui, math, sdl3, posix):
         f.add(f.arrow(box.mx, box.bottom + 6, box.mx, core.top - 4, "tx2"))
     f.add(f.arrow(net.mx, net.bottom + 6, net.mx, sdl3.top - 4, "tx2"),
-          f.text(tui.mx + 14, 334, "stands on", 16, "tx2"))
+          f.text(tui.mx + 14, 334, "depends on", 16, "tx2"))
     return f
 
 
 def toolchain():
     f = Figure("start-toolchain", 960, 462, "The four tools: CMake reads CMakeLists.txt and has Git download oat, "
                "the build tool runs the compiler on each source file, and the result is the program")
-    f.add(f.text(40, 54, "Four tools, two commands", 26, weight=700))
+    f.add(f.text(40, 54, "The tools of a build", 26, weight=700))
     steps = [
         ("cmake -S . -B build", "CMake reads CMakeLists.txt, has Git download oat, and writes a plan into build/."),
         ("cmake --build build", "The build tool follows the plan: it runs the compiler once for each source file."),

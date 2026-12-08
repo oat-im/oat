@@ -40,7 +40,7 @@ A piece that got no room is a `Rect` with `w` or `h` of 0. Drawing into it draws
 
 Two more details. A fifth argument puts a gap between neighbours: `split(area, dir, parts, out, 1)` leaves one empty cell between each pair, and percentages are then taken of the space without the gaps. And when a division leaves a remainder, the earliest pieces get the extra cells: three `fill()` pieces in 20 columns are 7, 7 and 6 wide.
 
-## A layout is a function
+## Put the layout in one function
 
 A real screen is splits inside splits: rows first, then columns inside one of the rows. Put all of it in one function that takes the window size and returns a struct of named rectangles:
 
@@ -190,7 +190,7 @@ The mouse needs `{.mouse = true}` in the call to `open`; [Keys, mouse and messag
 
 When the user resizes the window, the next message is a `Resize` with the new `cols` and `rows`. The buffers have been resized already. All the program has to do is remember the size in its model, which it does in the first lines of `update`. The first size comes from `app.cols` and `app.rows` after `open`.
 
-Here is the same program in two smaller windows. No code knows about the first size; the constraints did the work.
+Here is the same program in two smaller windows. Nothing in the code assumes a window size: `split` recomputes the panes from the constraints.
 
 ![Two smaller windows. At 44 by 11 cells the five panes are still there: the menu is 12 columns wide, orders 31 by 6 and sales 31 by 2. At 34 by 11 the window shows only the centred words "Make the window larger".](../../images/guide/tui-layout-sizes.svg "Left, 44 by 11: the percentages and the fills gave way, the fixed rows did not. Right, 34 by 11: under the minimum of 40 columns.")
 

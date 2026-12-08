@@ -28,9 +28,9 @@ struct Fft {
   u32* swaps = nullptr;
   u32 swap_count = 0;
   u32 n = 0;
-  // How many f32 the kernels work on at a time: what simd_lanes() said when
+  // How many f32 the kernels work on at a time: what simd_lanes() returned when
   // the Fft was created. Lower it to run narrower kernels (0 is the plain C++
-  // ones): the same results, slower. For telling them apart when something
+  // ones): the same results to within rounding, slower. For telling them apart when something
   // looks wrong.
   u32 lanes = 0;
 

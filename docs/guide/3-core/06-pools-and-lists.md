@@ -2,7 +2,7 @@
 
 Keep objects that come and go in a `Pool`, refer to them with `Handle`s that know when their object is gone, and order them with an `IntrusiveList`.
 
-All three types are in [`oat/pool.h`](../../../include/oat/pool.h). They answer a problem an `Array` cannot: objects that are created and removed all the time while other objects hold on to them. This chapter assumes [Indices, not pointers](../2-thinking/04-indices-not-pointers.md).
+All three types are in [`oat/pool.h`](../../../include/oat/pool.h). They cover a case an `Array` does not: objects that are created and removed all the time while other objects hold on to them. This chapter assumes [Indices and handles](../2-thinking/04-indices-and-handles.md).
 
 ## The problem
 
@@ -111,15 +111,15 @@ ghost takes slot 1, generation 2
 bat is still at slot 0, hp 10
 ```
 
-The last `fly` is the one that matters. The ghost is in slot 1, exactly where the slime was, and the missile's handle still says slot 1. With a plain index the missile would have hit the ghost. With a handle, `get` returns `nullptr`.
+At the last `fly`, the ghost is in slot 1, exactly where the slime was, and the missile's handle still says slot 1. With a plain index the missile would have hit the ghost. With a handle, `get` returns `nullptr`.
 
-## How a handle knows
+## Generations
 
 ![A pool with three slots. Slot 1 holds the slime at generation 1, and a missile's handle says slot 1, generation 1, so get() finds it. Removing the slime raises the slot's generation to 2, and the handle no longer matches. A ghost added later takes slot 1 at generation 2: its own handle matches, the missile's old handle still does not.](../../images/guide/core-pool-generation.svg "Every slot counts how many times it has been emptied. A handle resolves only while its count matches the slot's.")
 
 A `Handle<T>` is two `u32`: the slot's `index` and a `generation`. Every slot of the pool has a generation of its own, which starts at 1 and goes up by one each time the slot is emptied. `get(handle)` compares the two, and returns the element only if they match. A slot would have to be emptied four billion times before one of its numbers came round again.
 
-The pool keeps its slots in chunks of 64, each chunk a separate block of memory. Adding a 65th element allocates a second chunk and leaves the first where it was. That is why an element's address never changes while it is live, and why a `Pool` can hold things that an `IntrusiveList` or any other pointer refers to.
+The pool keeps its slots in chunks, each chunk a separate block of memory. When every chunk is full, adding an element allocates another chunk and leaves the others where they were. That is why an element's address never changes while it is live, and why a `Pool` can hold things that an `IntrusiveList` or any other pointer refers to.
 
 ## The calls
 
@@ -138,9 +138,9 @@ The pool keeps its slots in chunks of 64, each chunk a separate block of memory.
 
 **Store handles, fetch pointers.** A struct that refers to a pool element keeps the `Handle`, as `Missile` does. A handle is 8 bytes of plain data: it can be copied, put in an `Array`, used as a `Map` key or written into another pool's elements. When you need the element, call `get` and test the result. Use the pointer for the work at hand and do not keep it in a struct.
 
-**`get` every time.** The check is a comparison of two numbers. Do not cache the pointer across frames to save it: the cache is the dangling pointer the pool exists to prevent.
+**`get` every time.** The check is a comparison of two numbers. Do not cache the pointer across frames to save it: once the element is removed, a cached pointer leads to an empty slot or to whatever is added there next.
 
-**Not null does not mean live.** `is_null()` is `true` only for a handle that never referred to anything. The missile's handle is not null after the slime dies; it is stale. The question "is my target still there" is `pool.get(handle) != nullptr`.
+**A handle that is not null can still be stale.** `is_null()` is `true` only for a handle that never referred to anything. The missile's handle is not null after the slime dies; it is stale. The question "is my target still there" is `pool.get(handle) != nullptr`.
 
 **Removing in a loop is safe; adding is not.** The first program removes dead enemies while walking the pool. Adding during a walk is not allowed: collect the new elements in an `Array` and add them when the walk is over.
 
@@ -148,7 +148,7 @@ The pool keeps its slots in chunks of 64, each chunk a separate block of memory.
 
 **One pool per handle.** A `Handle<Enemy>` from one pool can be passed to another `Pool<Enemy>`, and may resolve there to an unrelated enemy. Nothing detects it. If you have two pools of one type, wrap their handles in two different structs.
 
-## IntrusiveList: an order with no memory of its own
+## IntrusiveList: ordering pool elements without allocating
 
 A pool walks its elements in slot order, which is no order you chose. An `IntrusiveList` puts pool elements in a sequence, or marks some of them as members of a group, and allocates nothing: the links are two pointers stored inside each element.
 

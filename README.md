@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-b6a282)](LICENSE)
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-2d2d1f)](docs/testing.md#status)
 
-**oat** is a fast-compiling, game-ready replacement for the parts of the C++ standard library a game uses: containers, memory, strings, files, threads, a terminal UI and signal math, on Linux, macOS and Windows.
+**oat** is a C++ library that replaces the parts of the standard library a game uses: containers, memory, strings, files, threads, a terminal UI and signal math, on Linux, macOS and Windows.
 
 - [Design goals](#design-goals)
 - [A quick look](#a-quick-look)
@@ -28,11 +28,11 @@
 
 ## Design goals
 
-- **Builds fast.** Templates are thin typed wrappers. Growth, rehashing and formatting live in non-template code that compiles once.
-- **Fast in a debug build.** The library is optimized even when your game is not, so pushing to an array or inserting into a map at `-O0` is several times faster than `std`.
-- **Says where memory comes from.** An `Allocator` is passed to the calls that can grow. Containers are plain structs that never run destructors, and elements move with `memcpy`.
-- **Errors are values.** No exceptions and no RTTI. Functions that can fail return `Result<T>`.
-- **Small pieces.** Each library is a static library with one umbrella header. No SDL or system header is ever included from an oat header.
+- **Compile time.** Templates are thin typed wrappers. Growth, rehashing and formatting are in non-template code that compiles once.
+- **Debug builds.** The library is optimized even when your game is not, so pushing to an array or inserting into a map at `-O0` is several times faster than `std`.
+- **Allocation.** An `Allocator` is passed to the calls that can grow. Containers are plain structs that never run destructors, and elements move with `memcpy`.
+- **Errors.** No exceptions and no RTTI. Functions that can fail return `Result<T>`.
+- **Libraries and headers.** Each library is a static library with one umbrella header. No SDL or system header is ever included from an oat header.
 
 oat is not a drop-in for `std`. Types must be relocatable, containers are freed by a call and not by a destructor, and nothing holds a pointer across growth. The rules are in [PRECONDITIONS.md](PRECONDITIONS.md).
 
@@ -63,7 +63,7 @@ if (!file) return err(file.error());
 frame.reset();                        // everything from `temp` is gone
 ```
 
-oat is built on a handful of standard types under its own names: `Result<T>` is `std::expected<T, Error>`, `Option<T>` is `std::optional<T>`, `Str` is `std::string_view`, `Span<T>` is `std::span<T>`. Project code uses the oat names, and a lint that ships with the library rejects any `std::`.
+oat uses a few standard types under its own names: `Result<T>` is `std::expected<T, Error>`, `Option<T>` is `std::optional<T>`, `Str` is `std::string_view`, `Span<T>` is `std::span<T>`. Project code uses the oat names, and a lint that ships with the library rejects any `std::`.
 
 ## Libraries
 
@@ -76,7 +76,7 @@ oat is built on a handful of standard types under its own names: `Result<T>` is 
 | signal math | `oat::math` | core | a Fourier transform on NEON, SSE2, AVX2 or AVX-512, windows, spectra and bands |
 | networking | `oat::net` | SDL3_net | TCP and UDP sockets and address resolution for the `sdl3` backend |
 
-A program links exactly one OS backend. Code written above `<oat/os.h>` compiles unchanged against either.
+A program links exactly one OS backend. Code that uses `<oat/os.h>` compiles unchanged against either.
 
 ## Integration
 
@@ -191,7 +191,7 @@ while (app.wait()) {
 app.close();
 ```
 
-`open` takes the terminal (raw mode, the alternate screen, what it can draw) and `close`, a failed assert, `exit` or a signal gives it back. Under `Application` everything is bytes in and bytes out through a `Sink`, so the same `update` and `view` run over an SSH channel or in a test.
+`open` switches the terminal to raw mode and the alternate screen and detects what it can draw; `close`, a failed assert, `exit` or a signal restores it. Below `Application`, output goes to a `Sink` and input is passed in as bytes, so the same `update` and `view` run over an SSH channel or in a test.
 
 Charts are drawn from spans of `f32`, which is what `oat::math` produces:
 
@@ -208,14 +208,14 @@ tui::draw_spectrum(frame, area, spec);
 
 There are bar, line, area and dot charts, a waveform, a spectrum analyzer, a waterfall heatmap, an eye diagram, a histogram and candles.
 
-[`examples/sdr`](examples/sdr) is the receiver display, one file, and [`examples/tui_dashboard`](examples/tui_dashboard) the dashboard with images.
+[`examples/sdr`](examples/sdr) is the receiver display, in one file, and [`examples/tui_dashboard`](examples/tui_dashboard) the dashboard with images.
 
 ## Testing
 
 - Unit tests for every library; containers are checked against a brute-force model under random operations.
 - The OS tests are the specification for a backend: the same sources are linked against `sdl3` and against `posix`.
 - ASan and UBSan over every test executable, TSan over the threaded ones.
-- Seven libFuzzer harnesses for everything that reads bytes from outside the process.
+- libFuzzer harnesses for the code that reads bytes from outside the process.
 - Every static-assert rule has a file that must fail to compile.
 - CI builds warning-free with GCC, Clang, Apple Clang and MSVC, and gates on compile time.
 
@@ -236,7 +236,7 @@ The exception and RTTI flags are `PUBLIC`, so everything that links oat builds t
 
 ## Documentation
 
-- [Guides](docs/guide/README.md): learn oat from an empty folder, one short chapter at a time. Also at [library.oat.im](https://library.oat.im).
+- [Guides](docs/guide/README.md): chapters that start from an empty folder. Also at [library.oat.im](https://library.oat.im).
 - [Reference](docs/reference.md): what each header holds, the standard types under oat's names, build options, debugger visualizers.
 - [Preconditions](PRECONDITIONS.md): the rules every type and call site must follow.
 - [Measurements](docs/benchmarks.md): compile time, containers, the Fourier transform.

@@ -29,7 +29,7 @@ static u32 dylib_process_id() {
 
 // Removes "<stem>.live-*<ext>" files in the library's directory that this
 // process did not create and that are older than `stale_after_ns`: what a
-// crashed run left behind. The age limit is what keeps this from touching a
+// crashed run left behind. The age limit keeps this from touching a
 // copy another process made a moment ago and is about to load.
 static void dylib_sweep_stale_copies(Str path, Str own_marker, u64 stale_after_ns) {
   i64 newest_stale = wall_clock() - static_cast<i64>(stale_after_ns);

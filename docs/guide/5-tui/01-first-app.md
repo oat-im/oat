@@ -1,6 +1,6 @@
 # Your first terminal app
 
-Take over the terminal, run a loop of messages and draw a counter that reacts to keys: the shape every `oat::tui` program has.
+Take over the terminal, run a loop of messages and draw a counter that reacts to keys, in the structure every `oat::tui` program uses.
 
 `oat::tui` is oat's library for programs that fill the terminal window: dashboards, tools, games. This chapter builds the smallest one and explains every line. It assumes you have built [your first project](../1-start/03-first-project.md); nothing else from the other guides is needed yet.
 
@@ -128,7 +128,7 @@ These are ordinary functions that you write and that your own loop calls. The li
 
 ![A loop of five boxes: the terminal sends bytes, the application turns them into a message, update changes the model, view draws a frame from the model, and the renderer sends the difference back to the terminal.](../../images/guide/tui-loop.svg "One trip round the loop for one key press.")
 
-Keeping the three apart pays off quickly:
+Why keep the three apart:
 
 - The screen cannot get out of step with the data, because every frame is drawn from the model and from nothing else.
 - `update` can be called from a test with a made-up message, and `view` can draw into a buffer that no terminal ever sees. [The last chapter](08-beyond-the-console.md) does both.
@@ -157,13 +157,13 @@ $ ./build/tui-counter < /dev/null
 oat: stdin and stdout must be a terminal
 ```
 
-While `wait` sleeps the program uses no processor time. A program with no ticks wakes only for input.
+While `wait` sleeps the program uses no processor time. Without ticks, it wakes for input, a resize or a signal.
 
 ## Ticks
 
 `{.tick_ns = 500'000'000}` in the call to `open` asks for a `Tick` message every 500 million nanoseconds, twice a second. That is what makes the count rise on its own after you press space. Leave `tick_ns` out and no `Tick` ever arrives.
 
-A tick is a message like any other, so time passes through `update` and nowhere else. `msg.tick.now_ns` holds the time of the tick, for animations that need to know how much time went by.
+A tick is a message like any other, so changes over time also happen only in `update`. `msg.tick.now_ns` holds the time of the tick, for animations that need to know how much time went by.
 
 ## Keys that would have ended the program
 

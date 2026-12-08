@@ -233,7 +233,8 @@ TEST(os_dylib_two_processes_reload_one_library) {
 }
 
 TEST(os_hot_reload_signal) {
-  // dylib plus a modification time is all hot reload needs.
+  // Hot reload watches the library's modification time, so path_info must
+  // report one for the plugin.
   Result<os::PathInfo> info = os::path_info(OAT_TEST_PLUGIN_PATH);
   CHECK(info && info->kind == os::PathKind::File && info->size > 0 && info->modified_ns > 0);
 }

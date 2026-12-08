@@ -5,7 +5,7 @@ Connect, listen and send datagrams from a program on the `sdl3` backend, without
 `oat::net` is the network library for programs that use SDL3: games, tools, anything that must also run on Windows. It is a thin layer over SDL3_net and stops at sockets. Reliability, ordering, encryption and game state belong to whatever you build on top. This chapter assumes [Threads and jobs](03-threads-and-jobs.md).
 
 > [!NOTE]
-> The code in this chapter is compiled by the guides' checker like every other sample, but not run: the machine that checks the guides has no SDL3. The behaviour described is what [`<oat/net.h>`](../../../include/oat/net.h) documents and oat's own tests exercise.
+> The code in this chapter is compiled by the guides' checker like every other sample, but not run. The behaviour described is what [`<oat/net.h>`](../../../include/oat/net.h) documents.
 
 ## Setting it up
 
@@ -23,7 +23,7 @@ add_executable(game src/main.cpp)
 oat_use(game os net LINT src)
 ```
 
-SDL3_net builds the same way as SDL3 in [Choosing a backend](01-backends.md), from `https://github.com/libsdl-org/SDL_net.git` at the same tag, `release-3.2.0`, and into the same prefix. Add `-DCMAKE_PREFIX_PATH=$HOME/sdl3` to its first `cmake` line so that it finds SDL3. Start the library after the OS layer:
+SDL3_net builds the same way as SDL3 in [Choosing a backend](01-backends.md), from `https://github.com/libsdl-org/SDL_net.git` at a release tag, and into the same prefix. Add `-DCMAKE_PREFIX_PATH=$HOME/sdl3` to its first `cmake` line so that it finds SDL3. Start the library after the OS layer:
 
 ```cpp decl
 static Result<void> start_network() {
@@ -33,11 +33,11 @@ static Result<void> start_network() {
 }
 ```
 
-## Nothing waits
+## Most calls return at once
 
-A game has about sixteen milliseconds for a frame, and a network call that waits for the other side can take seconds. So every call here returns at once, and "not yet" is an ordinary answer: `Error::WouldBlock`. You try again next frame.
+A game has about sixteen milliseconds for a frame, and a network call that waits for the other side can take seconds. So most calls here return at once, and "not yet" is an ordinary answer: `Error::WouldBlock`. You try again next frame.
 
-Three calls are the exceptions, and each takes a timeout in milliseconds: `resolve`, `TcpStream::drain` and `wait_for_input`.
+The exceptions are `resolve`, `TcpStream::drain` and `wait_for_input`, and each takes a timeout in milliseconds.
 
 ## Addresses
 
@@ -104,11 +104,9 @@ static bool client_frame(Client& c) {
 
 `write` never blocks and never leaves part of what you gave it for you to send again. It hands the system as much as the system will take at once, and what is left goes into a queue inside the stream.
 
-Nothing sends that queue in the background. SDL3_net `release-3.2.0`, the version oat's CI builds, sends it a piece at a time inside your later calls on the stream: `write`, `read`, `pending_writes`, `drain`, and `wait_for_input` with the stream in its list. That is read from SDL3_net's source; `<oat/net.h>` does not spell it out. A program that reads every stream once a frame, as `client_frame` does, keeps the queue moving without doing anything more.
+Nothing sends that queue in the background. SDL3_net sends it a piece at a time inside your later calls on the stream: `write`, `read`, `pending_writes`, `drain`, and `wait_for_input` with the stream in its list. That is how SDL3_net's source does it; `<oat/net.h>` does not promise it. A program that reads every stream once a frame, as `client_frame` does, keeps the queue moving without doing anything more.
 
-![A stream's queue between your program and the network. write hands bytes to the stream and returns at once; the bytes that have not gone yet wait in the queue and leave as the other side reads. With a slow reader the queue grows without limit, so check pending_writes. close throws the queue away, so call drain first.](../../images/guide/os-net-queue.svg "`write` never waits: what cannot go yet is queued. `pending_writes()` is how full the queue is; `close()` empties it into nowhere.")
-
-Two things follow, and both are yours to handle.
+![A stream's queue between your program and the network. write hands bytes to the stream and returns at once; the bytes that have not gone yet wait in the queue and leave as the other side reads. With a slow reader the queue grows without limit, so check pending_writes. close throws the queue away, so call drain first.](../../images/guide/os-net-queue.svg "`write` never waits: what cannot go yet is queued. `pending_writes()` is how full the queue is; `close()` discards it.")
 
 **The queue has no limit.** If a client reads more slowly than you write, everything you write piles up in memory. `pending_writes()` is the number of bytes still queued. Look at it before sending more:
 

@@ -14,8 +14,8 @@ It links `oat` and `oat_tui` only, no OS backend.
   `view(model, frame)` draws and never changes the model. `layout()` is shared
   by both, so mouse hits in `update` agree with what `view` drew. The tiles are
   16x16 pixel art generated in code.
-- `main.cpp`: the loop over `tui::Application`. Once the terminal has said
-  what it can draw (`app.ready`) the tiles are registered with `add_image`.
+- `main.cpp`: the loop over `tui::Application`. Once detection has finished
+  (`app.ready`) the tiles are registered with `add_image`.
   Before each frame, `sync_scene` turns the model's map into `place` /
   `move_placement` / `set_placement_image` / `remove_placement` calls, and
   `sync_graphics` applies a change of graphics mode.
@@ -74,8 +74,8 @@ the map is never erased by a tile, that `g` to half blocks and back leaves no
 stale pixels, and that non-ASCII keys (é, €, an emoji) appear correctly in
 the log, as does a paste.
 
-**xterm.js with the image addon.** It answers for Sixel and also has
-alpha-quality Kitty support; if Kitty is chosen and looks wrong, `g` cycles to
+**xterm.js with the image addon.** It reports Sixel and also accepts
+Kitty graphics; if Kitty is chosen and looks wrong, `g` cycles to
 Sixel.
 
 **`--graphics=none`, or a terminal without graphics.** The map is drawn as

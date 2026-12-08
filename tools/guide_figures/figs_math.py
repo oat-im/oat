@@ -178,7 +178,7 @@ def wave_spectrum():
     ]
     sentences = ["A recording is a row of numbers. Each dot is one sample of the wave.",
                  "This wave is two tones added together: a loud slow one and a quiet fast one.",
-                 "The spectrum takes the sum apart: one bar per tone, standing at its frequency."]
+                 "The spectrum separates the sum: one bar per tone, drawn at its frequency."]
     items += [(caption(f, 580, i + 1, s), i, i + 1) for i, s in enumerate(sentences)]
     f.add(f.timeline(items, seconds, 3), f.pearls(960 - 30 - 36, 618 - 26, 3, seconds))
     return f
@@ -193,7 +193,7 @@ def leakage():
 
     # The idea, drawn with a buffer of 2.64 cycles so that the join can be seen.
     mid, scale, tile, cycles = 188, 40, (right - left) / 3, 2.64
-    f.add(f.text(left, 96, "the idea: the transform sees the buffer as a loop", 16, "tx2"),
+    f.add(f.text(left, 96, "the idea: the transform treats the buffer as a loop", 16, "tx2"),
           plot_area(f, left - 20, 108, right - left + 40, 130),
           line(f, left, mid, right, mid, "tx3", 1.5))
     for t in (1, 2):
@@ -247,7 +247,7 @@ def leakage():
     none = trace("none")
     hann = trace("hann")
     under = (path(f, none, "berry", 2.5)
-             + f.note(quiet_x + 36, 340, 250, ["0.003 at 656 Hz is in here,", "lost in the loud tone's leak."], "berry",
+             + f.note(quiet_x + 36, 340, 250, ["0.003 at 656 Hz is in here,", "below the loud tone's leak."], "berry",
                       title="The quiet tone", tail="left"))
     clear = (path(f, none, "berry", 2, opacity=0.4, dashed=True) + path(f, hann, "matcha", 2.5)
              + f.note(quiet_x + 36, 394, 250, ["Almost 40 dB clear of the", "leak around it."], "matcha",
@@ -255,7 +255,7 @@ def leakage():
     chips = [f.chip(0, 32, "Window::None", "berry"), f.chip(0, 32, "Window::Hann", "matcha")]
     chips = [f.group(c, transform=f"translate({n(920 - c.w)},0)") for c in chips]
     items = [(plain + under + chips[0], 0, 1), (faded + clear + chips[1], 1, 2)]
-    sentences = ["No window: the loop does not close, and the loud tone's leak buries the quiet one.",
+    sentences = ["No window: the loop does not close, and the loud tone's leak hides the quiet one.",
                  "A Hann window fades both ends to zero: the leak falls away steeply."]
     items += [(caption(f, 674, i + 1, s), i, i + 1) for i, s in enumerate(sentences)]
     f.add(f.timeline(items, seconds, 2), f.pearls(960 - 30 - 18, 712 - 26, 2, seconds))
@@ -265,7 +265,7 @@ def leakage():
 def decibel_levels():
     f = Figure("math-decibels", 960, 440, "Four magnitudes, each a tenth of the one before: on a plain scale only "
                "two can be seen, as levels they are evenly spaced")
-    f.add(f.text(40, 54, "Decibels make quiet things visible", 26, weight=700))
+    f.add(f.text(40, 54, "Quiet values on a decibel scale", 26, weight=700))
     mags = [1.0, 0.1, 0.01, 0.001]
     labels = ["1", "0.1", "0.01", "0.001"]
     base, height = 350, 210
@@ -297,7 +297,7 @@ def iq_circle():
     f = Figure("math-iq-circle", 960, 450, "An IQ sample is a point; a tone is the point going round a circle, and "
                "I and Q are its horizontal and vertical positions over time")
     seconds, steps = 6.0, 48
-    f.add(f.text(40, 54, "A tone is a point going round", 26, weight=700))
+    f.add(f.text(40, 54, "A tone as a point on a circle", 26, weight=700))
     cx, cy, r = 210, 248, 112
     f.add(line(f, cx - 150, cy, cx + 150, cy, "tx3", 1.5), line(f, cx, cy - 150, cx, cy + 150, "tx3", 1.5),
           f.text(cx + 158, cy + 6, "I", 18, "peach", "mono", 700), f.text(cx - 5, cy - 158, "Q", 18, "sky", "mono", 700),
@@ -369,21 +369,21 @@ def iq_order():
 
 
 def simd_lanes():
-    f = Figure("math-simd-lanes", 960, 440, "One instruction handles 1, 4, 8 or 16 numbers; a transform of 1,024 "
-               "values takes 11.3, 3.2, 2.5 and 1.8 microseconds")
+    f = Figure("math-simd-lanes", 960, 440, "One instruction handles 1, 4, 8 or 16 numbers; a transform takes "
+               "about a quarter, a fifth and a sixth of the plain C++ time")
     f.add(f.text(40, 54, "One instruction, several numbers", 26, weight=700))
-    rows = [("plain C++", 0, 1, 11.3, "tan"), ("SSE2, NEON", 4, 4, 3.2, "sky"), ("AVX2", 8, 8, 2.5, "honey"),
-            ("AVX-512", 16, 16, 1.8, "peach")]
+    rows = [("plain C++", 0, 1, 11.3, "1", "tan"), ("SSE2, NEON", 4, 4, 3.2, "about 1/4", "sky"),
+            ("AVX2", 8, 8, 2.5, "about 1/5", "honey"), ("AVX-512", 16, 16, 1.8, "about 1/6", "peach")]
     x, w, h, tx = 300, 27, 38, 764
     f.add(f.text(40, 104, "kernels", 16, "tx3"), f.text(168, 104, "simd_lanes()", 16, "tx3", "mono"),
-          f.text(x, 104, "f32 handled by one instruction", 16, "tx3"), f.text(tx, 104, "time, n = 1,024", 16, "tx3"))
-    for i, (name, lanes, lit, micro, colour) in enumerate(rows):
+          f.text(x, 104, "f32 handled by one instruction", 16, "tx3"), f.text(tx, 104, "time for a transform", 16, "tx3"))
+    for i, (name, lanes, lit, micro, share, colour) in enumerate(rows):
         y = 124 + i * 66
         f.add(f.text(40, y + 25, name, 18, "ink", weight=600), f.chip(200, y + 4, str(lanes), colour))
         f.add(f.cells(x, y, [""] * 16, w=w, h=h, states=[colour] * lit + ["empty"] * (16 - lit), shadow=False))
         f.add(bar(f, tx, y + 9, 8 * micro, 20, colour, r=3),
-              f.text(tx + 8 * micro + 10, y + 25, f"{micro} \u00b5s", 16, "ink", "mono"))
-    f.add(f.text(40, 396, "Times from docs/benchmarks.md: one transform on a Xeon Gold 6154.", 16, "tx2"),
+              f.text(tx + 8 * micro + 10, y + 25, share, 16, "ink"))
+    f.add(f.text(40, 396, "Relative times, rounded from docs/benchmarks.md.", 16, "tx2"),
           f.text(40, 420, "The widest set the processor has is chosen when the program runs.", 16, "tx2"))
     return f
 
@@ -500,7 +500,7 @@ def log_band_map():
     thin = hz_x(edges[18])
     f.add(f.brace(hz_x(edges[0]), thin, y2 - 6, below=False), f.brace(thin + 4, hz_x(edges[33]), y2 - 6, below=False),
           f.text(left, y2 - 32, "thinner than a bin: read between two bins", 16, "ink"),
-          f.text((thin + hz_x(edges[33])) / 2, y2 - 32, "a bin or more: the largest bin wins", 16, "ink", anchor="middle"))
+          f.text((thin + hz_x(edges[33])) / 2, y2 - 32, "a bin or more: the largest bin is used", 16, "ink", anchor="middle"))
 
     # The same bands as bars of equal width.
     y3, bw = 384, (right - left) / 33

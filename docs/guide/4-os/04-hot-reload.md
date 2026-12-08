@@ -47,7 +47,7 @@ target_compile_definitions(os-reload PRIVATE
   GAME_LIBRARY="$<TARGET_FILE_NAME:game>")
 ```
 
-Four things are new. `add_library(game SHARED ...)` builds the library, and `oat_use(game)` lets it use the core. `add_dependencies` makes building the host build the library as well. The last line hands the host the library's file name, which CMake chooses by system (`libgame.so` on Linux), as the text `GAME_LIBRARY`. The host does *not* link the library: it loads it at run time. The `CMAKE_POSITION_INDEPENDENT_CODE` line is explained [further down](#the-error-you-will-meet-once).
+Four things are new. `add_library(game SHARED ...)` builds the library, and `oat_use(game)` lets it use the core. `add_dependencies` makes building the host build the library as well. The last line hands the host the library's file name, which CMake chooses by system (`libgame.so` on Linux), as the text `GAME_LIBRARY`. The host does *not* link the library: it loads it at run time. The `CMAKE_POSITION_INDEPENDENT_CODE` line is explained [further down](#the-link-error-without--fpic).
 
 The header is the contract between the two:
 
@@ -206,7 +206,7 @@ Unloading a library throws away its code and everything stored inside it. That d
 > [!WARNING]
 > The layout of `GameState` is part of the contract. If you add a field, the running host still holds the old shape, and the new code reads the wrong bytes. After a change to `game.h`, restart.
 
-## The error you will meet once
+## The link error without -fPIC
 
 Leave out the `CMAKE_POSITION_INDEPENDENT_CODE` line and the library does not link on Linux. GNU ld says:
 
@@ -220,9 +220,9 @@ Code that goes into a shared library must be compiled so that it can be loaded a
 
 ## When not to use it
 
-Hot reload is a development tool. In the build you ship, link the game code straight into the executable: there is then one copy of oat in the program, where the host and the library each carried their own, and nothing to go wrong at run time. Keeping `game_update` behind one header, as here, makes that a change to `CMakeLists.txt` and not to the code.
+Hot reload is a development tool. In the build you ship, link the game code straight into the executable: there is then one copy of oat in the program, where the host and the library each carried their own, and no library to load at run time. Keeping `game_update` behind one header, as here, makes that a change to `CMakeLists.txt` and not to the code.
 
-It also only swaps code. A change to data layout, to the host, or to anything the library's `static` variables were holding needs a restart, and that is fine: most edits while tuning a game are to the body of a function.
+It also only swaps code. A change to data layout, to the host, or to anything the library's `static` variables were holding needs a restart.
 
 ## In short
 

@@ -2,7 +2,7 @@
 
 namespace oat::os {
 
-// SDL only says that opening failed. Look at the path to say why.
+// SDL reports only that opening failed; the path is examined to find out why.
 static std::unexpected<Error> file_open_error(Str path, const char* cpath,
                                               bool creates) {
   detail::set_error_text(SDL_GetError());

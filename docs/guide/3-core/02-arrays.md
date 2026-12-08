@@ -81,8 +81,6 @@ resize(7)            60 15 30 40 0 0 0
 after clear(): len 0, cap 8
 ```
 
-Three things in it are worth a second look.
-
 `show` takes a `Span<const u32>`: a pointer and a length that view someone else's elements. `a.span()` makes one. A function that only reads a list should take a `Span`, because then it works for an `Array`, a `FixedArray`, a plain C array or part of any of them.
 
 Calls that can need more room (`push`, `insert`, `resize`) end with the allocator. Calls that cannot (`remove_ordered`, `remove_swap`, `pop`, `clear`) do not take one.
@@ -108,7 +106,7 @@ Calls that can need more room (`push`, `insert`, `resize`) end with the allocato
 
 Positions and lengths are `u32`, so write `for (u32 i = 0; i < a.len; ++i)`. An `Array` cannot hold more than 4,294,967,295 elements, and a program that tries stops with an assert.
 
-A new array has no block. The first `push` asks for room for 8 elements, and each time the block fills up the array asks for one twice the size: 8, 16, 32. If you know you are about to add a thousand elements, `a.reserve(1000, h)` first makes that one request instead of eight.
+A new array has no block. The first `push` asks for one, and each time the block fills up the array asks for a larger one and moves the elements into it. If you know you are about to add a thousand elements, `a.reserve(1000, h)` first makes one request instead of several.
 
 ## Two ways to remove
 
@@ -144,11 +142,11 @@ Aborted
 
 The same goes for `pop()` and `last()` on an empty array. A release build has these checks compiled out and reads whatever memory is there, so test in debug.
 
-**Keeping a pointer across a growing call.** `u32& first = a[0]; a.push(1, h);` leaves `first` pointing into a block that may have been given back. [Indices, not pointers](../2-thinking/04-indices-not-pointers.md) is about this one bug. The reference that `push` returns has the same limit: use it straight away, do not store it.
+**Keeping a pointer across a growing call.** `u32& first = a[0]; a.push(1, h);` leaves `first` pointing into a block that may have been given back. [Indices and handles](../2-thinking/04-indices-and-handles.md) is about this one bug. The reference that `push` returns has the same limit: use it straight away, do not store it.
 
 **Pushing an element of the array into itself.** `a.push(a[0], h)` passes a reference into the block that `push` is about to replace. A debug build stops with `pushing an element of an Array into itself`. Copy it out first: `u32 v = a[0]; a.push(v, h);`.
 
-**Elements that need a constructor or destructor run.** `resize` fills new elements with zero bytes and nothing ever runs a destructor, so element types must be plain data. [Plain data that moves](../2-thinking/03-plain-data.md) explains the two compile errors you get otherwise.
+**Elements that need a constructor or destructor run.** `resize` fills new elements with zero bytes and nothing ever runs a destructor, so element types must be plain data. [Plain-data containers](../2-thinking/03-plain-data.md) explains the two compile errors you get otherwise.
 
 ## FixedArray
 
@@ -255,7 +253,7 @@ A `BitSet` is the wrong tool when the numbers are sparse. To remember which of a
 | `clear()` to reuse, `free(h)` to give back | `clear` keeps `cap`, so a refilled array stops allocating. |
 | `reserve(n, h)` before a known burst | One block request instead of several. |
 | Take `Span<const T>` in functions that read | Works for every kind of array. |
-| `FixedArray<T, N>` aborts when full | `N` is a promise, checked in release builds too. |
+| `FixedArray<T, N>` aborts when full | The `len < N` check stays on in release builds. |
 | `push_back` refuses, `push_back_overwrite` drops the oldest | Pick by whether old data still matters. |
 | `find_set(i + 1)` in a loop until `U32_MAX` | Visits the set bits of a `BitSet`. |
 

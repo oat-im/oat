@@ -15,7 +15,7 @@ def struct_cells(f, x, y, length, cap, hi=(), pointer=True, widths=(100, 62, 62)
 def allocator():
     f = Figure("thinking-allocator", 960, 500, "The same push is given two allocators: with h the array's block "
                "comes from the heap, with temp it comes from an arena's block; the Array is the same 16 bytes")
-    f.add(f.text(40, 54, "The call is told where memory comes from", 26, weight=700),
+    f.add(f.text(40, 54, "The allocator is an argument of the call", 26, weight=700),
           f.text(40, 104, "the Array itself: 16 bytes", 16, "tx2"))
     seconds = 4.0
     heap_box = (400, 96, 520, 136)
@@ -32,7 +32,7 @@ def allocator():
         out.append(f.text(40, 372, "temp = frame.allocator()" if arena else "h = heap()", 16, "tx2", "mono"))
         # Where blocks can come from.
         for box, label, sub, active, colour in ((heap_box, "the heap", "malloc", not arena, "honey"),
-                                                (arena_box, "an arena's block", "64 KB, handed out front to back",
+                                                (arena_box, "an arena's block", "64 KB, allocated front to back",
                                                  arena, "taro")):
             x, y, w, h = box
             out.append(f.rect(x, y, w, h, fill="panel" if active else "bg", stroke=colour if active else "tx3",
@@ -145,12 +145,12 @@ def frame_loop():
 def struct_copy():
     f = Figure("thinking-struct-copy", 960, 550, "Copying an Array struct copies its three fields, so two structs "
                "share one block; push_many makes a real copy with a block of its own")
-    f.add(f.text(40, 54, "Copying the struct is not copying the elements", 26, weight=700))
+    f.add(f.text(40, 54, "Copying the struct does not copy the elements", 26, weight=700))
     codes = ["Array<u32> a;  // 1, 2, 3", "Array<u32> b = a;", "b[0] = 99;  b.push(4, h);", "c.push_many(a.span(), h);"]
     sentences = [
         "a is three fields. Its elements are in a block on the heap.",
         "b = a copies the three fields: 16 bytes. Two structs now point at one block.",
-        "A write through b is seen by a. The push changed b.len, and a.len does not know.",
+        "A write through b is seen by a. The push changed b.len, and a.len is still 3.",
         "push_many copies the elements. c has a block of its own.",
     ]
     sx, bx = 96, 440
@@ -172,7 +172,7 @@ def struct_copy():
             out.append(f.arrow(b.right + 4, b.my, block.left - 3, block.my + 10, "berry", elbow=390))
             if i == 1:
                 out.append(f.note(bx + 150, yb + 62, 330, ["Free one of them, not both."], "berry",
-                                  title="Two owners, one block"))
+                                  title="Both point at one block"))
         if i >= 3:
             c = struct_cells(f, sx, yc, 3, 8)
             copy = f.cells(bx, yc, [99, 2, 3, "", "", "", "", ""], w=58, states=["sky"] * 3 + ["empty"] * 5)
@@ -188,14 +188,14 @@ def struct_copy():
 def keep_index():
     f = Figure("thinking-keep-index", 960, 500, "After growth a saved pointer aims at the freed block, while the "
                "index 3 is looked up in the new block and finds the right element")
-    f.add(f.text(40, 54, "A pointer remembers where. An index remembers which.", 26, weight=700))
+    f.add(f.text(40, 54, "After growth: a saved pointer and a saved index", 26, weight=700))
     old = f.cells(40, 196, ["", "", "", "boss", "", "", "", ""], w=62, states=["freed"] * 8, size=16, font="sans")
     pointer = f.box(40, 88, 320, 44, "Enemy* boss = &enemies[3];", "berry", font="mono", size=16, weight=None,
                     shadow=False)
     f.add(old, pointer,
           f.arrow(old.cx(3), pointer.bottom + 3, old.cx(3), old.top - 4, "berry", dashed=True),
           f.text(old.right + 28, old.my - 6, "the old block: freed by the push", 16, "tx2"),
-          f.text(old.right + 28, old.my + 18, "the pointer still aims here", 16, "berry", weight=600))
+          f.text(old.right + 28, old.my + 18, "the pointer still points here", 16, "berry", weight=600))
     values = [""] * 16
     values[3] = "boss"
     states = ["matcha"] * 9 + ["empty"] * 7
@@ -211,9 +211,9 @@ def keep_index():
 
 
 def try_chain():
-    f = Figure("thinking-try-chain", 960, 560, "An error from parse_int travels up through OAT_TRY in pixel_count "
+    f = Figure("thinking-try-chain", 960, 560, "An error from parse_int is returned through OAT_TRY in pixel_count "
                "to main, which tests the result and prints it")
-    f.add(f.text(40, 54, "An error travels up through OAT_TRY", 26, weight=700))
+    f.add(f.text(40, 54, "An error returned through OAT_TRY", 26, weight=700))
     main_lines = ['Result<u32> pixels = pixel_count("640xabc");',
                   'if (!pixels) printf("error: %s", error_name(pixels.error()));']
     count_lines = ["OAT_TRY(width, parse_int(left));     // \"640\"",
@@ -221,7 +221,7 @@ def try_chain():
                    "return static_cast<u32>(width * height);"]
     parse_lines = ["return err(Error::InvalidArgument);"]
     plan = [  # marks for (main, pixel_count, parse_int), which boxes are live, extras, caption
-        ({0: "honey"}, {}, {}, "main asks pixel_count for a number of pixels."),
+        ({0: "honey"}, {}, {}, "main calls pixel_count to get a number of pixels."),
         ({}, {0: "matcha"}, {}, "The first OAT_TRY gets a value: width is 640, and the function goes on."),
         ({}, {1: "honey"}, {0: "berry"}, "parse_int cannot read \"abc\". It returns an error."),
         ({}, {1: "berry"}, {}, "The second OAT_TRY returns that error from pixel_count. The last line never runs."),
@@ -264,8 +264,8 @@ def try_chain():
 def thin_templates():
     f = Figure("thinking-thin-templates", 960, 560, "oat's Array has a small typed push that calls one array_grow "
                "compiled once in the library; std::vector carries its growth code in every instantiation; compiling "
-               "takes 324 ms with oat and 3,190 ms with std")
-    f.add(f.text(40, 54, "The typed part is thin. The work is compiled once.", 26, weight=700),
+               "the same containers takes about a tenth of the time with oat")
+    f.add(f.text(40, 54, "Typed push in your code, array_grow in the library", 26, weight=700),
           f.text(40, 100, "oat", 18, "ink", weight=700), f.text(86, 100, "in your code, per element type", 16, "tx2"),
           f.text(510, 100, "std", 18, "ink", weight=700), f.text(552, 100, "all of it, per type, in every file", 16, "tx2"))
     types = ["u32", "Mesh", "Str"]
@@ -282,12 +282,12 @@ def thin_templates():
               f.lines(x + 63, 184, ["push_back", "grow", "move each", "destroy each"], 16, 30,
                       color="tx2", anchor="middle"))
     # Compile time, from the README's measurement.
-    f.add(f.text(40, 394, "Time to compile every container for 20 element types, one file, -O0", 16, "tx2"))
+    f.add(f.text(40, 394, "Time to compile every container for many element types, one file, -O0", 16, "tx2"))
     scale = 640 / 3190
-    for y, label, ms, colour in ((414, "oat", 324, "matcha"), (462, "std", 3190, "berry")):
+    for y, label, ms, note, colour in ((414, "oat", 324, "", "matcha"), (462, "std", 3190, "about 10 times as long", "berry")):
         bar = f.rect(100, y, ms * scale, 30, stroke=colour, r=4, tint=(colour, 0.45))
         f.add(f.text(40, y + 21, label, 17, "ink", weight=700), bar,
-              f.text(bar.right + 12, y + 21, f"{ms:,} ms", 17, "ink", "mono"))
+              f.text(bar.right + 12, y + 21, note, 17, "ink"))
     return f
 
 

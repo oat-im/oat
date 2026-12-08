@@ -53,9 +53,9 @@ def array_growth():
                               "berry", title="Dangling", tail="up"))
         out.append(caption(f, 452, i + 1, [
             "The block is full: len equals cap.",
-            "Growth asks the allocator for a block twice the size.",
+            "Growth gets a block twice the size from the allocator.",
             "The elements move with memcpy, which is why they must be relocatable.",
-            "The old block goes back to the allocator; 50 lands in the new one.",
+            "The old block goes back to the allocator; 50 is written to the new one.",
             "Anything that pointed into the old block now points at freed memory.",
         ][i]))
         return "".join(out)
@@ -67,7 +67,7 @@ def array_growth():
 def arena_bump():
     f = Figure("arena-bump", 960, 540, "An arena: three allocations move one pointer forward, and reset() "
                "gives all of the memory back at once")
-    f.add(f.text(40, 54, "An arena moves one pointer", 26, weight=700),
+    f.add(f.text(40, 54, "Allocating from an arena", 26, weight=700),
           f.text(920, 52, "Arena frame = Arena::create(h);", 16, "tx2", "mono", anchor="end"))
     lines = ["Allocator temp = frame.allocator();",
              'Str path = os::join(dir, "1.txt", temp);',
@@ -101,14 +101,14 @@ def arena_bump():
               + f.text(left + 14, top - 10, "used", 16, "accent", "mono", 600))
     f.used.add(("f", "accent"))
     f.add(f.slide(marker, stops, seconds, rest=3))
-    f.add(f.note(704, 100, 216, ["No free() per object,", "no destructors: one", "lifetime for the lot."], "sky", title="Why"))
+    f.add(f.note(704, 100, 216, ["No free() per object", "and no destructors:", "reset() empties it."], "sky", title="Why"))
     return f
 
 
 def result_flow():
     f = Figure("result-flow", 960, 470, "A Result holds a value or an error: test it, then read the value with *r "
                "or the error with r.error(); OAT_TRY does both in one line")
-    f.add(f.text(40, 54, "A Result is a value or an error", 26, weight=700))
+    f.add(f.text(40, 54, "A Result holds a value or an error", 26, weight=700))
     top = f.code_window(240, 84, 480, ["Result<i64> r = parse_int(text);"], "a function that can fail")
     ok = f.box(40, 236, 420, 122, color="matcha")
     bad = f.box(500, 236, 420, 122, color="berry")
@@ -122,7 +122,7 @@ def result_flow():
           f.chip(bad.x + 18, bad.y + 16, "if (!r)", "berry"),
           f.text(bad.x + 128, bad.y + 38, "there is an error", 17, "tx2"),
           f.code(bad.x + 22, bad.y + 78, "return err(r.error());", 18),
-          f.text(bad.x + 22, bad.y + 106, f.tt("r.error()") + " says why; hand it to the caller", 16, "tx2", raw=True))
+          f.text(bad.x + 22, bad.y + 106, f.tt("r.error()") + " is the reason; pass it to the caller", 16, "tx2", raw=True))
     both = f.box(40, 392, 880, 52, color="honey")
     f.add(both, f.code(both.x + 22, both.y + 33, "OAT_TRY(n, parse_int(text));", 18),
           f.text(both.right - 22, both.y + 32, "both in one line: n is the value, or this function returns the error",

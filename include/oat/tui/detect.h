@@ -1,4 +1,4 @@
-// oat/tui/detect.h - asks the terminal what it can draw.
+// oat/tui/detect.h - queries the terminal for what it can draw.
 //
 //   Detect d = Detect::begin(hints, now_ns, sink, ctx); // writes the queries
 //   ...for every message from Input:
@@ -16,7 +16,7 @@
 
 namespace oat::tui {
 
-// What the caller knows without asking. The strings are read only by begin.
+// Information available without querying the terminal. The strings are read only by begin.
 struct DetectHints {
   Str term;      // TERM; screen* and tmux* skip the queries
   Str colorterm; // COLORTERM; truecolor or 24bit means 24-bit colour
@@ -42,7 +42,7 @@ struct Detect {
   // True if msg is a terminal reply, which the detector takes whether or not
   // it is still waiting; anything else is the caller's.
   bool on_msg(const Msg& msg, u64 now_ns);
-  // Gives up waiting after timeout_ns. True once caps is final.
+  // Stops waiting after timeout_ns. True once caps is final.
   bool poll(u64 now_ns);
 };
 
