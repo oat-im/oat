@@ -142,24 +142,58 @@ static u64 fmt_bits(const FmtArg& v) {
   return v.size >= 8 ? bits : bits & ((u64{1} << (v.size * 8)) - 1);
 }
 
-static void fmt_binary(FmtSink sink, const detail::FmtSpec& s, u64 bits) {
-  char text[66 + 64];
-  usize n = sizeof(text);
-  usize digits = 0;
-  do {
-    text[--n] = static_cast<char>('0' + (bits & 1));
-    bits >>= 1;
-    ++digits;
-  } while (bits);
-  usize want = s.precision > 0 ? static_cast<usize>(s.precision) : 0;
-  if (s.zero && !s.left && s.precision < 0 && s.width > 0)
-    want = static_cast<usize>(s.width) > (s.alt ? 2u : 0u) ? static_cast<usize>(s.width) - (s.alt ? 2 : 0) : 0;
-  for (; digits < want && digits < 64; ++digits) text[--n] = '0';
-  if (s.alt) {
-    text[--n] = 'b';
-    text[--n] = '0';
+// An integer written out by hand: 128-bit values in any base, and binary,
+// which C's printf does not have everywhere. `conv` is d, x, X, o or b.
+static void fmt_wide(FmtSink sink, const detail::FmtSpec& s, char conv, u128 value, bool negative,
+                     bool is_signed) {
+  char digits[128];
+  usize n = sizeof(digits);
+  if (conv == 'd') {
+    const u128 chunk = u128(10000000000000000000ull); // 10^19: the most digits a u64 holds
+    do {
+      u128 rest;
+      value = u128::divide(value, chunk, &rest);
+      u64 part = rest.lo;
+      for (u32 i = 0; i < 19 && (part != 0 || value || i == 0); ++i, part /= 10)
+        digits[--n] = static_cast<char>('0' + part % 10);
+      if (value)
+        while (sizeof(digits) - n < 19 * ((sizeof(digits) - n + 18) / 19)) digits[--n] = '0';
+    } while (value);
+  } else {
+    u32 bits = conv == 'b' ? 1 : conv == 'o' ? 3 : 4;
+    const char* alphabet = conv == 'X' ? "0123456789ABCDEF" : "0123456789abcdef";
+    do {
+      digits[--n] = alphabet[value.lo & ((1u << bits) - 1)];
+      value >>= bits;
+    } while (value);
   }
-  fmt_padded(sink, Str(text + n, sizeof(text) - n), s);
+  usize count = sizeof(digits) - n;
+
+  char lead[3];
+  usize lead_len = 0;
+  if (conv == 'd' && is_signed) {
+    if (negative) lead[lead_len++] = '-';
+    else if (s.plus) lead[lead_len++] = '+';
+    else if (s.space) lead[lead_len++] = ' ';
+  }
+  bool zero_value = count == 1 && digits[n] == '0';
+  if (s.alt && !zero_value && (conv == 'x' || conv == 'X' || conv == 'b')) {
+    lead[lead_len++] = '0';
+    lead[lead_len++] = conv;
+  }
+  usize zeros = s.precision > 0 && static_cast<usize>(s.precision) > count ? static_cast<usize>(s.precision) - count : 0;
+  if (s.alt && conv == 'o' && zeros == 0 && !zero_value) zeros = 1;
+  usize total = lead_len + zeros + count;
+  usize pad = s.width > 0 && static_cast<usize>(s.width) > total ? static_cast<usize>(s.width) - total : 0;
+  if (s.zero && !s.left && s.precision < 0) {
+    zeros += pad;
+    pad = 0;
+  }
+  if (!s.left) fmt_fill(sink, pad, ' ');
+  if (lead_len) sink.write(sink.ctx, Str(lead, lead_len));
+  fmt_fill(sink, zeros, '0');
+  sink.write(sink.ctx, Str(digits + n, count));
+  if (s.left) fmt_fill(sink, pad, ' ');
 }
 
 void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
@@ -202,6 +236,13 @@ void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
     OAT_ASSERT_MSG(fits, "format argument does not fit its directive");
     if (!fits) continue;
 
+    if (v->kind == FmtKind::Int128 || v->kind == FmtKind::Uint128) {
+      u128 bits = u128::from_halves(v->w.hi, v->w.lo);
+      bool decimal = s.conv == 'd' || s.conv == 'i' || s.conv == 'u';
+      bool negative = decimal && v->kind == FmtKind::Int128 && i128(bits).is_negative();
+      fmt_wide(sink, s, decimal ? 'd' : s.conv, negative ? -bits : bits, negative, v->kind == FmtKind::Int128);
+      continue;
+    }
     switch (s.conv) {
     case 's': {
       Str text = v->kind == FmtKind::Bool ? Str(v->u ? "true" : "false") : Str(v->s.data, v->s.len);
@@ -237,7 +278,7 @@ void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
       fmt_number(sink, s, "ll", s.conv, bits);
       break;
     }
-    case 'b': fmt_binary(sink, s, fmt_bits(*v)); break;
+    case 'b': fmt_wide(sink, s, 'b', u128(fmt_bits(*v)), false, false); break;
     default: fmt_number(sink, s, "", s.conv, *v); break;
     }
   }

@@ -5,6 +5,7 @@
 #include "array.h"
 #include "atomic.h"
 #include "base.h"
+#include "int128.h"
 #include "map.h"
 #include "memory.h"
 #include "pool.h"

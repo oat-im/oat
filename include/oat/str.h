@@ -3,6 +3,7 @@
 
 #include "array.h"
 #include "base.h"
+#include "int128.h"
 #include "map.h"
 #include "memory.h"
 
@@ -30,7 +31,7 @@ namespace oat {
 
 struct StrBuf;
 
-enum class FmtKind : u8 { None, Bool, Char, Int, Uint, Float, Str, Ptr };
+enum class FmtKind : u8 { None, Bool, Char, Int, Uint, Float, Str, Ptr, Int128, Uint128 };
 
 // One argument of a format call. Made implicitly from the argument.
 struct FmtArg {
@@ -40,12 +41,17 @@ struct FmtArg {
     const char* data;
     usize len;
   };
+  struct Wide {
+    u64 lo;
+    u64 hi;
+  };
   union {
     i64 i;
     u64 u;
     f64 f;
     const void* p;
     Text s;
+    Wide w;
   };
 
   constexpr FmtArg() : u(0) {}
@@ -61,6 +67,8 @@ struct FmtArg {
   constexpr FmtArg(unsigned v) : kind(FmtKind::Uint), size(sizeof(v)), u(v) {}
   constexpr FmtArg(unsigned long v) : kind(FmtKind::Uint), size(sizeof(v)), u(v) {}
   constexpr FmtArg(unsigned long long v) : kind(FmtKind::Uint), size(sizeof(v)), u(v) {}
+  constexpr FmtArg(const u128& v) : kind(FmtKind::Uint128), size(16), w{v.lo, v.hi} {}
+  constexpr FmtArg(const i128& v) : kind(FmtKind::Int128), size(16), w{v.lo, v.hi} {}
   constexpr FmtArg(f32 v) : kind(FmtKind::Float), f(v) {}
   constexpr FmtArg(f64 v) : kind(FmtKind::Float), f(v) {}
   constexpr FmtArg(Str v) : kind(FmtKind::Str), s{v.data(), v.size()} {}
@@ -131,16 +139,17 @@ constexpr usize fmt_parse(Str fmt, usize i, FmtSpec* out) {
 }
 
 constexpr bool fmt_accepts(char conv, FmtKind k) {
+  bool wide = k == FmtKind::Int128 || k == FmtKind::Uint128;
   bool integer = k == FmtKind::Int || k == FmtKind::Uint;
   switch (conv) {
   case 's': return k == FmtKind::Str || k == FmtKind::Bool;
   case 'd':
   case 'i':
-  case 'u': return integer || k == FmtKind::Bool || k == FmtKind::Char;
+  case 'u': return integer || wide || k == FmtKind::Bool || k == FmtKind::Char;
   case 'x':
   case 'X':
   case 'o':
-  case 'b': return integer || k == FmtKind::Char;
+  case 'b': return integer || wide || k == FmtKind::Char;
   case 'c': return integer || k == FmtKind::Char;
   case 'p': return k == FmtKind::Ptr || k == FmtKind::Str;
   default: return k == FmtKind::Float;
@@ -190,6 +199,8 @@ FmtProbe<FmtKind::Uint> fmt_probe(unsigned short);
 FmtProbe<FmtKind::Uint> fmt_probe(unsigned);
 FmtProbe<FmtKind::Uint> fmt_probe(unsigned long);
 FmtProbe<FmtKind::Uint> fmt_probe(unsigned long long);
+FmtProbe<FmtKind::Uint128> fmt_probe(const u128&);
+FmtProbe<FmtKind::Int128> fmt_probe(const i128&);
 FmtProbe<FmtKind::Float> fmt_probe(f32);
 FmtProbe<FmtKind::Float> fmt_probe(f64);
 FmtProbe<FmtKind::Str> fmt_probe(Str);

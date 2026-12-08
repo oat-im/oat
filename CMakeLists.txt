@@ -182,10 +182,21 @@ if(OAT_BUILD_TESTS)
     tests/test_algo.cpp
     tests/test_str.cpp
     tests/test_map.cpp
-    tests/test_pool.cpp)
+    tests/test_pool.cpp
+    tests/test_int128.cpp)
   target_link_libraries(oat_tests PRIVATE oat Threads::Threads)
   oat_internal_warnings(oat_tests)
   add_test(NAME oat_tests COMMAND oat_tests)
+
+  # u128 and i128 as MSVC builds them, without the compiler's __int128, checked
+  # against __int128 where there is one.
+  if(NOT MSVC)
+    add_executable(oat_int128_portable_tests tests/test_main.cpp tests/test_int128.cpp)
+    target_compile_definitions(oat_int128_portable_tests PRIVATE OAT_INT128_PORTABLE=1)
+    target_link_libraries(oat_int128_portable_tests PRIVATE oat Threads::Threads)
+    oat_internal_warnings(oat_int128_portable_tests)
+    add_test(NAME oat_int128_portable_tests COMMAND oat_int128_portable_tests)
+  endif()
 
   # The OS tests check the behaviour every backend must have: the same sources
   # are built once against each. <tests> and its <peer> link <backend>.
