@@ -113,6 +113,9 @@ if(OAT_BUILD_OS)
   find_package(SDL3 REQUIRED CONFIG)
   add_library(oat_os STATIC src/oat_os.cpp)
   target_link_libraries(oat_os PUBLIC oat PRIVATE SDL3::SDL3)
+  if(WIN32)
+    target_link_libraries(oat_os PRIVATE advapi32) # the secure random source
+  endif()
   oat_internal_library(oat_os sdl3)
   oat_internal_os_backend(oat_os sdl3)
 endif()
@@ -183,7 +186,8 @@ if(OAT_BUILD_TESTS)
     tests/test_str.cpp
     tests/test_map.cpp
     tests/test_pool.cpp
-    tests/test_int128.cpp)
+    tests/test_int128.cpp
+    tests/test_uuid.cpp)
   target_link_libraries(oat_tests PRIVATE oat Threads::Threads)
   oat_internal_warnings(oat_tests)
   add_test(NAME oat_tests COMMAND oat_tests)
@@ -206,6 +210,7 @@ if(OAT_BUILD_TESTS)
       tests/test_os_base.cpp
       tests/test_os_path.cpp
       tests/test_os_file.cpp
+      tests/test_os_random.cpp
       tests/test_os_thread.cpp)
     target_link_libraries(${tests} PRIVATE ${backend})
     oat_internal_warnings(${tests})

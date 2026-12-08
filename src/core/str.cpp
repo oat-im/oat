@@ -245,7 +245,10 @@ void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
     }
     switch (s.conv) {
     case 's': {
-      Str text = v->kind == FmtKind::Bool ? Str(v->u ? "true" : "false") : Str(v->s.data, v->s.len);
+      char id[UUID_TEXT_SIZE];
+      Str text;
+      if (v->kind == FmtKind::Id) text = Uuid{u128::from_halves(v->w.hi, v->w.lo)}.text(id);
+      else text = v->kind == FmtKind::Bool ? Str(v->u ? "true" : "false") : Str(v->s.data, v->s.len);
       if (s.precision >= 0 && text.size() > static_cast<usize>(s.precision))
         text = text.substr(0, static_cast<usize>(s.precision));
       fmt_padded(sink, text, s);
@@ -263,7 +266,7 @@ void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
     }
     case 'p': {
       char text[32];
-      const void* p = v->kind == FmtKind::Str ? v->s.data : v->p;
+      const void* p = v->kind == FmtKind::Chars ? v->s.data : v->p;
       int n = std::snprintf(text, sizeof(text), "%p", p);
       fmt_padded(sink, Str(text, n > 0 ? static_cast<usize>(n) : 0), s);
       break;

@@ -10,3 +10,4 @@
 #include "memory.h"
 #include "pool.h"
 #include "str.h"
+#include "uuid.h"

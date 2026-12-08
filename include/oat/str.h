@@ -6,6 +6,7 @@
 #include "int128.h"
 #include "map.h"
 #include "memory.h"
+#include "uuid.h"
 
 namespace oat {
 
@@ -20,7 +21,7 @@ namespace oat {
 // what they do in C, and `*` reads one from the arguments. A directive that
 // does not fit its argument, or a wrong number of arguments, does not compile.
 //
-//   %s          Str, const char*, StrBuf; bool as true or false
+//   %s          Str, const char*, StrBuf; bool as true or false; Uuid as its 36 characters
 //   %d %i %u    any integer, printed as the value it has; bool, char
 //   %x %X %o %b any integer, as the bits of its own width
 //   %c          char; an integer as the UTF-8 of that code point
@@ -31,7 +32,7 @@ namespace oat {
 
 struct StrBuf;
 
-enum class FmtKind : u8 { None, Bool, Char, Int, Uint, Float, Str, Ptr, Int128, Uint128 };
+enum class FmtKind : u8 { None, Bool, Char, Int, Uint, Float, Chars, Ptr, Int128, Uint128, Id };
 
 // One argument of a format call. Made implicitly from the argument.
 struct FmtArg {
@@ -69,9 +70,10 @@ struct FmtArg {
   constexpr FmtArg(unsigned long long v) : kind(FmtKind::Uint), size(sizeof(v)), u(v) {}
   constexpr FmtArg(const u128& v) : kind(FmtKind::Uint128), size(16), w{v.lo, v.hi} {}
   constexpr FmtArg(const i128& v) : kind(FmtKind::Int128), size(16), w{v.lo, v.hi} {}
+  constexpr FmtArg(const Uuid& v) : kind(FmtKind::Id), size(16), w{v.value.lo, v.value.hi} {}
   constexpr FmtArg(f32 v) : kind(FmtKind::Float), f(v) {}
   constexpr FmtArg(f64 v) : kind(FmtKind::Float), f(v) {}
-  constexpr FmtArg(Str v) : kind(FmtKind::Str), s{v.data(), v.size()} {}
+  constexpr FmtArg(Str v) : kind(FmtKind::Chars), s{v.data(), v.size()} {}
   constexpr FmtArg(const char* v) : FmtArg(v ? Str(v) : Str("(null)")) {}
   inline FmtArg(const StrBuf& v);
   constexpr FmtArg(const void* v) : kind(FmtKind::Ptr), p(v) {}
@@ -142,7 +144,7 @@ constexpr bool fmt_accepts(char conv, FmtKind k) {
   bool wide = k == FmtKind::Int128 || k == FmtKind::Uint128;
   bool integer = k == FmtKind::Int || k == FmtKind::Uint;
   switch (conv) {
-  case 's': return k == FmtKind::Str || k == FmtKind::Bool;
+  case 's': return k == FmtKind::Chars || k == FmtKind::Bool || k == FmtKind::Id;
   case 'd':
   case 'i':
   case 'u': return integer || wide || k == FmtKind::Bool || k == FmtKind::Char;
@@ -151,7 +153,7 @@ constexpr bool fmt_accepts(char conv, FmtKind k) {
   case 'o':
   case 'b': return integer || wide || k == FmtKind::Char;
   case 'c': return integer || k == FmtKind::Char;
-  case 'p': return k == FmtKind::Ptr || k == FmtKind::Str;
+  case 'p': return k == FmtKind::Ptr || k == FmtKind::Chars;
   default: return k == FmtKind::Float;
   }
 }
@@ -201,11 +203,12 @@ FmtProbe<FmtKind::Uint> fmt_probe(unsigned long);
 FmtProbe<FmtKind::Uint> fmt_probe(unsigned long long);
 FmtProbe<FmtKind::Uint128> fmt_probe(const u128&);
 FmtProbe<FmtKind::Int128> fmt_probe(const i128&);
+FmtProbe<FmtKind::Id> fmt_probe(const Uuid&);
 FmtProbe<FmtKind::Float> fmt_probe(f32);
 FmtProbe<FmtKind::Float> fmt_probe(f64);
-FmtProbe<FmtKind::Str> fmt_probe(Str);
-FmtProbe<FmtKind::Str> fmt_probe(const char*);
-FmtProbe<FmtKind::Str> fmt_probe(const StrBuf&);
+FmtProbe<FmtKind::Chars> fmt_probe(Str);
+FmtProbe<FmtKind::Chars> fmt_probe(const char*);
+FmtProbe<FmtKind::Chars> fmt_probe(const StrBuf&);
 FmtProbe<FmtKind::Ptr> fmt_probe(const void*);
 FmtProbe<FmtKind::Ptr> fmt_probe(decltype(nullptr));
 

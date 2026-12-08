@@ -6,3 +6,4 @@
 #include "core/map.cpp"
 #include "core/str.cpp"
 #include "core/pool.cpp"
+#include "core/uuid.cpp"
