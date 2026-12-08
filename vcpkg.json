@@ -1,6 +1,6 @@
 {
   "name": "oat",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Dependencies for developing oat itself. To use oat from another project, see packaging/vcpkg/ports/oat.",
   "license": "BSD-3-Clause",
   "dependencies": [

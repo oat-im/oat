@@ -53,7 +53,7 @@ set(OAT_BUILD_OS OFF)   # nothing here needs the OS layer, or SDL3
 set(OAT_BUILD_TUI ON)   # build oat::tui, which is off by default
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.5)
+  GIT_TAG        v0.2.6)
 FetchContent_MakeAvailable(oat)
 
 add_executable(tui-layout src/main.cpp)

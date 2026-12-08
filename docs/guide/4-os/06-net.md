@@ -16,7 +16,7 @@ set(OAT_BUILD_OS ON)    # the sdl3 backend; this is the default
 set(OAT_BUILD_NET ON)   # oat::net; needs SDL3_net
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.5)
+  GIT_TAG        v0.2.6)
 FetchContent_MakeAvailable(oat)
 
 add_executable(game src/main.cpp)

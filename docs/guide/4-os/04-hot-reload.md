@@ -31,7 +31,7 @@ else()
 endif()
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.5)
+  GIT_TAG        v0.2.6)
 FetchContent_MakeAvailable(oat)
 
 # The part that is rebuilt while the program runs.

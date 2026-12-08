@@ -40,7 +40,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.5)
+  GIT_TAG        v0.2.6)
 FetchContent_MakeAvailable(oat)
 
 add_executable(about src/main.cpp)
@@ -67,9 +67,9 @@ Put oat's source in a folder of your project and CMake reads it from there. With
 
 ```bash
 git submodule add https://github.com/oat-im/oat.git third_party/oat
-git -C third_party/oat checkout v0.2.5
+git -C third_party/oat checkout v0.2.6
 git add .gitmodules third_party/oat
-git commit -m "Add oat 0.2.5"
+git commit -m "Add oat 0.2.6"
 ```
 
 Without Git, unpack a release of oat into `third_party/oat`; the result is the same to CMake. The `FetchContent` lines give way to one `add_subdirectory`:
@@ -101,14 +101,14 @@ The build needs no network, and a change you make under `third_party/oat` is com
 The third way compiles oat on its own, copies the libraries and headers to a folder, and lets any number of projects find them there. Build and install it once:
 
 ```bash
-git clone --branch v0.2.5 --depth 1 https://github.com/oat-im/oat.git
+git clone --branch v0.2.6 --depth 1 https://github.com/oat-im/oat.git
 cmake -S oat -B oat/build -DCMAKE_BUILD_TYPE=Debug -DOAT_BUILD_OS=OFF \
       -DOAT_BUILD_TESTS=OFF -DOAT_BUILD_EXAMPLES=OFF
 cmake --build oat/build
-cmake --install oat/build --prefix ~/oat-0.2.5
+cmake --install oat/build --prefix ~/oat-0.2.6
 ```
 
-`Debug` keeps oat's asserts and, with GCC and Clang, still compiles it with `-O2`. `~/oat-0.2.5` now holds `lib/liboat.a`, the headers under `include/oat/`, and `lib/cmake/oat/`, the files that tell CMake what was installed. (Some Linux distributions name the folder `lib64`; CMake finds either.) In your project, one line replaces the two from before:
+`Debug` keeps oat's asserts and, with GCC and Clang, still compiles it with `-O2`. `~/oat-0.2.6` now holds `lib/liboat.a`, the headers under `include/oat/`, and `lib/cmake/oat/`, the files that tell CMake what was installed. (Some Linux distributions name the folder `lib64`; CMake finds either.) In your project, one line replaces the two from before:
 
 ```cmake file=shipping-about/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -124,7 +124,7 @@ target_precompile_headers(about PRIVATE <stdio.h>)
 Tell CMake where to look when you configure:
 
 ```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH=$HOME/oat-0.2.5
+cmake -S . -B build -DCMAKE_PREFIX_PATH=$HOME/oat-0.2.6
 cmake --build build
 ```
 
@@ -170,7 +170,7 @@ cmake -S . -B build \
 > [!IMPORTANT]
 > Without the toolchain file CMake never runs vcpkg, and you get the same `Could not find a package configuration file provided by "oat"` as above. In CLion and Visual Studio the `-DCMAKE_TOOLCHAIN_FILE=...` goes in the CMake options of the build profile.
 
-The copied port builds the tag `v0.2.5`. [`tests/vcpkg_consumer`](../../../tests/vcpkg_consumer) in oat's repository is a complete project set up the same way.
+The copied port builds the tag `v0.2.6`. [`tests/vcpkg_consumer`](../../../tests/vcpkg_consumer) in oat's repository is a complete project set up the same way.
 
 ## The options
 
@@ -220,7 +220,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.5)
+  GIT_TAG        v0.2.6)
 FetchContent_MakeAvailable(oat)
 
 add_executable(plain src/main.cpp)
@@ -264,7 +264,7 @@ Compile time is rarely a reason to choose: with the first two ways oat is compil
 
 | Write | What it does |
 | --- | --- |
-| `FetchContent` with `GIT_TAG v0.2.5` | Downloads a pinned release into the build folder. |
+| `FetchContent` with `GIT_TAG v0.2.6` | Downloads a pinned release into the build folder. |
 | `add_subdirectory(third_party/oat)` | Builds the copy in your repository. |
 | `find_package(oat 0.2 CONFIG REQUIRED)` | Finds an installed oat through `CMAKE_PREFIX_PATH`. |
 | `set(OAT_BUILD_...)` before oat is added | Chooses the libraries, for the first two ways. |

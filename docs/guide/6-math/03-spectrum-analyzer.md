@@ -64,7 +64,7 @@ set(OAT_BUILD_TUI ON)
 set(OAT_BUILD_MATH ON)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.5)
+  GIT_TAG        v0.2.6)
 FetchContent_MakeAvailable(oat)
 
 add_executable(analyzer src/main.cpp)
