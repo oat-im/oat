@@ -2,7 +2,7 @@
 
 Turn a buffer of samples into a spectrum with `Fft` and `spectrum`, and read off which frequencies are in it and how loud.
 
-`oat::math` is the smallest of oat's libraries: one header, [`oat/math/signal.h`](../../../include/oat/math/signal.h), that answers one question: which frequencies does this signal contain? This chapter assumes you have built [your first project](../1-start/03-first-project.md) and know what an [allocator](../2-thinking/01-memory-is-an-argument.md) is. It assumes no signal processing at all.
+`oat::math` is one header, [`oat/math/signal.h`](../../../include/oat/math/signal.h), that answers one question: which frequencies does this signal contain? This chapter assumes you have built [your first project](../1-start/03-first-project.md) and know what an [allocator](../2-thinking/01-memory-is-an-argument.md) is. It assumes no signal processing at all.
 
 ## Samples, sample rate and frequency
 
@@ -39,7 +39,7 @@ target_precompile_headers(tones PRIVATE <stdio.h> <math.h>)
 
 ## Find two tones
 
-The program fills a buffer with a loud 500 Hz tone plus a quiet 1250 Hz one, as if it had been recorded, then asks which tones are in it.
+The program fills a buffer with a loud 500 Hz tone plus a quiet 1250 Hz one, as if it had been recorded, then asks which tones are in it. The answer is an array of **magnitudes**: each is the amplitude found at one frequency.
 
 ```cpp file=math-tones/src/main.cpp
 using namespace oat;
@@ -61,7 +61,7 @@ int main() {
   }
 
   Complex work[N];   // scratch for the transform
-  f32 mags[N / 2];   // the spectrum: one magnitude per bin
+  f32 mags[N / 2];   // the spectrum: N / 2 magnitudes
   spectrum(fft, samples, Window::None, work, mags);
 
   for (u32 k = 1; k + 1 < N / 2; ++k) {
@@ -79,10 +79,10 @@ bin  64   500.0 Hz  amplitude 0.80
 bin 160  1250.0 Hz  amplitude 0.30
 ```
 
-Both tones come back, with the amplitudes that went in. Three calls did the work:
+Both tones come back, with the amplitudes that went in. Three parts did the work:
 
 - **`Fft::create(N, h)`** builds the tables for one transform size. The size must be a power of two (256, 1024, 4096 and so on). Make an `Fft` once and keep it: creating is the expensive part, using it is not. It is the only thing in `oat::math` that allocates, so it is the only thing you `destroy`.
-- **`spectrum(fft, samples, window, work, out)`** takes `N` samples and writes `N / 2` magnitudes to `out`. It allocates nothing: `work` is `N` values of scratch space that you provide. The result is scaled so that a sine of amplitude 1 reads 1.
+- **`spectrum(fft, samples, window, work, out)`** takes `N` samples and writes `N / 2` magnitudes to `out`. It allocates nothing: `work` is `N` values of scratch space that you provide. Its type, `Complex`, is two `f32`; [the next chapter](02-iq-and-simd.md) explains it. The result is scaled so that a sine of amplitude 1 reads 1. `Window::None` asks for the samples as they are; [Windows](#windows) covers the other choices.
 - The loop looks for **peaks**: values larger than both neighbours and above a threshold.
 
 ## Bins
@@ -92,7 +92,7 @@ Each element of the result is called a **bin**, and bin `k` stands for the frequ
 | Fact | Here | Why |
 | --- | --- | --- |
 | Bins are `RATE / N` apart. | 7.8 Hz | Two tones closer than a bin or two cannot be told apart. |
-| The last bin is just under `RATE / 2`. | 4000 Hz | A wave needs at least two samples per cycle to be seen at all, so nothing above half the sample rate can be measured. |
+| The last bin is one bin short of `RATE / 2`. | 3,992 Hz | A wave needs at least two samples per cycle to be seen at all, so nothing above half the sample rate can be measured. A tone above it does not vanish: it shows up as a lower one. |
 | Bin 0 is the average of the samples. | 0 Hz | A constant offset is a wave that never repeats. |
 
 Finer bins need a larger `N`, and a larger `N` covers a longer stretch of time, so the spectrum reacts more slowly. At 48,000 samples per second:
@@ -164,8 +164,8 @@ A window has a price. It widens every peak: with `Window::Hann` a tone exactly o
 | Window | Use it when |
 | --- | --- |
 | `Window::Hann` | Almost always. The default for audio and for anything you draw. |
-| `Window::Blackman` | You look for quiet signals next to loud ones. The lowest leakage, the widest peaks. |
-| `Window::Hamming` | Two tones a few bins apart must stay separate. It leaks less than Hann within three bins of a tone and far more beyond. |
+| `Window::Blackman` | A quiet signal must show three or more bins away from a loud one. The lowest leakage, the widest peaks. |
+| `Window::Hamming` | Two tones a few bins apart must stay separate. It leaks less than Hann within four bins of a tone and far more beyond. |
 | `Window::None` | Every tone falls on a bin, or the buffer holds one whole event that starts and ends in silence. |
 
 ## Decibels and display levels
@@ -186,7 +186,7 @@ f32 levels[4] = {1.0f, 0.1f, 0.01f, 0.001f};
 to_levels(levels, -60);
 ```
 
-`decibels` never returns less than its second argument, the floor, which is -120 unless you pass another. `to_levels` is what a display wants: it converts a whole span in place to values from 0 to 1, where 0 is the floor you pass and 1 is a magnitude of 1, evenly spaced in decibels between. Everything in [the last chapter of this guide](03-spectrum-analyzer.md) is drawn from levels.
+`decibels` never returns less than its second argument, the floor, which is -120 unless you pass another. `to_levels` is what a display wants: it converts a whole span in place to values from 0 to 1, where 0 is the floor you pass, which must be negative, and 1 is a magnitude of 1, evenly spaced in decibels between. Everything in [the last chapter of this guide](03-spectrum-analyzer.md) is drawn from levels.
 
 ![Four magnitudes, 1, 0.1, 0.01 and 0.001, drawn as bars. On a plain scale only the first two are visible. As levels they are 1, two thirds, one third and nothing.](../../images/guide/math-decibels.svg "`to_levels(m, -60)` spreads sixty decibels evenly over the height of a bar.")
 
@@ -211,8 +211,8 @@ If your data is not a power of two long, analyse the last 1,024 (or 2,048) sampl
 | Call | What it does |
 | --- | --- |
 | `Fft::create(n, h)` | Builds the tables for transforms of `n` values, a power of two. Keep it; `destroy(h)` at the end. |
-| `spectrum(fft, samples, w, work, out)` | `n` real samples in, `n / 2` magnitudes out. A sine of amplitude 1 reads 1. |
-| `k * rate / n` | The frequency of bin `k`. The last bin is just under `rate / 2`. |
+| `spectrum(fft, samples, w, work, out)` | `n` real samples in, `n / 2` magnitudes out. A sine of amplitude 1 on a bin reads 1. |
+| `k * rate / n` | The frequency of bin `k`. The last bin is one bin short of `rate / 2`. |
 | `Window::Hann` | Fades the buffer's ends so that a tone between bins does not leak into all of them. |
 | `decibels(m)` | 20 log10(m): 1 is 0 dB, 0.1 is -20 dB, never below the floor. |
 | `to_levels(span, floor_db)` | Magnitudes to 0..1 for drawing, in place. |

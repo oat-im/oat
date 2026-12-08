@@ -2,7 +2,7 @@
 
 Sort a span three ways, find things in sorted data, hash your own key types and draw random numbers you can repeat.
 
-[`oat/algo.h`](../../../include/oat/algo.h) is the smallest header in the core library. Its functions work on a `Span`, so they apply to an `Array`, a `FixedArray`, a plain C array or part of any of them.
+[`oat/algo.h`](../../../include/oat/algo.h) holds the parts of the core library that are functions, not containers. The sorts and searches work on a `Span`, so they apply to an `Array`, a `FixedArray`, a plain C array or part of any of them.
 
 ## Sorting
 
@@ -96,7 +96,7 @@ The `scratch` allocator is where a sort gets its temporary memory. The program p
 
 ### The comparison
 
-`less(x, y)` returns `true` when `x` must come before `y`. Any callable works: sort comparators are the one place in oat where a lambda, even a capturing one, is the normal thing to pass.
+`less(x, y)` returns `true` when `x` must come before `y`. Any callable works: sorting and searching are the one place in oat where a lambda, even a capturing one, is the normal thing to pass.
 
 > [!WARNING]
 > `less` must return `false` for two elements that are equal. Write `<` or `>`, never `<=` or `>=`. A comparison that says each of two equal elements goes before the other can send `sort` past the end of the array.
@@ -118,7 +118,7 @@ GCC answers `no matching function for call to 'sort(oat::Array<unsigned int>&, .
 
 ![Five depths, 300 120 900 120 45, with the names tree, player, cloud, coin and rock in a second array beside them. After radix_sort the depths read 45 120 120 300 900 and the order array reads 4 1 3 0 2: the position each key came from. Reading the names through order gives rock, player, coin, tree, cloud.](../../images/guide/core-radix-order.svg "`radix_sort` sorts `keys` in place and fills `order` with where each key came from. Index the other array through `order`.")
 
-After the call, `order[i]` is the original position of the key that is now at position `i`. The sprites themselves never move: the loop reads them as `sprite[order[i]]`. Player and coin have the same depth and stay in their original order, because the sort is stable. If you only want the numbers sorted, pass an empty span, `{}`, as `order`.
+After the call, `order[i]` is the original position of the key that is now at position `i`. The sprites themselves never move: the loop reads them as `sprite[order[i]]`. Player and coin have the same depth and stay in their original order, because the sort is stable. `order` must be as long as `keys`, which a debug build asserts. If you only want the numbers sorted, pass an empty span, `{}`, as `order`.
 
 ## Searching sorted data
 
@@ -214,7 +214,7 @@ u32 first_with(Span<const Entry> by_points, u32 points) {
 
 ## Hashing
 
-A hash function turns data into a 64-bit number that looks random but is the same every time for the same input. `Map` uses these three, and you call them when you write [`KeyTraits`](03-maps-and-sets.md#what-can-be-a-key) for a key of your own:
+A hash function turns data into a 64-bit number that looks random but is the same every time for the same input. `Map` hashes its keys with the first and the last of these three, and you call them when you write [`KeyTraits`](03-maps-and-sets.md#what-can-be-a-key) for a key of your own:
 
 | Call | What it hashes |
 | --- | --- |
@@ -235,12 +235,12 @@ Two things to know before you use a hash for anything but a map. The functions a
 
 ## Random numbers
 
-`Rng` is a small, fast generator: 32 bytes of state and no allocation. The second program above shows the property that matters most. Two generators made from seed 4 produce the same rolls, and a different seed produces different ones.
+`Rng` is a random number generator in 32 bytes of state, with no allocation. The second program above shows the property that matters most. Two generators made from seed 4 produce the same rolls, and a different seed produces different ones.
 
 | Call | What it gives |
 | --- | --- |
 | `Rng::seeded(seed)` | A generator. The same seed always starts the same sequence. |
-| `rng.range(lo, hi)` | A `u32` from `lo` up to but not including `hi`, every value equally likely. |
+| `rng.range(lo, hi)` | A `u32` from `lo` up to but not including `hi`, every value equally likely. `lo` must be less than `hi`: a debug build asserts it. |
 | `rng.next_f32()` | An `f32` from 0 up to but not including 1. |
 | `rng.next_u64()` | 64 random bits. |
 
@@ -251,7 +251,7 @@ bool critical = rng.next_f32() < 0.25f;    // true one time in four
 u32 index = rng.range(0, 10);              // a position in an array of 10
 ```
 
-A fixed seed is a feature. A level made from seed 2024 is the same level tomorrow, a failing test fails the same way each time, and a replay needs only the seed and the inputs. When you want a different sequence every run, seed from the clock: [`os::now_ns()`](../4-os/02-files-and-paths.md) in the OS library.
+A fixed seed is a feature. A level made from seed 2024 is the same level tomorrow, a failing test fails the same way each time, and a replay needs only the seed and the inputs. When you want a different sequence every run, seed from the date and time: [`os::wall_clock()`](../4-os/02-files-and-paths.md) in the OS library.
 
 An `Rng` is a plain struct, and that has one trap. Copying it copies the state, so the copy and the original both produce the same numbers next. Pass it to functions as `Rng&`. A function that takes `Rng` by value rolls the same dice on every call.
 

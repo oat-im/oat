@@ -6,6 +6,8 @@ Everything that happens to a terminal program arrives as a `Msg`. The earlier ch
 
 <!-- prelude
 using namespace oat::tui;
+struct Model;
+enum class Command : u8 { Quit, Redraw };
 -->
 
 ## One struct, seven kinds
@@ -274,7 +276,7 @@ Know one limit. `app.wait()` wakes for input, a resize and a tick, and for nothi
 
 `update` in this chapter has two more parameters than before, and they are the point of the program:
 
-```cpp nocheck
+```cpp decl
 void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a);
 ```
 
@@ -287,7 +289,7 @@ void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a);
 
 `invalidate` makes the next frame a full repaint. Bind it to Ctrl+L, as terminal programs traditionally do, so that a user whose screen was scribbled on by another program can get a clean one.
 
-The block above is marked as not compiled only because `Model` and `Command` are the program's own types; the real function is in the listing. In a larger program a command would carry data, such as a file name to save to. The loop is then the one place where anything outside the model happens.
+In a larger program a command would carry data, such as a file name to save to. The loop is then the one place where anything outside the model happens.
 
 ## When not to bother
 

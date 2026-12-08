@@ -17,7 +17,7 @@ hello/
 
 ## The build file
 
-`CMakeLists.txt` tells CMake where to get oat and what to build. Type this in:
+`CMakeLists.txt` tells CMake where to get oat and what to build. Make a file of that name in the `hello` folder and type this in:
 
 ```cmake file=hello/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -51,6 +51,8 @@ Line by line:
 
 ## The program
 
+The program is one file, `main.cpp`, in the `src` folder:
+
 ```cpp file=hello/src/main.cpp
 using namespace oat;
 
@@ -74,7 +76,7 @@ There is no `#include` at the top, and that is not a mistake: `oat_use` already 
 
 ## Build it and run it
 
-Open a terminal in the `hello` folder and run three commands. The first reads `CMakeLists.txt` and downloads oat, the second compiles, the third runs the program.
+Open a terminal in the `hello` folder and run three commands. The first reads `CMakeLists.txt` and downloads oat, which is called *configuring*; the second compiles; the third runs the program.
 
 ```bash
 cmake -S . -B build
@@ -137,11 +139,11 @@ Ten lines, and four of oat's ideas are already in them.
 
 **`Allocator h = heap();`** Nothing in oat gets memory on its own. An `Allocator` is where memory comes from, and `heap()` is the ordinary one, backed by `malloc`. You make it once and pass it along.
 
-**`squares.push(i * i, h);`** An `Array<u32>` is a growable list of numbers. Because `push` may need more room, it takes the allocator as its last argument. Every oat call that can grow something does, so a glance at a line tells you whether it can allocate.
+**`squares.push(i * i, h);`** An `Array<u32>` is a growable list of `u32`, oat's name for an unsigned 32-bit number. Because `push` may need more room, it takes the allocator as its last argument. Every oat call that can grow something does, so a glance at a line tells you whether it can allocate.
 
 **`OAT_DEFER(squares.free(h));`** oat's containers have no destructor: nothing is freed behind your back when a variable goes out of scope. You free a container with a call, and `OAT_DEFER` schedules that call for the end of the enclosing `{ }`, however the function leaves it. Writing the `OAT_DEFER` on the line after the declaration is the habit to form.
 
-**`line.appendf(h, "%u ", n);`** A `StrBuf` is a growable string, and `appendf` adds to it with the same `%` formats as `printf`. Its text is read back with `c_str()`.
+**`line.appendf(h, "%u ", n);`** A `StrBuf` is a growable string, and `appendf` adds to it with the same `%` formats as `printf`. Here the allocator comes first, because the values to format have to come last. The text is read back with `c_str()`.
 
 [Thinking in oat](../2-thinking/README.md) is a whole guide about why the library is built this way. For now it is enough to have seen it work.
 
@@ -161,11 +163,10 @@ printf("len %u, cap %u\n", squares.len, squares.cap);
 
 With five elements you will see `len 5, cap 8`; with nine, `len 9, cap 16`. The array asked `h` for a bigger block when the ninth did not fit.
 
-**2. Pass the allocator the wrong way.** Change the `push` line to call `heap()` in place:
+**2. Pass the allocator the wrong way.** Change the `push` line to call `heap()` in place of naming `h`:
 
 ```cpp fails="cannot bind non-const lvalue reference"
-Array<u32> squares;
-squares.push(1, heap());
+for (u32 i = 1; i <= 5; ++i) squares.push(i * i, heap());
 ```
 
 The compiler refuses, with `cannot bind non-const lvalue reference of type 'oat::Allocator&' to an rvalue`. Calls that grow take the allocator by reference, so it has to be a variable: that is why the program starts with `Allocator h = heap();`. Put `h` back.

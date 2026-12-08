@@ -2,7 +2,7 @@
 
 Build a live spectrum analyzer with a waterfall in the terminal from `spectrum`, `log_bands`, `peak_hold` and two chart calls.
 
-This chapter puts [the first one](01-spectrum.md) on screen. The drawing is done by `oat::tui`; if you have not read [the terminal guide](../5-tui/README.md) yet, the program still builds and runs, and the parts that belong to it are pointed out. The sound is made by the program itself, so there is no microphone to set up. For radio instead of audio, [`examples/sdr`](../../../examples/sdr/main.cpp) in the repository is this program's larger cousin.
+This chapter puts [the first one](01-spectrum.md) on screen, with a waterfall under it: a picture of how the spectrum changed over the last seconds, one row per moment. The drawing is done by `oat::tui`; if you have not read [the terminal guide](../5-tui/README.md) yet, the program still builds and runs, and the parts that belong to it are pointed out. The sound is made by the program itself, so there is no microphone to set up. For radio instead of audio, [`examples/sdr`](../../../examples/sdr/main.cpp) in the repository is this program's larger cousin.
 
 ![A terminal window. On top, a bar chart of 64 bars with a wide hump on the left, two narrow peaks in the middle and one on the right, white marks floating above them, and a frequency scale from 55 to 7k underneath. Below it, a waterfall of the same columns in which the peaks leave coloured trails; the trail on the right wanders from side to side.](../../images/guide/math-shot-analyzer.svg "The finished program: the spectrum of the last 43 milliseconds on top, the last two seconds scrolling down below it.")
 
@@ -12,7 +12,7 @@ Twenty-three times a second the program takes the next 2,048 samples and sends t
 
 ![A pipeline of six boxes joined by arrows: synthesize makes 2,048 samples, spectrum turns them into 1,024 magnitudes, log_bands into 64 bands, to_levels into 64 levels from 0 to 1, peak_hold keeps 64 falling marks, and the charts draw the bars and add a row to the waterfall.](../../images/guide/math-analyzer-pipeline.svg "One tick. The numbers are how many values each stage hands to the next.")
 
-The first two stages are the last two chapters. The next two sections are the new ones.
+The first two stages are from [the first chapter](01-spectrum.md). The next two sections cover the new ones.
 
 ## From bins to bands
 
@@ -225,7 +225,7 @@ int main() {
 
 ## Reading it
 
-**`Model`** holds everything the program knows, in arrays of fixed size. After `Fft::create` nothing allocates. It is about 40 KB, so `main` makes it `static` rather than a local variable on the stack.
+**`Model`** holds everything the program knows, in arrays of fixed size, so after `Fft::create` the pipeline allocates nothing. The model is about 40 KB, so `main` makes it `static` rather than a local variable on the stack.
 
 **`synthesize`** stands in for a microphone. Each tone keeps a `phase`, its position in its cycle, and moves it forward a little for every sample. That is what lets a tone change frequency without a click: the tune steps and the siren glides, and each carries on from where it was.
 

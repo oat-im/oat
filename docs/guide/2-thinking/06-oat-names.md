@@ -24,7 +24,7 @@ The numeric types are spelled the short way as well: `u8`, `u16`, `u32`, `u64`, 
 
 ## Why your sources never say `std::`
 
-With `LINT` on the `oat_use` line, a build stops if a source file contains `std::`, a `#include <...>`, or `.value()`. There are three reasons, and none of them is taste.
+With `LINT` on the `oat_use` line, a build stops if a source file contains `std::`, an `#include` of a system header, or `.value()`. There are three reasons, and none of them is taste.
 
 **One vocabulary.** A codebase where half the functions take `std::vector<Enemy>&` and half take `Array<Enemy>&` has two of everything, and code to convert between them. The lint keeps a project on one set of types.
 
@@ -36,7 +36,7 @@ The lint is a text search, not a compiler. It does not skip comments, so `// lik
 
 ## Thin templates
 
-`std::vector<T>` is written entirely as templates, so the compiler builds a fresh copy of its growth logic for every element type, in every source file that uses it, and in a debug build none of it is optimized. oat puts as little as possible in the template:
+`std::vector<T>` is written entirely as templates, so the compiler builds a fresh copy of its growth logic for every element type, in every source file that uses it, and in a debug build none of it is optimized. oat puts as little as possible in the template. You do not need to follow every line of this; look at how short the first part is:
 
 ```cpp nocheck
 // include/oat/array.h, trimmed. The part that depends on T:
@@ -58,7 +58,7 @@ void* array_grow(void* data, u32* cap, u64 min_cap,
 
 Two things follow, and the repository measures both.
 
-**Your code compiles faster.** A file that uses every oat container with 20 element types compiles in 324 ms at `-O0`; the equivalent `std` code takes 3,190 ms.
+**Your code compiles faster.** A file that uses every oat container with 20 element types compiles in 324 ms at `-O0`, the compiler's setting for no optimization; the equivalent `std` code takes 3,190 ms.
 
 **Your debug build runs faster.** In a `Debug` build (`-DCMAKE_BUILD_TYPE=Debug`) the oat library is compiled with optimization even though your program is not, so the heavy part of every call is fast code. Pushing a million `u64` in an unoptimized build costs 2.80 ns per element with oat and 21.47 ns with `std::vector`; inserting into a map, 47.23 ns against 251.71.
 
@@ -89,7 +89,7 @@ It is not free. In an optimized build `std::vector::push_back` is inlined comple
 | `mt19937` | `Rng` | |
 | `throw`, `try`, `dynamic_cast` | `Result`, `OAT_TRY`; a tag field and a `switch` | Exceptions and RTTI are off |
 
-Here is the translation at work. This counts the words in a sentence and prints them, most frequent first. The comments name the `std` type each container replaces:
+Here is the translation at work. This program, again the `src/main.cpp` of a project of its own, counts the words in a sentence and prints them, most frequent first. The comments name the `std` type each container replaces:
 
 ```cpp file=thinking-names/src/main.cpp
 using namespace oat;

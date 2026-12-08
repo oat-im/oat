@@ -16,7 +16,7 @@ block = h.resize(block, 64, 256, 16); // grow it; it may move
 h.free(block, 256);                   // you say how big it was
 ```
 
-Those three calls are the whole interface. You will rarely write them yourself: containers make them for you. What matters is that anything able to answer them is an allocator, and that oat's containers neither know nor care which one they are given.
+Those three calls are the whole interface. The second number given to `alloc` is the alignment: the block's address will be a multiple of it. You will rarely write these calls yourself: containers make them for you. What matters is that anything able to answer them is an allocator, and that oat's containers neither know nor care which one they are given.
 
 ## Calls that can grow take the allocator
 
@@ -36,13 +36,13 @@ scores.clear();           // keeps the block: no allocator
 
 This costs a few characters on some lines. It buys three things.
 
-**You can see where memory is used.** A container call with an allocator on it may allocate. One without it cannot. When a frame of your game takes too long, the suspects are the lines that mention an allocator, and a text search finds them.
+**You can see where memory is used.** A container call with an allocator on it may allocate. One without it cannot. When a frame of your game, one redraw of the screen, takes too long, the suspects are the lines that mention an allocator, and a text search finds them.
 
 **The container stays small.** An `Array` is 16 bytes whatever it holds and wherever its memory comes from. It can sit inside another struct, or inside another array, without carrying a hidden pointer along.
 
 **One container works on any memory.** The same `Array<u32>` type holds a list that lives as long as the program and a list that lives for one frame. Only the allocator you pass differs. [The next chapter](02-arenas.md) uses that to make most frees unnecessary.
 
-A few long-lived objects are given an allocator once, when they are made, and keep it: an `Arena` and a `StrTable` are two. Their `create` function takes it, so that is visible in the code as well.
+A few long-lived objects are given an allocator once, when they are made, and keep it: an `Arena`, which the next chapter is about, and a `StrTable`, a table of strings, are two. Their `create` function takes it, so that is visible in the code as well.
 
 > [!NOTE]
 > The parameter is a reference, `Allocator&`, so it needs a variable: `scores.push(70, heap())` does not compile. Make the `Allocator` once, near the top of `main`, and pass it down to the functions that need it.
@@ -118,7 +118,7 @@ One block of 28 bytes is still out. `scores` was freed; `line` was not, and 28 b
 
 ## Free where you declare
 
-The fix is one line, and where you put it matters. `OAT_DEFER` takes a statement and runs it when the enclosing `{ }` ends, on every way out: the closing brace, an early `return`, a `return` three screens further down that someone adds next year. Write it on the line after the declaration, while you are still thinking about the variable:
+The fix is one line for `line`, and where you put it matters. `OAT_DEFER` takes a statement and runs it when the enclosing `{ }` ends, on every way out: the closing brace, an early `return`, a `return` three screens further down that someone adds next year. Write it on the line after the declaration, while you are still thinking about the variable. The listing below does that for `line`, and moves the free of `scores` up to its declaration in the same way:
 
 ```cpp file=thinking-leak/src/main.cpp
 using namespace oat;
@@ -154,6 +154,8 @@ still allocated: 0 block(s), 0 bytes
 
 Deferred statements in one scope run newest first, so `line` is freed before `scores`. Freeing an empty container is allowed and does nothing, which is why the defer can come before the first `push`.
 
+Do not defer the free of something that outlives the function. A container you return, or one you were passed to fill, belongs to the caller, and the caller frees it.
+
 ![A function body with two declarations, each followed by its OAT_DEFER line. When the function reaches its closing brace, the deferred frees run in reverse order: line first, then scores, and the count of live blocks goes from two to zero.](../../images/guide/thinking-defer.svg "Deferred statements run when the scope ends, newest first.")
 
 ## Checking for leaks
@@ -176,7 +178,7 @@ int main() {
 > [!IMPORTANT]
 > The statistics are kept only in a debug build of oat, which is what you get unless you ask CMake for `-DCMAKE_BUILD_TYPE=Release`. In a release build `heap_stats()` returns zeros, and the assert is compiled out with every other `OAT_ASSERT`.
 
-The counter says how many blocks are out, not which line took them. To find the line, [build with AddressSanitizer](../7-shipping/02-debugging.md): on Linux its leak report names the call that allocated each block.
+The counter says how many blocks are out, not which line took them. To find the line, [build with AddressSanitizer](../7-shipping/02-debugging.md), a compiler feature that watches how the program uses memory while it runs: on Linux its leak report names the call that allocated each block.
 
 ## What goes wrong
 
@@ -189,7 +191,7 @@ The counter says how many blocks are out, not which line took them. To find the 
 Aborted
 ```
 
-That is a deliberate trade. If `push` could fail, every `push` would need its result checked, and almost no program has anything useful to do when it cannot get 16 more bytes. A program that must survive it works within a fixed budget instead: an arena of a known size, or a `FixedArray`, which never allocates.
+That is a deliberate trade. If `push` could fail, every `push` would need its result checked, and almost no program has anything useful to do when it cannot get 16 more bytes. A program that must survive it works within a fixed budget instead, with containers such as `FixedArray` that hold their elements inside themselves and never allocate.
 
 **Using the heap for everything.** `heap()` is the right allocator for things that live a long time and are freed one by one. For the hundreds of small, short-lived things a program makes while it works, there is a better one.
 

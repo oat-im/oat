@@ -6,7 +6,7 @@ Analyse radio samples with `spectrum_iq`, run the transform forwards and back yo
 
 ## Two numbers per sample
 
-A software radio delivers two numbers per sample, called I and Q. Think of a sample as a point on a sheet of paper: I is how far right it is, Q how far up. A steady tone is a point going round a circle. The radius is the tone's amplitude and the turns per second are its frequency.
+A software radio, a receiver that hands its samples to a program, delivers two numbers per sample, called I and Q. Think of a sample as a point on a sheet of paper: I is how far right it is, Q how far up. A steady tone is a point going round a circle. The radius is the tone's amplitude and the turns per second are its frequency.
 
 The second number is there for the direction. Anticlockwise is a positive frequency, clockwise a negative one. A radio tuned to 100 MHz reports every signal by its distance from 100 MHz, so a station at 99.97 MHz is a tone at -30 kHz and one at 100.1 MHz is a tone at +100 kHz. One real number per sample could not tell above from below. Two can.
 
@@ -169,11 +169,11 @@ Three things to know about the raw transform:
 - **`forward` does not scale.** A tone of amplitude 0.2 that falls on a bin leaves a value of length 0.2 × 1,024 = 204.8 there. Divide by `N` to get amplitudes. `inverse` does divide, so `inverse` after `forward` gives back what you started with.
 - **The bins are in the transform's order.** Bin `k` below `N / 2` is the frequency `+k * RATE / N`. From `N / 2` up they are the negative frequencies: bin `N - k` is `-k * RATE / N`, which is why the station at -30 kHz is in bin 994.
 
-`forward` applies no window either. To window by hand, call `apply_window(span, Window::Hann)` on the samples first; it has an overload for `Span<f32>` and one for `Span<Complex>`.
+`forward` applies no window either. To window by hand, call `apply_window(span, Window::Hann)` on the samples first; it has an overload for `Span<f32>` and one for `Span<Complex>`. It does not correct the scale as `spectrum_iq` does: after a Hann window a tone on a bin reads half its amplitude.
 
 ## Vector widths
 
-A processor can do the same arithmetic on several `f32` at once: one instruction, four, eight or sixteen numbers. The name for this is SIMD, and a transform is mostly such arithmetic. `oat_math` contains its inner loops (kernels) four times over and picks the widest set the processor can run, when the program starts.
+A processor can do the same arithmetic on several `f32` at once: one instruction, four, eight or sixteen numbers. The name for this is SIMD, each number's place in such an instruction is a lane, and a transform is mostly such arithmetic. `oat_math` contains its inner loops (kernels) up to four times over and picks the widest set the processor can run, when the program runs.
 
 ```cpp
 printf("%u f32 at a time\n", simd_lanes());

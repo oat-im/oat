@@ -19,14 +19,14 @@ if (parsed) {
 
 ![A function that can fail returns a Result. If the test succeeds there is a value, read with a star. If it fails there is an error, read with error(), which is usually returned to the caller. OAT_TRY does the test, the return and the read in one line.](../../images/guide/result-flow.svg "Test it, then read the value with `*r` or the reason with `r.error()`.")
 
-That is the whole interface: `if (r)`, `*r` (or `r->field`), and `r.error()`. Reading `*r` without testing first is a bug, in the same way as following a pointer without checking it.
+That is the whole interface: `if (r)`, `*r` (or `r->field`), and `r.error()`. `error_name` turns an error into text to print. Reading `*r` without testing first is a bug, in the same way as following a pointer without checking it.
 
 > [!IMPORTANT]
 > `Result` is the standard `std::expected` under another name, so it also has a `.value()` function. Never call it. On an error it would throw an exception, and with exceptions off that ends the program. The lint that `oat_use` sets up rejects any source file that contains it.
 
 ## Writing a function that can fail
 
-To fail, return `err(...)` with one of the `Error` codes. To succeed, return the answer. This program turns `"640x480"` into a count of pixels and refuses everything else:
+To fail, return `err(...)` with one of the `Error` codes. To succeed, return the answer. This program, the `src/main.cpp` of a new project, turns `"640x480"` into a count of pixels and refuses everything else. `split_once` cuts a `Str` in two at the first `x`, and returns false if there is none.
 
 ```cpp file=thinking-errors/src/main.cpp
 using namespace oat;
@@ -103,7 +103,7 @@ Most of the time a function cannot do anything about a failure below it except s
 - if it holds an error, the enclosing function returns that error at once;
 - otherwise `name` is declared and refers to the value.
 
-So after `OAT_TRY(width, parse_int(left));` the next line can use `width` as a plain `i64`. In the last row of the output, `parse_int` found a number too big for 64 bits, and its `OutOfRange` travelled through `pixel_count` to `main` without `pixel_count` saying a word about it.
+So after `OAT_TRY(width, parse_int(left));` the next line can use `width` as a plain `i64`. In the last row of the output, `parse_int` found a number too big for 64 bits, and its `OutOfRange` travelled through `pixel_count` to `main` without `pixel_count` saying a word about it. When a function can do something about a failure, such as fall back to a default, it tests the result with `if` instead.
 
 ![main calls pixel_count with the text 640xabc, which calls parse_int on abc. parse_int returns an InvalidArgument error. The OAT_TRY line in pixel_count returns that same error to main, skipping the rest of the function, and main tests the result and prints it.](../../images/guide/thinking-try-chain.svg "An error travels up through each `OAT_TRY` until a function decides what to do about it.")
 
@@ -139,7 +139,7 @@ static Result<u32> add_player(Str name) {
 }
 ```
 
-The `[[nodiscard]]` in front of `check_name` asks the compiler to warn when a caller drops the result on the floor. Every oat function that returns a `Result` has it; put it on yours. Then make the warning an error in your project, and a forgotten check cannot be built:
+The `[[nodiscard]]` in front of `check_name` asks the compiler to warn when a caller drops the result on the floor. Every oat function that returns a `Result` has it; put it on yours. Then make the warning an error with one more line at the end of `CMakeLists.txt`, and a forgotten check cannot be built:
 
 ```cmake
 # GCC and Clang

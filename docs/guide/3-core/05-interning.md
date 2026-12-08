@@ -92,13 +92,13 @@ A `Sym` is a struct with one `u32` in it. The first time a table sees a string i
 | `names.len()` | How many distinct strings the table holds. |
 | `names.destroy()` | Gives all of the table's memory back. |
 
-`intern` and `destroy` take no allocator. A `StrTable` is the one type in the core library that remembers the allocator it was created with, because a table lives for a long time and is passed around widely.
+`intern` and `destroy` take no allocator. Like an `Arena`, a `StrTable` keeps the allocator it was created with, because a table lives for a long time and is passed around widely.
 
 ## What you get
 
 **A four-byte name.** A struct that holds a `Sym` is plain data, 4 bytes for the name, and copying it copies no characters. Compare the `Item` in [Choosing a container](01-choosing-a-container.md#two-together): it is 8 bytes, name and count together.
 
-**A good map key.** `Map<Sym, V>` hashes and compares one integer. `Map<Str, V>` hashes every character of the key on every lookup, and stores a view that something else must keep alive. With a `Sym` key that worry is gone: the key is a number, and the table owns the characters.
+**A good map key.** `Map<Sym, V>` hashes and compares one integer. `Map<Str, V>` hashes every character of the key on every lookup, and stores a view that something else must keep alive. With a `Sym` key that worry is gone: the key is a number, and the table owns the characters. `intern` itself hashes the characters, so call it once, where a name enters the program, and keep the `Sym`.
 
 **Strings that stay put.** The `Str` that `str(sym)` returns points into the table's arena. It never moves and stays valid until `destroy()`, however many strings are interned after it. Views into a `StrBuf` or an `Array` do not survive growth; these do.
 
@@ -130,7 +130,7 @@ Nothing catches this. Most programs avoid it by having one table for the whole p
 > [!CAUTION]
 > Do not intern text that users or the network can make up without limit: chat messages, search queries, the names in every request. Each new string stays in the table until `destroy()`. Intern the vocabulary your program defines, and keep free text in a `StrBuf` or an arena.
 
-**One thread at a time.** `intern` changes the table and nothing locks it. Intern on one thread, or guard the table with a mutex from [the OS library](../4-os/03-threads-and-jobs.md). Reading with `str` and `find` from several threads is fine only while no thread is interning.
+**One thread interns.** `intern` changes the table and nothing locks it. A mutex is not enough either: the table's strings live in an [arena](../2-thinking/02-arenas.md), which belongs to the thread that created it, so in a debug build interning a new string from any other thread stops with `Arena used from a thread that does not own it`. Intern on the thread that created the table. Reading with `str` and `find` from several threads is fine only while no thread is interning.
 
 **It is a struct like the others.** Copying a `StrTable` gives two structs that own the same memory. Pass it as `StrTable&`.
 

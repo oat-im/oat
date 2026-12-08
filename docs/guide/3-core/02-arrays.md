@@ -114,7 +114,7 @@ A new array has no block. The first `push` asks for room for 8 elements, and eac
 
 ![Removing the element at position 1 of the array 10 20 30 40 50. remove_ordered moves 30, 40 and 50 down one place each and keeps the order. remove_swap moves 50, the last element, into the hole and changes the order.](../../images/guide/core-remove.svg "`remove_ordered` keeps the order and moves every later element. `remove_swap` moves one element and gives up the order.")
 
-`remove_ordered(i)` closes the gap by moving every later element down. `remove_swap(i)` moves the last element into the gap, which is one copy however long the array is. Use `remove_swap` whenever the order of the list means nothing: a list of live particles, of open connections, of enemies to update.
+`remove_ordered(i)` closes the gap by moving every later element down. `remove_swap(i)` moves the last element into the gap, which is one copy however long the array is. Use `remove_swap` whenever the order of the list means nothing: a list of live particles, of open connections, of enemies to update. The element that was last now has the index `i`, so nothing else may be holding its old index.
 
 To remove while you walk, use an index and do not step forward after a removal, because a different element is now at `i`:
 
@@ -152,7 +152,7 @@ The same goes for `pop()` and `last()` on an empty array. A release build has th
 
 ## FixedArray
 
-A `FixedArray<T, N>` holds up to `N` elements inside itself. It has the calls of `Array` without the allocator argument, and no `free`:
+A `FixedArray<T, N>` holds up to `N` elements inside itself. It has the calls of `Array` without the allocator argument, except three it does not have at all: `reserve`, `free` and `push_many`.
 
 ```cpp
 FixedArray<u32, 4> hand;

@@ -15,7 +15,7 @@ set_target_properties(hello PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 oat_enable_lint(hello ${CMAKE_CURRENT_SOURCE_DIR}/src)
 ```
 
-You can write them yourself and get the same build. Each one adds a step, or changes one, between your files and the finished program:
+You can write them yourself and get the same build. `hello` is what CMake calls a *target*: one thing it builds, here the program. Each line adds a step, or changes one, between your files and the finished program:
 
 ![The build as a pipeline. CMakeLists.txt is read once. On every build the lint checks the sources, the precompiled header is made from oat's headers, each source file is compiled with that header in front of it, and the objects are linked with liboat.a into the program.](../../images/guide/start-build-pipeline.svg "The steps of a build set up with oat_use. The lint runs first, and a failure there stops everything after it.")
 
@@ -43,7 +43,7 @@ Headers of your own choosing are added the same way, which is what the last line
 target_precompile_headers(hello PRIVATE <stdio.h> <math.h>)
 ```
 
-Use the C names of these headers (`<stdio.h>`, not `<cstdio>`) and call their functions without a prefix: `printf`, `sqrtf`. A third-party library's header goes on the same line.
+`PRIVATE` says the headers are for this target alone. Use the C names of these headers (`<stdio.h>`, not `<cstdio>`) and call their functions without a prefix: `printf`, `sqrtf`. A third-party library's header goes on the same line.
 
 ### It checks your sources
 
@@ -56,7 +56,9 @@ Use the C names of these headers (`<stdio.h>`, not `<cstdio>`) and call their fu
 | `std::string_view` | The oat name, here `Str`. Any `std::` is rejected, and so is `using namespace std`. |
 | `count.value()` | `*count`, after `if (count)`. `->value()` is rejected too. |
 
-The first three keep the standard library's own containers out of your code, so that there is one kind of array and one kind of string in the program. The fourth is about a trap: on a `Result` that holds an error, `.value()` would throw an exception, and with exceptions off it ends the program instead.
+The first three keep the standard library's own containers out of your code, so that there is one kind of array and one kind of string in the program. The fourth is about a trap. A `Result` is what an oat function that can fail returns: a value or an error. On one that holds an error, `.value()` would throw an exception, and with exceptions off it ends the program instead.
+
+`LINT` is optional: without it, `oat_use` does its other three jobs and checks nothing. Keep it for the code you write, and name only your own folder, so that a third-party library's sources are not held to oat's rules.
 
 > [!WARNING]
 > The lint reads text, not C++, so it reads comments too. A comment that says `// was a std::vector` fails the build exactly as the code would. Write `// was a vector`.
@@ -67,7 +69,7 @@ Since C++20 a source file can be a *module*, and CMake checks every C++20 file t
 
 ## Add a second file
 
-Real programs are more than `main.cpp`. Give `hello` a header and a second source file, both in `src`:
+Real programs are more than `main.cpp`. Give `hello` a header and a second source file, both in `src`. The header is `src/inventory.h`:
 
 ```cpp file=hello/src/inventory.h
 #pragma once
@@ -83,6 +85,8 @@ struct Item {
 oat::f32 total_value(oat::Span<const Item> items);
 ```
 
+The source file is `src/inventory.cpp`:
+
 ```cpp file=hello/src/inventory.cpp
 #include "inventory.h"
 using namespace oat;
@@ -96,7 +100,9 @@ f32 total_value(Span<const Item> items) {
 
 The header spells out `oat::Str` where the `.cpp` file says `using namespace oat;` once and then writes `Str`. That is the usual C++ manners: a `using namespace` in a header would leak into every file that includes it.
 
-`main.cpp` includes the header, with quotes, and uses it. `ceilf` comes from `<math.h>`:
+Three names are new. A `Str` is a piece of text that is stored somewhere else, here in the quoted strings of `main.cpp`. An `f32` is a `float`. A `Span<const Item>` is a read-only view of a row of items, and an array's `span()` makes one.
+
+The new `main.cpp` replaces the old one. It includes the header, with quotes, and uses it. `ceilf` comes from `<math.h>`:
 
 ```cpp file=hello/src/main.cpp
 #include "inventory.h"
@@ -118,14 +124,14 @@ int main() {
 }
 ```
 
-CMake does not look for source files; you list them. Two lines of `CMakeLists.txt` change, the last two:
+CMake does not look for source files; you list them. Two lines of `CMakeLists.txt` change: `add_executable` gains the new source file, and the last line gains `<math.h>`.
 
 ```cmake file=hello/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
 project(hello LANGUAGES CXX)
 
 include(FetchContent)
-set(OAT_BUILD_OS OFF)
+set(OAT_BUILD_OS OFF)   # the core only; the OS layer comes later
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
   GIT_TAG        v0.2.4)
@@ -216,7 +222,7 @@ rounded up: 20
 0.00
 ```
 
-So develop in a build that has asserts, and ship the one that does not. Take the line out again.
+So develop in a build that has asserts, and ship the one that does not. For everyday work `Debug` is the one to configure: unlike a build with no type, it gives a debugger the line numbers it needs and optimizes oat's side. Take the line out again.
 
 <details>
 <summary>On Windows</summary>

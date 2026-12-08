@@ -6,13 +6,15 @@ This is the rule that bites newcomers hardest, because breaking it often seems t
 
 ## Growth moves the elements
 
-An `Array` keeps its elements in one block. When a `push` finds the block full, the array gets a block twice the size, the elements are copied across, and the old block goes back to the allocator. The elements now live at a different address.
+An `Array` keeps its elements in one block. When a `push` finds the block full, the array gets a block twice the size, the elements are copied across, and the old block goes back to the allocator. The elements now live at a different address, unless the allocator was able to extend the old block where it stood.
 
 ![An array of four elements is full. A push asks for a block twice the size, copies the four elements into it with memcpy, frees the old block and stores the fifth element. A pointer that was taken to the fourth element before the push still points into the old, freed block.](../../images/guide/array-growth.svg "A push that does not fit moves every element. A pointer taken earlier is left behind.")
 
-Anything that remembered the old address is now wrong: a pointer, a reference, a `Span` or `Str` that views the storage, or the hidden pointer inside a range-`for` loop.
+Anything that remembered the old address is now wrong: a pointer, a reference, a `Span` or `Str` that views the storage, or the hidden pointer inside a range-`for` loop (`for (Enemy& e : enemies)`).
 
 ## The bug, running
+
+This is the `src/main.cpp` of a new project, `dangle`:
 
 ```cpp file=thinking-dangle/src/main.cpp
 using namespace oat;
@@ -74,7 +76,7 @@ No crash and no warning: the hit landed in memory that no longer belongs to the 
 
 ## Make it visible
 
-AddressSanitizer is a compiler feature that watches every read and write and stops the program at the first one that touches freed memory. GCC and Clang have it built in. Configure a second build folder with it turned on, for oat and for your program alike:
+AddressSanitizer is a compiler feature that watches every read and write and stops the program at the first one that touches freed memory. GCC and Clang have it built in. From the project folder, configure a second build folder with it turned on, for oat and for your program alike:
 
 ```bash
 cmake -S . -B build-asan -DCMAKE_CXX_FLAGS="-fsanitize=address -g"

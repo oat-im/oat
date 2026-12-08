@@ -101,7 +101,6 @@ struct Model {
   u16 x = 4; // where the cup is, in cells
   u16 y = 3;
   u32 flavour = 0;
-  Caps caps; // what the terminal can draw, once it has said
   bool quit = false;
 };
 
@@ -124,17 +123,18 @@ void update(Model& m, const Msg& msg) {
   if (m.rows >= CUP_ROWS + 2) m.y = clamp<u16>(m.y, 1, m.rows - CUP_ROWS - 1);
 }
 
-void view(const Model& m, Buffer& frame) {
+// caps: what the terminal can draw. A fact about it, not part of the model.
+void view(const Model& m, const Caps& caps, Buffer& frame) {
   static constexpr const char* MODES[] = {"half blocks", "Sixel",
                                           "Kitty graphics"};
   char text[96];
   char cell[24] = "unknown";
-  if (m.caps.cell_w)
-    snprintf(cell, sizeof(cell), "%u x %u pixels", unsigned{m.caps.cell_w},
-             unsigned{m.caps.cell_h});
+  if (caps.cell_w)
+    snprintf(cell, sizeof(cell), "%u x %u pixels", unsigned{caps.cell_w},
+             unsigned{caps.cell_h});
   int n = snprintf(text, sizeof(text), " images: %s   colour: %s   cell: %s",
-                   MODES[static_cast<u32>(m.caps.graphics)],
-                   m.caps.depth == ColorDepth::TrueColor ? "24-bit" : "256", cell);
+                   MODES[static_cast<u32>(caps.graphics)],
+                   caps.depth == ColorDepth::TrueColor ? "24-bit" : "256", cell);
   // A pattern behind the picture: it shows through the transparent pixels.
   frame.fill(Rect{0, 1, frame.w, static_cast<u16>(frame.h - 2)}, "\xc2\xb7",
              Style{.fg = Color::indexed(240)});
@@ -162,12 +162,10 @@ int main() {
 
     Rect where{model.x, model.y, CUP_COLS, CUP_ROWS};
     if (cup == 0) {
-      model.caps = app.term.caps;
+      const Caps& caps = app.term.caps;
       // With a known cell size, scale to the exact pixels the cells cover.
-      u16 w =
-          model.caps.cell_w ? static_cast<u16>(CUP_COLS * model.caps.cell_w) : PX;
-      u16 h_px =
-          model.caps.cell_h ? static_cast<u16>(CUP_ROWS * model.caps.cell_h) : PX;
+      u16 w = caps.cell_w ? static_cast<u16>(CUP_COLS * caps.cell_w) : PX;
+      u16 h_px = caps.cell_h ? static_cast<u16>(CUP_ROWS * caps.cell_h) : PX;
       Array<u8> scaled;
       scaled.resize(static_cast<u32>(w) * h_px * 4, h);
       static constexpr Color TEAS[2] = {Color::rgb(214, 170, 120),
@@ -184,7 +182,7 @@ int main() {
     app.term.move_placement(cup, where);
     app.term.set_placement_image(cup, images[model.flavour]);
 
-    view(model, app.term.begin_frame());
+    view(model, app.term.caps, app.term.begin_frame());
     app.term.end_frame(h);
   }
   app.close();

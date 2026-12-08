@@ -137,7 +137,7 @@ A map is one block of slots. A hash function turns the key into a number, and th
 
 That design has three consequences you can see from outside:
 
-- Lookups touch one small stretch of memory, which is why they are quick. On the one-million-key test in [the benchmarks](../../benchmarks.md) a lookup takes 6.64 ns, against 10.65 ns for `std::unordered_map`.
+- A lookup touches one small stretch of memory. With a million `u64` keys in an optimized build, [the benchmarks](../../benchmarks.md) measure 6.64 ns for a lookup, against 10.65 ns for `std::unordered_map`.
 - The map keeps itself at most three quarters full. It starts with 8 slots, which hold 6 pairs; the seventh insert doubles it to 16 and moves every pair. `reserve` avoids those moves.
 - `remove` moves other pairs. That is why a pointer from `find` does not survive a remove of a different key.
 
@@ -248,7 +248,7 @@ A `Set<K>` has `insert(key, h)`, which returns `true` if the key was new, and `c
 
 | Situation | Use instead |
 | --- | --- |
-| A handful of pairs, say fewer than twenty | An `Array` of pairs and a loop. It is less code and as fast. |
+| A handful of pairs, say fewer than twenty | An `Array` of pairs and a loop. It is less code, needs no hash and keeps its order. |
 | Keys are small numbers that are mostly all present: 0 to N | An `Array` indexed by the key, or a `BitSet` for a `Set`. |
 | You need the pairs in key order | A sorted `Array` and [`lower_bound`](07-algorithms.md). |
 | The values are objects that other things point at | A [`Pool`](06-pools-and-lists.md), and a `Map` from key to `Handle` if you need the lookup. |

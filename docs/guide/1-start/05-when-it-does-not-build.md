@@ -226,7 +226,7 @@ int main() {
 error: cannot convert 'std::unexpected<oat::Error>' to 'int' in return
 ```
 
-`OAT_TRY` returns the error to the caller, so it only fits in a function that itself returns a `Result`. In `main`, test the result with `if`:
+`OAT_TRY` returns the error to the caller, so it only fits in a function that itself returns a `Result`; [Errors are values](../2-thinking/05-errors-are-values.md) explains both. In `main`, test the result with `if`:
 
 ```cpp
 Result<i64> n = parse_int("42");
@@ -260,7 +260,7 @@ error: invalid use of non-static member function 'oat::u32
 oat::Map<K, V>::len() const'
 ```
 
-`Array` and `StrBuf` have a field, `squares.len`. `Map`, `Set`, `Pool` and `BitSet` have a function, `ages.len()`. The first message is a `()` too many, the second a `()` too few.
+`Array` and `StrBuf` have a field, `squares.len`. `Map`, `Set`, `Pool` and `BitSet` have a function: `ages.len()`, for a `Map` called `ages`. The first message is a `()` too many, the second a `()` too few.
 
 ## The program stops
 
@@ -273,7 +273,7 @@ These appear when the program runs, on its error output, and the program ends at
 Aborted
 ```
 
-An `OAT_ASSERT` found a broken precondition and stopped the program: here, an index past the end of an array. The file and line are where the check is, inside oat, not where your mistake is. A debugger shows the way back to your code. With GDB, `gdb ./build/hello`, then `run`, then `bt`. The last three frames, shortened:
+An `OAT_ASSERT` found a broken precondition and stopped the program: here, an index past the end of an array. The file and line are where the check is, inside oat, not where your mistake is. A debugger shows the way back to your code, if the build was configured with `-DCMAKE_BUILD_TYPE=Debug` so that it has line numbers. With GDB, `gdb ./build/hello`, then `run`, then `bt` (LLDB on macOS takes the same three commands). The last three frames, shortened:
 
 ```console
 #5  oat::assert_fail (...) at .../oat-src/src/core/base.cpp:24

@@ -190,15 +190,13 @@ The mouse needs `{.mouse = true}` in the call to `open`; [Keys, mouse and messag
 
 When the user resizes the window, the next message is a `Resize` with the new `cols` and `rows`. The buffers have been resized already. All the program has to do is remember the size in its model, which it does in the first lines of `update`. The first size comes from `app.cols` and `app.rows` after `open`.
 
-Here is the same program in a smaller window. No code knows about this size; the constraints did the work.
+Here is the same program in two smaller windows. No code knows about the first size; the constraints did the work.
 
-![The same five panes in a window of 44 by 11 cells. The menu is 13 columns wide, orders 30 by 5 and sales 30 by 3.](../../images/guide/tui-layout-small.svg "44 by 11: the percentages and the fills gave way, the fixed rows did not.")
+![Two smaller windows. At 44 by 11 cells the five panes are still there: the menu is 12 columns wide, orders 31 by 6 and sales 31 by 2. At 34 by 11 the window shows only the centred words "Make the window larger".](../../images/guide/tui-layout-sizes.svg "Left, 44 by 11: the percentages and the fills gave way, the fixed rows did not. Right, 34 by 11: under the minimum of 40 columns.")
 
 ## Too small to draw
 
-Below some size no layout makes sense. Decide what that size is, say so in the layout, and draw one line instead:
-
-![A window of 36 by 7 cells that shows only the centred words "Make the window larger".](../../images/guide/tui-layout-tiny.svg "36 by 7 is under the minimum of 40 by 10.")
+Below some size no layout makes sense. Decide what that size is, say so in the layout, and draw one line instead. That is the window on the right, six columns short of `MIN_COLS`.
 
 `layout` returns `fits = false`, `view` draws the message with `centered`, and `update` ignores clicks. Check `fits` anywhere you use the rectangles: they are all empty when it is false.
 

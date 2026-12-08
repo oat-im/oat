@@ -38,7 +38,7 @@ A view is only good while the characters it points at are. A `Str` into a file's
 
 ## Taking a line apart
 
-Two functions do most parsing. `trim(s)` returns `s` without the spaces, tabs and line ends at either end. `split_once(s, sep, &left, &right)` cuts `s` at the first `sep`:
+Two functions do most parsing. `trim(s)` returns `s` without the spaces, tabs and line ends at either end. `split_once(s, sep, &left, &right)` cuts `s` at the first `sep`, which ends up in neither half:
 
 ![The line "title  = Bubble Run" as a row of bytes. split_once at the equals sign gives two views, one before it and one after. trim shortens each view to drop the spaces. The bytes themselves are never copied or changed.](../../images/guide/core-str-split.svg "`split_once` and `trim` hand back shorter views of the same bytes. Nothing is copied and nothing is allocated.")
 
@@ -247,7 +247,7 @@ for (u32 i = 0; i < word.size();) {
 // word.size() is 5; letters is 4
 ```
 
-Bytes that are not valid UTF-8 decode as U+FFFD, the replacement character, one byte at a time, so the loop always ends. `utf8_encode(code_point, out)` goes the other way: it writes one to four bytes into a `char[4]` and returns how many.
+Bytes that are not valid UTF-8 decode as U+FFFD, the replacement character, one byte at a time, so the loop always ends. `utf8_encode(code_point, out)` goes the other way: it writes one to four bytes into a `char[4]` and returns how many, or 0 for a number that is not a code point.
 
 What a user thinks of as one character can still be several code points, and how wide it draws is another question again. [The terminal guide](../5-tui/02-drawing.md) deals with width.
 

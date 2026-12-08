@@ -200,11 +200,11 @@ The program writes its pearl as `"\xe2\x97\x8f"`, the three bytes of `●` in UT
 
 ## What happens to a frame
 
-`end_frame` does not send the screen. The terminal keeps two buffers, the one `view` just drew and the one it sent last time, and sends only the cells that differ, each with the shortest cursor move and colour change that gets there.
+`end_frame` does not send the screen. The renderer keeps two buffers, the one `view` just drew and the one it sent last time, and sends only the cells that differ, each with the shortest cursor move and colour change that gets there.
 
 ![Two grids of cells, the last frame and the new one, that differ in one cell. Only that cell, with a cursor move in front of it, is sent to the terminal.](../../images/guide/tui-diff.svg "The renderer compares what `view` drew with what the terminal already shows.")
 
-The effect is large. The test in [the last chapter](08-beyond-the-console.md) measures it on a 40 by 6 window: 300 bytes for the first frame, 31 when one digit changed, 16 when nothing did. That is why `view` can redraw everything without a thought for speed, and why a program over a slow connection stays usable.
+The effect is large. The test in [the last chapter](08-beyond-the-console.md) measures it on a 64 by 10 window: 733 bytes for the first frame, 31 when one digit changed, 16 when nothing did. That is why `view` can redraw everything without a thought for speed, and why a program over a slow connection stays usable.
 
 ## When to draw by hand
 

@@ -28,7 +28,7 @@ frame.destroy();   // the block goes back to h
 
 ## A frame loop
 
-The classic use is work that repeats: a frame of a game, a request to a server, a line of a file. Each pass makes temporary things, uses them, and wants none of them afterwards.
+The classic use is work that repeats: a frame of a game, a request to a server, a line of a file. Each pass makes temporary things, uses them, and wants none of them afterwards. This program is the `src/main.cpp` of a new project folder, set up like `leak` in the last chapter; its build file is folded away under it.
 
 ```cpp file=thinking-arena/src/main.cpp
 using namespace oat;
@@ -128,7 +128,7 @@ Use this for scratch work inside a function that was handed a longer-lived arena
 
 When a container outgrows its block, it asks the allocator to resize it. An arena can do that for free in one case: when the block is the last thing it handed out, it moves the pointer further. In every other case it copies the elements to the end of the arena and leaves the old block behind as a hole until the next reset.
 
-This program fills two arrays three ways and prints how much of the arena each way used:
+Replace `main.cpp` with this program, which fills two arrays three ways and prints how much of the arena each way used:
 
 ```cpp file=thinking-arena/src/main.cpp
 using namespace oat;

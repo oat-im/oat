@@ -107,7 +107,7 @@ void view(const Model& m, Buffer& frame) {
 
   Rect log = draw_block(frame, band[2],
                         BlockData{.title = " Sold ", .borders = border::Top});
-  draw_log(frame, log,
+  draw_log(frame, shrink(log, 2, 0),
            LogData{.lines = m.log.span(), .style = Style{.attrs = attr::Dim}});
 
   if (m.tab == 1) {

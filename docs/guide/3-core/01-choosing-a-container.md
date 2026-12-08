@@ -24,7 +24,7 @@ The same chart as a table, with the chapter that covers each:
 | Objects that are created and removed while other objects refer to them | `Pool<T>`, `Handle<T>` | [Pools](06-pools-and-lists.md) |
 | Pool objects that also need an order, or membership in a group | `IntrusiveList<T>` | [Pools](06-pools-and-lists.md) |
 
-If you are unsure, use an `Array`. Most data in most programs is a list that is filled and then walked, and nothing does that faster. Move to something else when you can say which row of the table you are in.
+If you are unsure, use an `Array`. Most data in most programs is a list that is filled and then walked, and no other container is walked faster. Move to something else when you can say which row of the table you are in.
 
 ## They are all small structs
 
@@ -111,18 +111,18 @@ The two `Fixed` ones hold their elements inside themselves: eight `u32` and a le
 | --- | --- | --- | --- | --- |
 | `Array` | End: one step. Middle: shifts. | `remove_swap`: one step. `remove_ordered`: shifts. | By position: one step. By value: a loop you write. | Fastest there is: one block of memory. |
 | `FixedArray` | As `Array`, and never allocates. | As `Array`. | As `Array`. | As `Array`. |
-| `RingBuffer` | Either end's push: one step. | Either end's pop: one step. | By position from the oldest: one step. | Oldest to newest. |
+| `RingBuffer` | At the back only: one step. | Either end's pop: one step. | By position from the oldest: one step. | Oldest to newest. |
 | `BitSet` | `set`: one step. | `unset`: one step. | `test`: one step. | `find_set` skips 64 clear bits at a time. |
 | `Map`, `Set` | One hash and a short walk. | The same. | The same. | Every slot, used or not; no useful order. |
 | `Pool` | One step. | One step. | By `Handle`: one step. | Live elements, in slot order. |
 | `IntrusiveList` | Either end: one step. | Any element you hold: one step. | A walk. | In list order, following pointers. |
 | `StrBuf` | Append: one step per character. | `clear` only. | | |
 
-A growing call on `Array`, `Map`, `BitSet` or `StrBuf` now and then has to move everything to a larger block. Averaged over many calls it is still one step each, but one call in a long while is slow. `reserve` does that work up front when you know the size.
+A growing call on `Array`, `Map`, `BitSet` or `StrBuf` now and then has to move everything to a larger block. Averaged over many calls it is still one step each, but one call in a long while is slow. When you know the size, `reserve` on an `Array`, a `Map` or a `StrBuf` does that work up front. A `Pool` grows by adding a block and moves nothing.
 
 ## What moves
 
-This is the column that decides more designs than speed does. A pointer or reference to an element is only good while the element stays where it is.
+What moves decides more designs than speed does. A pointer or reference to an element is only good while the element stays where it is.
 
 | Container | An element moves when | So keep |
 | --- | --- | --- |

@@ -1,4 +1,6 @@
 """Figures and screenshots for the Terminal UI guide."""
+import re
+
 from . import term
 from .lib import Figure
 
@@ -30,14 +32,23 @@ def shot_layout(find_bin):
     return term.render(frames, "tui-layout, 72 x 18", seconds=1.8, name="tui-layout")
 
 
-def shot_layout_small(find_bin):
-    frames = term.capture([find_bin("tui-layout")], 44, 11, [(1.2, None)], quit_keys=b"q")
-    return term.render(frames, "tui-layout, 44 x 11", name="tui-layout-small")
+def side_by_side(shots, described, gap=28):
+    """Several screenshots in one picture, each at its own size, so a small window looks small."""
+    out, x, height = [], 0.0, 0.0
+    for svg in shots:
+        w, h = (float(v) for v in re.search(r'width="([\d.]+)" height="([\d.]+)"', svg).groups())
+        out.append(svg.replace("<svg ", '<svg x="%g" ' % x, 1))
+        x, height = x + w + gap, max(height, h)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" width="%g" height="%g" role="img">'
+            "<title>%s</title>%s</svg>\n" % (x - gap, height, x - gap, height, described, "".join(out)))
 
 
-def shot_layout_tiny(find_bin):
-    frames = term.capture([find_bin("tui-layout")], 36, 7, [(1.2, None)], quit_keys=b"q")
-    return term.render(frames, "tui-layout, 36 x 7", name="tui-layout-tiny")
+def shot_layout_sizes(find_bin):
+    small = term.capture([find_bin("tui-layout")], 44, 11, [(1.2, None)], quit_keys=b"q")
+    narrow = term.capture([find_bin("tui-layout")], 34, 11, [(1.2, None)], quit_keys=b"q")
+    return side_by_side([term.render(small, "44 x 11", name="tui-layout-small"),
+                         term.render(narrow, "34 x 11", name="tui-layout-narrow")],
+                        "tui-layout in two smaller windows: terminal screenshots")
 
 
 def shot_widgets(find_bin):
@@ -285,8 +296,8 @@ def pieces():
                "Terminal sends the difference to a Sink")
     f.add(f.text(40, 54, "The pieces, with the plumbing showing", 26, weight=700))
     w, h, top, low = 150, 70, 118, 280
-    xs = [236, 436, 636]
-    user = f.box(40, top, 124, h + 162, "the user's", "tan", sub="terminal", dashed=True, shadow=False)
+    w, xs = 144, [222, 426, 630]
+    user = f.box(40, top, 104, h + 162, "the user's", "tan", sub="terminal", dashed=True, shadow=False)
     inp = f.box(xs[0], top, w, h, "Input", "sky", sub="feed, next")
     det = f.box(xs[1], top, w, h, "Detect", "sky", sub="takes the replies")
     upd = f.box(xs[2], top, w, h, "update", None, sub="yours")
@@ -303,7 +314,7 @@ def pieces():
           f.arrow(vw.left - 2, vw.my, buf.right + 8, buf.my, "ink"),
           f.arrow(buf.left - 2, buf.my, term_.right + 8, term_.my, "ink"),
           f.arrow(term_.left - 2, term_.my, user.right + 6, term_.my, "ink", "Sink", flow=True),
-          f.text(40, 404, "Blue pieces are the library and do no I/O. The dashed box and the two plain ones are yours.",
+          f.text(40, 404, "Blue pieces are the library and do no I/O. Everything else is yours.",
                  17, "tx2"))
     return f
 
@@ -311,5 +322,6 @@ def pieces():
 FIGURES = {"tui-loop": loop, "tui-cells": cells, "tui-diff": diff, "tui-constraints": constraints,
            "tui-bytes": bytes_to_messages, "tui-halfblock": halfblock, "tui-pieces": pieces}
 SHOTS = {"tui-counter": shot_counter, "tui-drawing": shot_drawing, "tui-layout": shot_layout,
-         "tui-layout-small": shot_layout_small, "tui-layout-tiny": shot_layout_tiny, "tui-widgets": shot_widgets, "tui-input": shot_input, "tui-images": shot_images,
+         "tui-layout-sizes": shot_layout_sizes,
+         "tui-widgets": shot_widgets, "tui-input": shot_input, "tui-images": shot_images,
          "tui-charts-1": shot_charts(0), "tui-charts-2": shot_charts(1)}

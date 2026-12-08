@@ -61,29 +61,39 @@ target_precompile_headers(tui-headless PRIVATE <stdio.h> <string.h>)
 using namespace oat;
 using namespace oat::tui;
 
-// The counter from the first chapter: the same model, update and view.
+// The counter from the first chapter: its model, update and view, unchanged.
 struct Model {
   i32 cups = 0;
+  bool pouring = false; // count a cup on every tick
   bool quit = false;
 };
 
 void update(Model& m, const Msg& msg) {
+  if (msg.kind == MsgKind::Tick && m.pouring) ++m.cups;
   if (msg.kind != MsgKind::Key) return;
+
   const KeyMsg& k = msg.key;
   if (k.key == Key::Esc) m.quit = true;
   if (k.key == Key::Up) ++m.cups;
   if (k.key == Key::Down && m.cups > 0) --m.cups;
   if (k.key != Key::Char) return;
-  if (k.codepoint == 'q') m.quit = true;
+
+  bool ctrl = (k.mods & mod::Ctrl) != 0;
+  if (k.codepoint == 'q' || (ctrl && k.codepoint == 'c')) m.quit = true;
   if (k.codepoint == '+') ++m.cups;
   if (k.codepoint == '-' && m.cups > 0) --m.cups;
+  if (k.codepoint == ' ') m.pouring = !m.pouring;
 }
 
 void view(const Model& m, Buffer& frame) {
   char count[16];
   int n = snprintf(count, sizeof(count), "%d", m.cups);
+
   frame.put(2, 1, "Cups sold today", Style{});
   frame.put(2, 3, Str(count, static_cast<usize>(n)), Style{.attrs = attr::Bold});
+  frame.put(2, 5, m.pouring ? "pouring: one more every half second" : "", Style{});
+  frame.put(2, 7, "+ / -  count     space  pour     q  quit",
+            Style{.attrs = attr::Dim});
 }
 
 // Where the bytes for the terminal go. Here: into an array, to be looked at.
@@ -125,7 +135,7 @@ static void pump(Input& input, Model& model) {
 int main() {
   Allocator h = heap();
   Wire wire{.a = &h};
-  Terminal term = Terminal::create(40, 6, Caps{}, to_wire, &wire, h);
+  Terminal term = Terminal::create(64, 10, Caps{}, to_wire, &wire, h);
   Input input;
   Model model;
   StrBuf text;
@@ -142,6 +152,12 @@ int main() {
   shown = row(term, 3, text, h);
   printf("row 3 shows:  %.*s\n", static_cast<int>(shown.size()), shown.data());
   printf("no change:    %u bytes\n", frame(term, wire, model, h));
+
+  // update takes any message, so a test can make one up: no keyboard, no timer.
+  update(model, Msg::make_char(' '));
+  update(model, Msg::make_tick(now));
+  update(model, Msg::make_tick(now));
+  printf("space, ticks: cups = %d\n", model.cups);
 
   // A lone Esc byte could be the start of an arrow key, so Input waits.
   input.feed(typed("\x1b"), now);
@@ -178,24 +194,26 @@ int main() {
 
 ```console run=tui-headless
 $ ./build/tui-headless
-first frame:  300 bytes
+first frame:  733 bytes
 row 3 shows:  0
 after 5 keys: cups = 3
 next frame:   31 bytes
 row 3 shows:  3
 no change:    16 bytes
+space, ticks: cups = 5
 Esc, at once: quit = 0, pending = 1
 60 ms later:  quit = 1, pending = 0
 the queries:  43 bytes
 detected:     sixel = 1, a cell is 10 x 20 pixels
 ```
 
-`update` and `view` are the ones from chapter one, character for character. Nothing in them knew about `Application`, so nothing had to change.
+`Model`, `update` and `view` are the ones from [chapter one](01-first-app.md), character for character. Nothing in them knew about `Application`, so nothing had to change.
 
 Read the output from the top:
 
-- **The first three numbers of bytes** are the diffing renderer at work. The first frame paints all 240 cells. The second sends one changed digit and the cursor move to reach it. The third sends the two markers that begin and end a frame, and nothing between them.
+- **The first three numbers of bytes** are the diffing renderer at work. The first frame paints all 640 cells. The second sends one changed digit, with the cursor move that reaches it and its bold switched on and off. The third sends only the two markers that begin and end every frame, 8 bytes each.
 - **`term.front`** is the buffer that holds what the terminal shows after `end_frame`. A test asserts on its cells: their text with `at(x, y).str()`, their colours with `at(x, y).fg`.
+- **The line about ticks** is `update` called with messages the test made up: a space to start pouring, then two ticks. No timer ran and no time passed.
 - **The Esc lines** show the wait from [the input chapter](05-input.md), with the test's own clock. The byte is held, `has_pending()` says so, and `flush` 60 milliseconds later releases it as a key. Because time is an argument, the test does not sleep.
 - **The last two lines** are detection. `Detect::begin` writes its questions to the sink. The test answers as a terminal with Sixel would, and `on_msg` takes the replies. It returns `false` for any message that is not a reply, which then goes to `update` as usual.
 

@@ -2,7 +2,7 @@
 
 Keep objects that come and go in a `Pool`, refer to them with `Handle`s that know when their object is gone, and order them with an `IntrusiveList`.
 
-Both types are in [`oat/pool.h`](../../../include/oat/pool.h). They answer a problem an `Array` cannot: objects that are created and removed all the time while other objects hold on to them. This chapter assumes [Indices, not pointers](../2-thinking/04-indices-not-pointers.md).
+All three types are in [`oat/pool.h`](../../../include/oat/pool.h). They answer a problem an `Array` cannot: objects that are created and removed all the time while other objects hold on to them. This chapter assumes [Indices, not pointers](../2-thinking/04-indices-not-pointers.md).
 
 ## The problem
 
@@ -226,16 +226,16 @@ turn order: thief knight mage
 anything burning: no
 ```
 
-The list's calls are `push_back(item)`, `push_front(item)`, `remove(item)`, `front()`, `back()`, `is_empty()` and a range-`for`. They take the element itself, by reference, not a handle. Moving the thief to the front or taking the archer out of the middle changes a few pointers and touches no other element, however long the list is.
+The list's calls are `push_back(item)`, `push_front(item)`, `remove(item)`, `front()`, `back()`, `is_empty()` and a range-`for`. The first three take the element itself, by reference, not a handle. `front()` and `back()` return a pointer, which is `nullptr` when the list is empty. Moving the thief to the front or taking the archer out of the middle changes a few pointers and touches no other element, however long the list is.
 
 The rules are stricter than for the other containers, because the list is made of pointers into your elements:
 
 | Rule | What happens otherwise |
 | --- | --- |
-| Elements must not move while linked. A `Pool` element qualifies. An `Array` element does not. | The neighbours point at where the element used to be. |
+| Elements must not move while linked. A `Pool` element qualifies. An `Array` element does not, and nor does the local copy you passed to `add`: link `*pool.get(handle)`. | The neighbours point at where the element used to be. |
 | Unlink an element from every list before removing it from the pool. | The list still leads to the empty slot, and later to whatever is put there. |
 | `remove(item)` only an element that is in that list. | The list's ends are corrupted. Nothing checks this. |
-| An element can be in a list once. | A debug build asserts `node is already in a list`. |
+| An element is in at most one list for each `ListNode` it derives from. | A debug build asserts `node is already in a list`, except when the element is alone in another list: that it cannot see. |
 | The list has no length. | Count as you walk, or keep a counter beside it. |
 
 With a single list, the tag is left out: `struct Unit : ListNode<> { ... };` and `IntrusiveList<Unit>`.

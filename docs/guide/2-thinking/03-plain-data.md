@@ -2,7 +2,7 @@
 
 What an oat container really is, what copying one copies, and which types are allowed inside one.
 
-A `std::vector` is a class with a constructor, a destructor and rules about copying and moving that fill a chapter of any C++ book. An oat `Array` is a struct with three fields. This chapter is about what follows from that: what you gain, the one surprise it brings, and the rule it places on the types you store. It builds on [Memory is an argument](01-memory-is-an-argument.md).
+A `std::vector` is a class with a constructor and a destructor, code that runs by itself when a value is made and when it goes away, and with rules about copying and moving that fill a chapter of any C++ book. An oat `Array` is a struct with three fields. This chapter is about what follows from that: what you gain, the one surprise it brings, and the rule it places on the types you store. It builds on [Memory is an argument](01-memory-is-an-argument.md).
 
 ## A container is a struct you could have written
 
@@ -20,6 +20,7 @@ struct Array {
 That is a sketch of what oat's header says, not something to type. There is no constructor, no destructor and no hidden field. The fields are public, and reading them is the normal way to use the type: `a.len` is a field, not a function call. An empty array is all zeros, so a zeroed struct with arrays in it is ready to use.
 
 ```cpp
+// A static_assert is checked when the code is compiled.
 static_assert(sizeof(Array<u32>) == 16);
 static_assert(sizeof(StrBuf) == 16);
 
@@ -31,11 +32,11 @@ Being a plain struct is what lets a container be a field of another struct, an e
 
 ## Elements move with memcpy
 
-When an `Array` grows, its elements go to a bigger block. oat moves them the cheapest way there is: it copies the bytes, with `memcpy` or `realloc`, and forgets the old ones. It does not call a move constructor on each element and a destructor on each old one, the way `std::vector` must. That is one call instead of a loop, in a build with optimization and without, and it is a large part of why oat is quick in a debug build.
+When an `Array` grows, its elements go to a bigger block. oat moves them the cheapest way there is: it copies the bytes, with `memcpy` or `realloc`, and forgets the old ones. It does not call a function of the element type for each element, the way `std::vector` must. That is one call instead of a loop, in a build with optimization and without, and it is a large part of why oat is quick in a debug build.
 
 The price is a rule: **an element type must still be correct after its bytes are copied somewhere else and the original is forgotten.** Numbers, structs of numbers, handles, `Str`, and oat's own containers all qualify. The compiler checks two things for you.
 
-A type that says copying it needs code is refused:
+A type that says copying it needs code, by declaring a *copy constructor*, is refused:
 
 ```cpp decl
 struct Name {
@@ -72,6 +73,8 @@ This time the message is `static assertion failed: oat containers never run elem
 Here is the surprise. `Array<u32> b = a;` copies the struct: the pointer, the length and the capacity. It does not copy the elements. Afterwards two arrays point at one block.
 
 ![Array a is three fields pointing at a block that holds 1, 2 and 3. Assigning it to b copies the three fields, so both point at the same block. Writing 99 through b changes what a sees. Pushing through b changes b's length and not a's. A real copy made with push_many has a block of its own.](../../images/guide/thinking-struct-copy.svg "`b = a` copies 16 bytes. Only `push_many` copies the elements.")
+
+This program shows it. As before, it is the `src/main.cpp` of a project of its own:
 
 ```cpp file=thinking-copy/src/main.cpp
 using namespace oat;
@@ -178,7 +181,7 @@ Nesting works the same way at any depth: free the inner things, then the outer o
 
 ## Opting in, and the trap the compiler cannot see
 
-The first check asks whether the type is *trivially copyable*, the C++ term for "copying it is copying its bytes". Sometimes a type fails that test and is safe to move as bytes all the same: it has a copy constructor for other reasons. You can tell oat so:
+The first check asks whether the type is *trivially copyable*, the C++ term for "copying it is copying its bytes". Sometimes a type fails that test and is safe to move as bytes all the same: it has a copy constructor for other reasons. You can tell oat so, and oat takes your word for it:
 
 ```cpp decl
 struct Mesh {

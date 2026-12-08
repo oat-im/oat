@@ -13,13 +13,13 @@ oat is written in C++23, the 2023 edition of the language, and needs tools recen
 | A C++ compiler | GCC 14, Clang 19, Apple Clang 21, or Visual Studio 2022 17.8 | Turns each `.cpp` file into machine code, and links the pieces into a program. |
 | CMake | 3.29 | Reads a file called `CMakeLists.txt` that describes your project, works out what has to be compiled and in what order, and hands that plan to a build tool. |
 | Git | any | CMake uses it to download oat. You do not need to know Git to follow this guide. |
-| A build tool | any | Runs the compiler, file by file. One comes with your compiler (Make on Linux and macOS, MSBuild with Visual Studio). Ninja is an optional replacement. |
+| A build tool | any | Runs the compiler, file by file: Make on Linux and macOS, MSBuild with Visual Studio. The installation steps below include it. Ninja is an optional replacement. |
 
 You never run the compiler yourself in these guides. You run `cmake`, and it runs the rest.
 
 ## Check what you have
 
-Open a terminal (on Windows, PowerShell) and ask each tool for its version. This is what a machine that is ready looks like:
+Open a terminal, the window you type commands into (on Windows, PowerShell), and ask each tool for its version. This is what a machine that is ready looks like:
 
 ```console
 $ cmake --version
@@ -47,7 +47,7 @@ A reply of `command not found` (or, on Windows, `is not recognized`) means the t
 <summary>On Ubuntu and Debian</summary>
 
 ```bash
-sudo apt install g++ cmake git ninja-build
+sudo apt install g++ make cmake git ninja-build
 ```
 
 Then run the checks again. On Ubuntu 24.04 two of them fail; the next section fixes that.
@@ -58,8 +58,8 @@ Then run the checks again. On Ubuntu 24.04 two of them fail; the next section fi
 <summary>On Fedora and Arch</summary>
 
 ```bash
-sudo dnf install gcc-c++ cmake git ninja-build     # Fedora
-sudo pacman -S gcc cmake git ninja                 # Arch
+sudo dnf install gcc-c++ make cmake git ninja-build     # Fedora
+sudo pacman -S gcc make cmake git ninja                 # Arch
 ```
 
 Both distributions move quickly, and a current release has new enough versions. Run the checks to be sure.
@@ -116,14 +116,14 @@ CMake Error at CMakeLists.txt:1 (cmake_minimum_required):
 The compiler one does not. GCC 13 gets through a small program without complaint, but oat is not tested with it, and you would be the first to find what breaks. Install GCC 14 next to it, and a current CMake for your user:
 
 ```bash
-sudo apt install g++-14 git ninja-build pipx
+sudo apt install g++-14 make git ninja-build pipx
 pipx install cmake
 pipx ensurepath
 ```
 
-`pipx` installs the copy of CMake that its makers publish for Python's package index. Kitware's own [APT repository](https://apt.kitware.com) is the other route. Open a new terminal, and `cmake --version` reports the new one.
+`pipx` installs the copy of CMake that its makers publish for Python's package index. Kitware's own [APT repository](https://apt.kitware.com) is the other route. Open a new terminal, and `cmake --version` reports the new one. If it still says 3.28, Ubuntu's own package is being found first: remove it with `sudo apt remove cmake` and open another terminal.
 
-`g++-14` is now installed, but `g++` still means GCC 13. Tell CMake which compiler to use the first time you configure a build folder:
+`g++-14` is now installed, but `g++` still means GCC 13. So the first time you run `cmake -S . -B build` in a project, a step called *configuring*, tell CMake which compiler to use. You will have a project to run it in by the end of [the next chapter](03-first-project.md):
 
 ```bash
 cmake -S . -B build -DCMAKE_CXX_COMPILER=g++-14
@@ -142,13 +142,13 @@ Clang works the same way: `sudo apt install clang-19`, then `-DCMAKE_CXX_COMPILE
 
 ## Ninja, if you like
 
-Ninja is a build tool that does the same job as Make with less on the screen. If you installed it, ask for it when you configure:
+Ninja is a build tool that does the same job as Make with less on the screen. If you installed it, ask for it on the configuring command:
 
 ```bash
 cmake -S . -B build -G Ninja
 ```
 
-Nothing in the guides depends on it. The build logs shown in them are Make's, which is what you get on Linux and macOS when you do not ask for anything; Ninja prints `[3/8]` where Make prints `[ 37%]`.
+A build folder keeps the tool it was configured with, so delete `build` before you switch. Nothing in the guides depends on Ninja. The build logs shown in them are Make's, which is what you get on Linux and macOS when you do not ask for anything; Ninja prints `[3/8]` where Make prints `[ 37%]`.
 
 ## An editor
 
