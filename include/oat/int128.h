@@ -5,11 +5,15 @@
 //   u128 q = big / 10;
 //   print("%u %#x\n", big, q);
 //
-// They are two 64-bit halves. Where the compiler has __int128 the operators
-// use it, and so compile to the same add-with-carry and widening multiply.
-// Elsewhere (MSVC), and inside constant expressions, they are written out on
-// the halves. Wide arithmetic is a carry chain, so there is nothing here for
-// SIMD to do. Overflow wraps for both types. Dividing by zero is an assert.
+// They are two 64-bit halves. Where the compiler has __int128 every operator
+// uses it, so the code generated is the code for __int128. MSVC has no such
+// type: there the operators are written out on the halves, with the compiler's
+// carry, multiply and divide intrinsics on x64 and ARM64. Wide arithmetic is a
+// carry chain, so there is nothing here for SIMD to do.
+//
+// Adding, subtracting and multiplying wrap for both types. Dividing by zero,
+// dividing I128_MIN by -1 and shifting by 128 or more are asserts, and
+// undefined in a release build as for the built-in types.
 #pragma once
 
 #include "base.h"
@@ -25,6 +29,13 @@
 #  define OAT_INT128_NATIVE 0
 #endif
 
+#if defined(_MSC_VER) && !defined(__clang__) && (defined(_M_X64) || defined(_M_ARM64))
+#  include <intrin.h>
+#  define OAT_INT128_MSVC 1
+#else
+#  define OAT_INT128_MSVC 0
+#endif
+
 namespace oat {
 
 namespace detail {
@@ -36,6 +47,16 @@ __extension__ typedef __int128 native_i128;
 
 // The high and low halves of a * b.
 constexpr u64 mul_64(u64 a, u64 b, u64* high) {
+#if OAT_INT128_MSVC
+  if (!__builtin_is_constant_evaluated()) {
+#  if defined(_M_X64)
+    return _umul128(a, b, high);
+#  else
+    *high = __umulh(a, b);
+    return a * b;
+#  endif
+  }
+#endif
   u64 a0 = a & 0xffffffffu, a1 = a >> 32;
   u64 b0 = b & 0xffffffffu, b1 = b >> 32;
   u64 p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
@@ -47,6 +68,9 @@ constexpr u64 mul_64(u64 a, u64 b, u64* high) {
 // (high:low) / d for high < d, so that the quotient fits 64 bits. Knuth's
 // algorithm D in two 32-bit digits, as in Hacker's Delight (divlu).
 constexpr u64 div_128_by_64(u64 high, u64 low, u64 d, u64* remainder) {
+#if OAT_INT128_MSVC && defined(_M_X64)
+  if (!__builtin_is_constant_evaluated()) return _udiv128(high, low, d, remainder);
+#endif
   const u64 b = u64{1} << 32;
   int s = 64 - std::bit_width(d);
   d <<= s;
@@ -102,7 +126,13 @@ struct alignas(16) u128 {
 
   constexpr bool operator==(const u128& o) const { return lo == o.lo && hi == o.hi; }
   constexpr bool operator!=(const u128& o) const { return !(*this == o); }
-  constexpr bool operator<(const u128& o) const { return hi != o.hi ? hi < o.hi : lo < o.lo; }
+  constexpr bool operator<(const u128& o) const {
+#if OAT_INT128_NATIVE
+    return native() < o.native();
+#else
+    return hi != o.hi ? hi < o.hi : lo < o.lo;
+#endif
+  }
   constexpr bool operator>(const u128& o) const { return o < *this; }
   constexpr bool operator<=(const u128& o) const { return !(o < *this); }
   constexpr bool operator>=(const u128& o) const { return !(*this < o); }
@@ -115,23 +145,61 @@ struct alignas(16) u128 {
   // A shift of 128 or more is an assert, as it is undefined for the built-in types.
   constexpr u128 operator<<(u32 n) const {
     OAT_ASSERT(n < 128);
+#if OAT_INT128_NATIVE
+    return from_native(native() << n);
+#else
     if (n == 0) return *this;
     if (n >= 64) return from_halves(lo << (n - 64), 0);
     return from_halves((hi << n) | (lo >> (64 - n)), lo << n);
+#endif
   }
   constexpr u128 operator>>(u32 n) const {
     OAT_ASSERT(n < 128);
+#if OAT_INT128_NATIVE
+    return from_native(native() >> n);
+#else
     if (n == 0) return *this;
     if (n >= 64) return from_halves(0, hi >> (n - 64));
     return from_halves(hi >> n, (lo >> n) | (hi << (64 - n)));
+#endif
   }
 
   constexpr u128 operator+(const u128& o) const {
+#if OAT_INT128_NATIVE
+    return from_native(native() + o.native());
+#else
+#  if OAT_INT128_MSVC && defined(_M_X64)
+    if (!__builtin_is_constant_evaluated()) {
+      u128 r;
+      _addcarry_u64(_addcarry_u64(0, lo, o.lo, &r.lo), hi, o.hi, &r.hi);
+      return r;
+    }
+#  endif
     u64 low = lo + o.lo;
     return from_halves(hi + o.hi + (low < lo), low);
+#endif
   }
-  constexpr u128 operator-(const u128& o) const { return from_halves(hi - o.hi - (lo < o.lo), lo - o.lo); }
-  constexpr u128 operator-() const { return u128() - *this; }
+  constexpr u128 operator-(const u128& o) const {
+#if OAT_INT128_NATIVE
+    return from_native(native() - o.native());
+#else
+#  if OAT_INT128_MSVC && defined(_M_X64)
+    if (!__builtin_is_constant_evaluated()) {
+      u128 r;
+      _subborrow_u64(_subborrow_u64(0, lo, o.lo, &r.lo), hi, o.hi, &r.hi);
+      return r;
+    }
+#  endif
+    return from_halves(hi - o.hi - (lo < o.lo), lo - o.lo);
+#endif
+  }
+  constexpr u128 operator-() const {
+#if OAT_INT128_NATIVE
+    return from_native(-native());
+#else
+    return u128() - *this;
+#endif
+  }
 
   constexpr u128 operator*(const u128& o) const {
 #if OAT_INT128_NATIVE
@@ -147,7 +215,6 @@ struct alignas(16) u128 {
   static constexpr u128 divide(const u128& n, const u128& d, u128* remainder) {
     OAT_ASSERT((d.lo | d.hi) != 0);
 #if OAT_INT128_NATIVE
-    if ((d.lo | d.hi) == 0) return u128();
     *remainder = from_native(n.native() % d.native());
     return from_native(n.native() / d.native());
 #else
@@ -232,7 +299,11 @@ struct alignas(16) i128 {
   constexpr bool operator==(const i128& o) const { return lo == o.lo && hi == o.hi; }
   constexpr bool operator!=(const i128& o) const { return !(*this == o); }
   constexpr bool operator<(const i128& o) const {
+#if OAT_INT128_NATIVE
+    return native() < o.native();
+#else
     return hi != o.hi ? static_cast<i64>(hi) < static_cast<i64>(o.hi) : lo < o.lo;
+#endif
   }
   constexpr bool operator>(const i128& o) const { return o < *this; }
   constexpr bool operator<=(const i128& o) const { return !(o < *this); }
@@ -245,9 +316,14 @@ struct alignas(16) i128 {
   constexpr i128 operator<<(u32 n) const { return i128(bits() << n); }
   // Copies the sign into the bits that open up.
   constexpr i128 operator>>(u32 n) const {
+    OAT_ASSERT(n < 128);
+#if OAT_INT128_NATIVE
+    return from_native(native() >> n);
+#else
     u128 moved = bits() >> n;
     if (is_negative() && n > 0) moved = moved | (~u128() << (128 - n));
     return i128(moved);
+#endif
   }
 
   constexpr i128 operator+(const i128& o) const { return i128(bits() + o.bits()); }
@@ -258,10 +334,18 @@ struct alignas(16) i128 {
   // Rounds toward zero, and the remainder has the sign of the dividend, as
   // for the built-in types.
   static constexpr i128 divide(const i128& n, const i128& d, i128* remainder) {
+    OAT_ASSERT((d.lo | d.hi) != 0);
+    // The most negative value divided by -1 does not fit.
+    OAT_ASSERT(!(n.hi == u64{1} << 63 && n.lo == 0 && (d.lo & d.hi) == ~u64{0}));
+#if OAT_INT128_NATIVE
+    *remainder = from_native(n.native() % d.native());
+    return from_native(n.native() / d.native());
+#else
     u128 r;
     u128 q = u128::divide(n.magnitude(), d.magnitude(), &r);
     *remainder = i128(n.is_negative() ? -r : r);
     return i128(n.is_negative() != d.is_negative() ? -q : q);
+#endif
   }
   constexpr i128 operator/(const i128& o) const {
     i128 r;

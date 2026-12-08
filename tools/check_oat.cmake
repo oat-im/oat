@@ -20,7 +20,7 @@ if(OAT_LINT_MODE STREQUAL "oat")
              "|size_t|ptrdiff_t|uint8_t|uint16_t|uint32_t|uint64_t|int8_t|int16_t|int32_t|int64_t"
              "|memcpy|memmove|memset|memcmp|bit_width|complex")
   string(CONCAT std_ok ${std_ok})
-  string(APPEND inc_ok "|bit|cstdint|cstring|expected|new|optional|span|string_view|utility|atomic|complex")
+  string(APPEND inc_ok "|bit|cstdint|cstring|expected|new|optional|span|string_view|utility|atomic|complex|intrin\\.h")
   set(hint "oat headers may only use: ${std_ok}")
 endif()
 
