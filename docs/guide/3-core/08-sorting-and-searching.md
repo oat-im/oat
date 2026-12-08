@@ -69,7 +69,7 @@ static void show(const char* what, Span<const Book> books) {
 }
 ```
 
-`show` prints each `Str` with `%.*s`, which takes a length and then a pointer. `%s` with `data()` alone is wrong for a `Str`: [Strings and text](04-strings.md#str-a-view) says why.
+`show` prints each `Str` with `%.*s`, which takes a length and then a pointer. `%s` with `data()` alone is wrong for a `Str`: [Strings and text](04-strings.md#printing-a-str) says why.
 
 ### By one field
 

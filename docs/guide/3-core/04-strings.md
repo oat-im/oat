@@ -29,14 +29,85 @@ printf("%.*s\n", static_cast<int>(first.size()), first.data());
 
 The `printf` line shows the one awkward part. `first` views six bytes in the middle of a longer literal, so there is no zero byte after them, and `%s` would print on until it found one. `%.*s` takes a length and then a pointer and prints exactly that many bytes.
 
-`printf("%s", first.data())` has the same fault and compiles without a warning. It happens to work when the `Str` is a whole string literal, because a literal ends with a zero byte, and prints too much the day the `Str` comes from `substr`, `trim`, `split_once` or a file. Use `%.*s` for every `Str`.
+A view is only good while the characters it points at are. A `Str` into a file's contents dies when the file's memory is freed; a `Str` from `StrBuf::view()` dies at the buffer's next append. This is the same rule as [indices, not pointers](../2-thinking/04-indices-and-handles.md), for text.
+
+## Printing a `Str`
+
+`printf` and `%s` expect text that ends with a zero byte. A `Str` does not promise one, and `data()` is only a pointer to its first byte. This program cuts a key out of a line and prints it three ways:
+
+<details>
+<summary>The build file for this program</summary>
+
+```cmake file=core-print/CMakeLists.txt
+cmake_minimum_required(VERSION 3.29)
+project(core_print LANGUAGES CXX)
+
+include(FetchContent)
+set(OAT_BUILD_OS OFF)
+FetchContent_Declare(oat
+  GIT_REPOSITORY https://github.com/oat-im/oat.git
+  GIT_TAG        v0.2.6)
+FetchContent_MakeAvailable(oat)
+
+add_executable(print src/main.cpp)
+oat_use(print LINT src)
+target_precompile_headers(print PRIVATE <stdio.h>)
+```
+
+</details>
+
+```cpp file=core-print/src/main.cpp
+using namespace oat;
+
+int main() {
+  Allocator h = heap();
+
+  Str line = "title = Bubble Run";
+  Str key, value;
+  split_once(line, '=', &key, &value);
+  key = trim(key);     // "title": five bytes at the start of the line
+  value = trim(value); // "Bubble Run"
+
+  // Wrong: %s does not know where the view ends.
+  printf("wrong: key is [%s]\n", key.data());
+
+  // Right: give printf the length.
+  printf("right: key is [%.*s]\n", static_cast<int>(key.size()), key.data());
+
+  // Right: build the text in a StrBuf, which copies exactly the view's bytes
+  // and always ends with a zero byte.
+  StrBuf out;
+  OAT_DEFER(out.free(h));
+  out.append("right: ", h);
+  out.append(key, h);
+  out.append(" is set to ", h);
+  out.append(value, h);
+  printf("%s\n", out.c_str());
+  return 0;
+}
+```
+
+```console run=core-print
+$ ./build/print
+wrong: key is [title = Bubble Run]
+right: key is [title]
+right: title is set to Bubble Run
+```
+
+The first `printf` compiles without a warning and prints the rest of the line, because `%s` reads on from `key.data()` until it meets a zero byte. Here that byte is the end of the string literal. When the text came from a file or a socket, there may be no zero byte at all, and `%s` reads past the end of the buffer: garbage on screen, or a crash, or a leak of whatever is in memory after it.
+
+`%s` with `data()` looks right in a test whenever the `Str` is a whole literal, since a literal does end with a zero byte. It goes wrong later, when the same code is given a `Str` from `substr`, `trim`, `split_once` or a file. So treat it as wrong for every `Str`.
+
+| To print or format a `Str` | Use |
+| --- | --- |
+| In a `printf` | `%.*s` with `static_cast<int>(s.size()), s.data()`. |
+| Into text you are building | `buf.append(s, h)`. It copies `s.size()` bytes and needs no terminator. |
+| With a function that needs zero-terminated text | `to_cstr(s, a)`, which makes a terminated copy in memory from `a`. Hand it an arena's allocator and there is nothing to free. |
 
 > [!WARNING]
 > Passing a `Str` itself to `%s` compiles with a warning, `format '%s' expects argument of type 'char*', but argument 2 has type 'oat::Str'`, and at run time prints garbage or crashes. Treat format warnings as errors.
 
-When a C function needs zero-terminated text, `to_cstr(s, a)` makes a terminated copy in memory from `a`. Hand it an arena's allocator and there is nothing to free.
-
-A view is only good while the characters it points at are. A `Str` into a file's contents dies when the file's memory is freed; a `Str` from `StrBuf::view()` dies at the buffer's next append. This is the same rule as [indices, not pointers](../2-thinking/04-indices-and-handles.md), for text.
+`StrBuf::appendf` is `printf` formatting, so `appendf(h, "%s", s.data())` has the same fault. Inside `appendf` use `%.*s` too, or `append` the `Str` as its own call.
 
 ## Taking a line apart
 
@@ -265,7 +336,7 @@ What a user thinks of as one character can still be several code points, and how
 | Remember | Because |
 | --- | --- |
 | Take `Str`, return into a `StrBuf` or an arena | It is always clear who owns the characters. |
-| Print a `Str` with `%.*s`, length first | A view has no zero byte at its end. |
+| Print a `Str` with `%.*s`, length first, or `append` it to a `StrBuf` | A view has no zero byte at its end, so `%s` with `data()` reads too far. |
 | `split_once` in a `for (bool more = true; more;)` loop | Handles the last line with no newline. |
 | `trim`, then `parse_int` or `parse_float` | The parsers reject spaces and trailing characters. |
 | `appendf(h, ...)` puts the allocator first | The format's arguments follow it. |
