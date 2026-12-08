@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot reload · oat</title>
+<meta name="description" content="Put the code you are working on in a shared library, and see a change take effect while the program is still running.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Hot reload · oat">
+<meta property="og:description" content="Put the code you are working on in a shared library, and see a change take effect while the program is still running.">
+<meta property="og:image" content="https://library.oat.im/v0.2.5/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-blue" data-root="../../" data-page="os/hot-reload/" data-version="v0.2.5">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.5</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.5</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/memory-is-an-argument/" data-page="thinking/memory-is-an-argument/"><b>1</b>Memory is an argument</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain data that moves</a></li><li><a href="../../thinking/indices-not-pointers/" data-page="thinking/indices-not-pointers/"><b>4</b>Indices, not pointers</a></li><li><a href="../../thinking/errors-are-values/" data-page="thinking/errors-are-values/"><b>5</b>Errors are values</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>5</b>Interned strings</a></li><li><a href="../../core/pools-and-lists/" data-page="core/pools-and-lists/"><b>6</b>Pools, handles and lists</a></li><li><a href="../../core/algorithms/" data-page="core/algorithms/"><b>7</b>Sorting, searching, hashing and random numbers</a></li></ol></details><details class="f-blue" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/" aria-current="page"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>2</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>3</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>4</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>5</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>6</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>7</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>8</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></summary><ol><li><a href="../../reference/">Reference</a></li><li><a href="../../rules/">oat preconditions</a></li><li><a href="../../benchmarks/">Measurements</a></li><li><a href="../../testing/">Tests and status</a></li></ol></details></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../os/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg>The operating system</a><span>chapter 4 of 6</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i><i class=""></i></span></p><h1>Hot reload</h1><p>Put the code you are working on in a shared library, and see a change take effect while the program is still running.</p>
+<p>Restarting a program to see one number change gets slow once starting it means loading a level and walking to the right room. With hot reload the program keeps running and keeps its state; only the code is swapped. This chapter builds the smallest program that does it. It assumes <a href="../../os/files-and-paths/">Files, paths and time</a>.</p>
+<h2 id="two-parts">Two parts</h2>
+<p>A hot-reloading program is split in two. The <em>host</em> is an ordinary executable: it owns the state and the main loop, and it never changes while it runs. The <em>library</em> holds the code you want to iterate on. It is a shared library (<code>.so</code> on Linux, <code>.dylib</code> on macOS, <code>.dll</code> on Windows): a file of compiled code that a running program can load, call and let go of.</p>
+<div class="code"><div class="bar"><span class="name">text</span><button class="copy" type="button">copy</button></div><pre><code>os-reload/
+├── CMakeLists.txt
+└── src/
+    ├── game.h      what the two parts agree on
+    ├── game.cpp    the library: rebuilt while the program runs
+    └── main.cpp    the host: keeps running</code></pre></div>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">os_reload</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">CMAKE_POSITION_INDEPENDENT_CODE</span> <span class="st">ON</span>)   <span class="co"># oat goes into a shared library too
+</span><span class="kw">if</span>(<span class="st">WIN32</span>)
+  <span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">ON</span>)
+<span class="kw">else</span>()
+  <span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+  <span class="kw">set</span>(<span class="st">OAT_BUILD_POSIX</span> <span class="st">ON</span>)
+<span class="kw">endif</span>()
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.5</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="co"># The part that is rebuilt while the program runs.
+</span><span class="kw">add_library</span>(<span class="st">game</span> <span class="st">SHARED</span> <span class="st">src/game.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">game</span>)
+
+<span class="co"># The part that keeps running.
+</span><span class="kw">add_executable</span>(<span class="st">os-reload</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">os-reload</span> <span class="st">os</span> <span class="st">LINT</span> <span class="st">src</span>)
+<span class="kw">target_precompile_headers</span>(<span class="st">os-reload</span> <span class="st">PRIVATE</span> <span class="st">&lt;stdio.h&gt;</span>)
+<span class="kw">add_dependencies</span>(<span class="st">os-reload</span> <span class="st">game</span>)
+<span class="kw">target_compile_definitions</span>(<span class="st">os-reload</span> <span class="st">PRIVATE</span>
+  <span class="st">GAME_LIBRARY=</span><span class="st">&quot;$&lt;TARGET_FILE_NAME:game&gt;&quot;</span>)</code></pre></div>
+<p>Four things are new. <code>add_library(game SHARED ...)</code> builds the library, and <code>oat_use(game)</code> lets it use the core. <code>add_dependencies</code> makes building the host build the library as well. The last line hands the host the library's file name, which CMake chooses by system (<code>libgame.so</code> on Linux), as the text <code>GAME_LIBRARY</code>. The host does <em>not</em> link the library: it loads it at run time. The <code>CMAKE_POSITION_INDEPENDENT_CODE</code> line is explained <a href="#the-error-you-will-meet-once">further down</a>.</p>
+<p>The header is the contract between the two:</p>
+<div class="code file"><div class="bar"><span class="name">src/game.h</span><button class="copy" type="button">copy</button></div><pre><code><span class="pp">#</span><span class="pp">pragma once</span><span class="pp">
+</span><span class="co">// What the host and the library agree on. Change this and both must be rebuilt.
+</span>
+<span class="co">// Everything the game remembers between frames. The host owns it.
+</span><span class="kw">struct</span> <span class="ty">GameState</span> {
+  oat::<span class="ty">u32</span> frame = <span class="nu">0</span>;
+  oat::<span class="ty">u32</span> score = <span class="nu">0</span>;
+};
+
+<span class="co">// The library exports one function of this shape, named &quot;game_update&quot;.
+</span><span class="kw">using</span> <span class="ty">GameUpdate</span> = <span class="ty">void</span> (*)(<span class="ty">GameState</span>&amp; state, oat::<span class="ty">StrBuf</span>&amp; out, oat::<span class="ty">Allocator</span>&amp; a);
+
+<span class="pp">#</span><span class="pp">if defined(_WIN32)</span><span class="pp">
+</span><span class="pp">#</span><span class="pp">  define GAME_EXPORT extern &quot;C&quot; __declspec(dllexport)</span><span class="pp">
+</span><span class="pp">#</span><span class="pp">else</span><span class="pp">
+</span><span class="pp">#</span><span class="pp">  define GAME_EXPORT extern &quot;C&quot; __attribute__((visibility(&quot;default&quot;)))</span><span class="pp">
+</span><span class="pp">#</span><span class="pp">endif</span><span class="pp"></span></code></pre></div>
+<p><code>GAME_EXPORT</code> marks a function as visible from outside the library. Its <code>extern &quot;C&quot;</code> stops the compiler from decorating the function's name, so the host can look it up as plain <code>game_update</code>.</p>
+<div class="code file"><div class="bar"><span class="name">src/game.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="pp">#</span><span class="pp">include</span> <span class="pp">&quot;game.h&quot;</span><span class="pp">
+</span>
+<span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="mc">GAME_EXPORT</span> <span class="ty">void</span> game_update(<span class="ty">GameState</span>&amp; state, <span class="ty">StrBuf</span>&amp; out, <span class="ty">Allocator</span>&amp; a) {
+  state.frame += <span class="nu">1</span>;
+  state.score += <span class="nu">10</span>;
+  out.appendf(a, <span class="st">&quot;</span><span class="st">frame %u: score %u</span><span class="st">&quot;</span>, state.frame, state.score);
+}</code></pre></div>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="pp">#</span><span class="pp">include</span> <span class="pp">&quot;game.h&quot;</span><span class="pp">
+</span>
+<span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="ty">int</span> <span class="fn">main</span>(<span class="ty">int</span> argc, <span class="ty">char</span>** argv) {
+  <span class="ty">Allocator</span> h = heap();
+  <span class="ty">Arena</span> arena = <span class="ty">Arena</span>::create(h);
+  <span class="mc">OAT_DEFER</span>(arena.destroy());
+  <span class="ty">Allocator</span> a = arena.allocator();
+
+  <span class="ty">i64</span> frames = <span class="nu">-1</span>;   <span class="co">// until Ctrl+C, unless a number is given
+</span>  <span class="kw">if</span> (argc &gt; <span class="nu">1</span>) {
+    <span class="kw">if</span> (<span class="ty">Result</span>&lt;<span class="ty">i64</span>&gt; n = parse_int(argv[<span class="nu">1</span>])) frames = *n;
+  }
+
+  <span class="ty">Str</span> path = os::join(os::exe_dir(), <span class="mc">GAME_LIBRARY</span>, a);
+  <span class="ty">Result</span>&lt;os::<span class="ty">Library</span>&gt; loaded = os::<span class="ty">Library</span>::load_copy(path);
+  <span class="kw">if</span> (!loaded) {
+    printf(<span class="st">&quot;</span><span class="st">cannot load %s: %s</span><span class="st">\n</span><span class="st">&quot;</span>, <span class="mc">GAME_LIBRARY</span>, error_name(loaded.error()));
+    <span class="kw">return</span> <span class="nu">1</span>;
+  }
+  os::<span class="ty">Library</span> game = *loaded;
+  <span class="ty">GameUpdate</span> update = game.symbol_as&lt;<span class="ty">GameUpdate</span>&gt;(<span class="st">&quot;</span><span class="st">game_update</span><span class="st">&quot;</span>);
+  printf(<span class="st">&quot;</span><span class="st">loaded the game</span><span class="st">\n</span><span class="st">&quot;</span>);
+
+  os::<span class="ty">FileChange</span> changed;
+  <span class="ty">GameState</span> state;   <span class="co">// lives here, in the host
+</span>  <span class="ty">StrBuf</span> line;
+  <span class="kw">while</span> (frames != <span class="nu">0</span>) {
+    <span class="kw">if</span> (changed.poll(path)) {   <span class="co">// a new build that has stopped changing
+</span>      <span class="kw">if</span> (<span class="ty">Result</span>&lt;os::<span class="ty">Library</span>&gt; fresh = os::<span class="ty">Library</span>::load_copy(path)) {
+        game.unload();          <span class="co">// `update` is dead from here
+</span>        game = *fresh;
+        update = game.symbol_as&lt;<span class="ty">GameUpdate</span>&gt;(<span class="st">&quot;</span><span class="st">game_update</span><span class="st">&quot;</span>);
+        printf(<span class="st">&quot;</span><span class="st">reloaded the game</span><span class="st">\n</span><span class="st">&quot;</span>);
+      } <span class="kw">else</span> {
+        changed.retry();        <span class="co">// not loadable yet: ask again shortly
+</span>      }
+    }
+    line.clear();
+    <span class="kw">if</span> (update) update(state, line, a);
+    printf(<span class="st">&quot;</span><span class="st">%s</span><span class="st">\n</span><span class="st">&quot;</span>, line.c_str());
+    os::sleep_ns(<span class="nu">500ull</span> * <span class="nu">1000</span> * <span class="nu">1000</span>);   <span class="co">// two frames a second
+</span>    <span class="kw">if</span> (frames &gt; <span class="nu">0</span>) frames -= <span class="nu">1</span>;
+  }
+  game.unload();
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<p>Build it, and run three frames:</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/os-reload 3</span>
+loaded the game
+frame 1: score 10
+frame 2: score 20
+frame 3: score 30</code></pre></div>
+<h2 id="change-it-while-it-runs">Change it while it runs</h2>
+<p>Start the program with no argument, so that it runs until you press Ctrl+C. While it prints, open <code>src/game.cpp</code>, change <code>state.score += 10</code> to <code>state.score += 1000</code>, save, and run <code>cmake --build build</code> in a second terminal. The first terminal carries on:</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/os-reload</span>
+loaded the game
+frame 1: score 10
+frame 2: score 20
+<span class="co">...</span>
+frame 6: score 60
+reloaded the game
+frame 7: score 1060
+frame 8: score 2060</code></pre></div>
+<p>The frame count and the score carried over, because they are in <code>GameState</code>, and <code>GameState</code> is a variable in the host. Only the function that updates them was replaced.</p>
+<h2 id="what-the-loop-does">What the loop does</h2>
+<p><span class="figure"><a href="../../assets/img/guide/os-hot-reload.svg"><img src="../../assets/img/guide/os-hot-reload.svg" alt="The host process holds GameState and a pointer called update. In the build folder, the linker writes libgame.so, and the host has loaded a private copy of it. When a new build has stopped changing, the host loads a second copy, unloads and deletes the first, and looks update up again. GameState is untouched throughout." width="960" height="560" loading="lazy"></a><span class="caption">The host never loads <code>libgame.so</code> itself. It loads copies, so the linker is always free to write the next build.</span></span></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>os::Library::load_copy(path)</code></td>
+<td>Copies the library next to itself as <code>libgame.live-&lt;id&gt;-&lt;n&gt;.so</code> and loads the copy.</td>
+</tr>
+<tr>
+<td><code>game.symbol_as&lt;Fn&gt;(&quot;name&quot;)</code></td>
+<td>The address of an exported function as a function pointer, or <code>nullptr</code>.</td>
+</tr>
+<tr>
+<td><code>changed.poll(path)</code></td>
+<td><code>true</code> once for each new version of the file, after its size and time have stayed the same for 250 ms.</td>
+</tr>
+<tr>
+<td><code>changed.retry()</code></td>
+<td>Makes <code>poll</code> report the same version again after another 250 ms.</td>
+</tr>
+<tr>
+<td><code>game.unload()</code></td>
+<td>Lets the library go and deletes the copy. Every pointer into it is dead.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The order in the loop matters: load the new copy <em>first</em>, and unload the old one only when that worked. If the new build cannot be loaded, the old code keeps running.</p>
+<p>The loop looks longer than &quot;load the file, load it again when it changes&quot; because that version fails in four ways:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What handles it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows locks a loaded DLL, so the linker cannot write the next build.</td>
+<td><code>load_copy</code> loads a copy and leaves the original alone.</td>
+</tr>
+<tr>
+<td>The file's time changes when the linker starts writing, not when it finishes.</td>
+<td><code>FileChange</code> waits for the file to stop changing.</td>
+</tr>
+<tr>
+<td>Even then the file can be incomplete: some linkers create it at full size and fill it in.</td>
+<td>A failed <code>load_copy</code> calls <code>retry()</code> and tries again later.</td>
+</tr>
+<tr>
+<td>On Windows, an attached debugger locks the library's <code>.pdb</code> file too.</td>
+<td>Yours to fix: give each build its own PDB name on the link line.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two Windows rows are taken from the comments in <a href="https://github.com/oat-im/oat/blob/v0.2.5/include/oat/os/dylib.h"><code>&lt;oat/os/dylib.h&gt;</code></a>, which also advise calling <code>SetErrorMode(SEM_FAILCRITICALERRORS)</code> once at start-up there, because loading a file that is not yet a valid library can open a system dialog. This chapter's program was run on Linux only.</p>
+<p>If the program is stopped with Ctrl+C it never reaches <code>unload</code>, and its copy stays in the build folder. The next <code>load_copy</code> cleans up: it deletes copies that are more than a minute old and were not made by this process.</p>
+<h2 id="what-may-cross-the-boundary">What may cross the boundary</h2>
+<p>Unloading a library throws away its code and everything stored inside it. That decides what the host may keep.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind of thing</th>
+<th>Across a reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain data in memory the host owns (<code>GameState</code>)</td>
+<td>Survives. This is where state goes.</td>
+</tr>
+<tr>
+<td>Memory from an allocator the host passed in</td>
+<td>Survives: the <code>a</code> in <code>game_update</code> is the host's arena.</td>
+</tr>
+<tr>
+<td>A pointer to a function in the library</td>
+<td>Dead. Look it up again, as the loop does with <code>update</code>.</td>
+</tr>
+<tr>
+<td>A string literal in the library's code, or a <code>Str</code> that views one</td>
+<td>Dead. Copy the text into host memory if it must last.</td>
+</tr>
+<tr>
+<td>A <code>static</code> or global variable in the library</td>
+<td>Starts again from its initial value.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="alert warning"><p class="alert-title">Watch out</p><p>The layout of <code>GameState</code> is part of the contract. If you add a field, the running host still holds the old shape, and the new code reads the wrong bytes. After a change to <code>game.h</code>, restart.</p>
+</div>
+<h2 id="the-error-you-will-meet-once">The error you will meet once</h2>
+<p>Leave out the <code>CMAKE_POSITION_INDEPENDENT_CODE</code> line and the library does not link on Linux. GNU ld says:</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code>/usr/bin/ld: _deps/oat-build/liboat.a(oat.cpp.o): relocation R_X86_64_TPOFF32
+against `_ZZN3oatL18arena_thread_tokenEvE5token&#x27; can not be used when making a
+shared object; recompile with -fPIC</code></pre></div>
+<p>Code that goes into a shared library must be compiled so that it can be loaded at any address. CMake does that for the library's own sources, but oat is compiled separately, as a static library, and needs to be told. The line has to come before <code>FetchContent_MakeAvailable</code>.</p>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<p>Hot reload is a development tool. In the build you ship, link the game code straight into the executable: there is then one copy of oat in the program, where the host and the library each carried their own, and nothing to go wrong at run time. Keeping <code>game_update</code> behind one header, as here, makes that a change to <code>CMakeLists.txt</code> and not to the code.</p>
+<p>It also only swaps code. A change to data layout, to the host, or to anything the library's <code>static</code> variables were holding needs a restart, and that is fine: most edits while tuning a game are to the body of a function.</p>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A library to reload</td>
+<td><code>add_library(game SHARED ...)</code>, with <code>CMAKE_POSITION_INDEPENDENT_CODE</code> on</td>
+</tr>
+<tr>
+<td>To load it without locking the file</td>
+<td><code>os::Library::load_copy(path)</code></td>
+</tr>
+<tr>
+<td>A function from it</td>
+<td><code>game.symbol_as&lt;Fn&gt;(&quot;name&quot;)</code>, exported with <code>extern &quot;C&quot;</code></td>
+</tr>
+<tr>
+<td>To notice a finished build</td>
+<td><code>os::FileChange changed;</code> and <code>changed.poll(path)</code> once a frame</td>
+</tr>
+<tr>
+<td>To survive a build that is not ready</td>
+<td><code>changed.retry()</code> and keep the old library</td>
+</tr>
+<tr>
+<td>State that survives</td>
+<td>a struct the host owns, passed to the library by reference</td>
+</tr>
+<tr>
+<td>To let go</td>
+<td><code>game.unload()</code>, after which every pointer into it is dead</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../os/threads-and-jobs/"><em>Back</em><strong>Threads and jobs</strong></a><a class="step next" href="../../os/sockets/"><em>Next</em><strong>A TCP server with the posix backend</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.5/docs/guide/4-os/04-hot-reload.md">This page on GitHub, as of v0.2.5</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#two-parts">Two parts</a></li><li class="l2"><a href="#change-it-while-it-runs">Change it while it runs</a></li><li class="l2"><a href="#what-the-loop-does">What the loop does</a></li><li class="l2"><a href="#what-may-cross-the-boundary">What may cross the boundary</a></li><li class="l2"><a href="#the-error-you-will-meet-once">The error you will meet once</a></li><li class="l2"><a href="#when-not-to-use-it">When not to use it</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

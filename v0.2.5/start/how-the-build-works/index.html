@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What oat_use set up · oat</title>
+<meta name="description" content="What the line oat_use(hello LINT src) does to a build, and how to add source files, headers and build types to it.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="What oat_use set up · oat">
+<meta property="og:description" content="What the line oat_use(hello LINT src) does to a build, and how to add source files, headers and build types to it.">
+<meta property="og:image" content="https://library.oat.im/v0.2.5/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-green" data-root="../../" data-page="start/how-the-build-works/" data-version="v0.2.5">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.5</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.5</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/" aria-current="page"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/memory-is-an-argument/" data-page="thinking/memory-is-an-argument/"><b>1</b>Memory is an argument</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain data that moves</a></li><li><a href="../../thinking/indices-not-pointers/" data-page="thinking/indices-not-pointers/"><b>4</b>Indices, not pointers</a></li><li><a href="../../thinking/errors-are-values/" data-page="thinking/errors-are-values/"><b>5</b>Errors are values</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>5</b>Interned strings</a></li><li><a href="../../core/pools-and-lists/" data-page="core/pools-and-lists/"><b>6</b>Pools, handles and lists</a></li><li><a href="../../core/algorithms/" data-page="core/algorithms/"><b>7</b>Sorting, searching, hashing and random numbers</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>2</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>3</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>4</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>5</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>6</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>7</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>8</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></summary><ol><li><a href="../../reference/">Reference</a></li><li><a href="../../rules/">oat preconditions</a></li><li><a href="../../benchmarks/">Measurements</a></li><li><a href="../../testing/">Tests and status</a></li></ol></details></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../start/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg>Start here</a><span>chapter 4 of 5</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i></span></p><h1>What oat_use set up</h1><p>What the line <code>oat_use(hello LINT src)</code> does to a build, and how to add source files, headers and build types to it.</p>
+<p><a href="../../start/first-project/">The last chapter</a> built a program without explaining why <code>main.cpp</code> has no <code>#include</code>, or what stopped the build when you added one. Both come from one line of <code>CMakeLists.txt</code>. This chapter takes that line apart and then grows the <code>hello</code> project by a second source file.</p>
+<h2 id="one-line-four-jobs">One line, four jobs</h2>
+<p><code>oat_use</code> is a CMake function that comes with oat. Written out by hand, <code>oat_use(hello LINT src)</code> is these four lines:</p>
+<div class="code"><div class="bar"><span class="name">CMake</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">target_link_libraries</span>(<span class="st">hello</span> <span class="st">PRIVATE</span> <span class="st">oat::core</span>)
+<span class="kw">target_precompile_headers</span>(<span class="st">hello</span> <span class="st">PRIVATE</span> <span class="st">&lt;oat/oat.h&gt;</span>)
+<span class="kw">set_target_properties</span>(<span class="st">hello</span> <span class="st">PROPERTIES</span> <span class="st">CXX_SCAN_FOR_MODULES</span> <span class="st">OFF</span>)
+<span class="kw">oat_enable_lint</span>(<span class="st">hello</span> ${<span class="nu">CMAKE_CURRENT_SOURCE_DIR</span>}<span class="st">/src</span>)</code></pre></div>
+<p>You can write them yourself and get the same build. <code>hello</code> is what CMake calls a <em>target</em>: one thing it builds, here the program. Each line adds a step, or changes one, between your files and the finished program:</p>
+<p><span class="figure"><a href="../../assets/img/guide/start-build-pipeline.svg"><img src="../../assets/img/guide/start-build-pipeline.svg" alt="The build as a pipeline. CMakeLists.txt is read once. On every build the lint checks the sources, the precompiled header is made from oat&#x27;s headers, each source file is compiled with that header in front of it, and the objects are linked with liboat.a into the program." width="960" height="500" loading="lazy"></a><span class="caption">The steps of a build set up with oat_use. The lint runs first, and a failure there stops everything after it.</span></span></p>
+<h3 id="it-links-the-libraries">It links the libraries</h3>
+<p><code>oat::core</code> is always linked. Any other library you name after the target is linked too:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>You get</th>
+<th>oat must be built with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oat_use(app)</code></td>
+<td><code>oat::core</code></td>
+<td>nothing extra</td>
+</tr>
+<tr>
+<td><code>oat_use(app tui)</code></td>
+<td>and the terminal UI</td>
+<td><code>set(OAT_BUILD_TUI ON)</code></td>
+</tr>
+<tr>
+<td><code>oat_use(app math)</code></td>
+<td>and signal math</td>
+<td><code>set(OAT_BUILD_MATH ON)</code></td>
+</tr>
+<tr>
+<td><code>oat_use(app os)</code></td>
+<td>and the OS backend of this build, whichever it is</td>
+<td><code>OAT_BUILD_OS</code> or <code>OAT_BUILD_POSIX</code>, one of them</td>
+</tr>
+<tr>
+<td><code>oat_use(app net)</code></td>
+<td>and networking</td>
+<td><code>OAT_BUILD_OS</code> and <code>OAT_BUILD_NET</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>set(...)</code> lines go before <code>FetchContent_MakeAvailable(oat)</code>, where <code>set(OAT_BUILD_OS OFF)</code> already is. Naming a library that was not built stops CMake with <code>this build of oat has no library oat::tui</code>.</p>
+<h3 id="it-puts-oats-headers-in-front-of-every-file">It puts oat's headers in front of every file</h3>
+<p>A <em>precompiled header</em> is a header the compiler reads once, saves in a ready-to-use form, and then places in front of every source file of the target. <code>oat_use</code> makes one out of <code>&lt;oat/oat.h&gt;</code> (and <code>&lt;oat/tui.h&gt;</code> and the rest, for the libraries you named). That is why <code>Array</code> is known in a file that includes nothing.</p>
+<p>Headers of your own choosing are added the same way, which is what the last line of the project's <code>CMakeLists.txt</code> does:</p>
+<div class="code"><div class="bar"><span class="name">CMake</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">target_precompile_headers</span>(<span class="st">hello</span> <span class="st">PRIVATE</span> <span class="st">&lt;stdio.h&gt;</span> <span class="st">&lt;math.h&gt;</span>)</code></pre></div>
+<p><code>PRIVATE</code> says the headers are for this target alone. Use the C names of these headers (<code>&lt;stdio.h&gt;</code>, not <code>&lt;cstdio&gt;</code>) and call their functions without a prefix: <code>printf</code>, <code>sqrtf</code>. A third-party library's header goes on the same line.</p>
+<h3 id="it-checks-your-sources">It checks your sources</h3>
+<p><code>LINT src</code> adds a check that runs at the start of every build, before the compiler. It reads every <code>.h</code> and <code>.cpp</code> file under <code>src</code> and stops the build if it finds one of four things:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The lint rejects</th>
+<th>Write this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#include &lt;vector&gt;</code></td>
+<td>Nothing. A system header goes in <code>target_precompile_headers</code>. An oat header such as <code>&lt;oat/oat.h&gt;</code> is allowed, though never needed.</td>
+</tr>
+<tr>
+<td><code>#include &quot;vector&quot;</code></td>
+<td>The same: a quoted name with no extension is a standard header in disguise. Your own <code>#include &quot;inventory.h&quot;</code> is fine.</td>
+</tr>
+<tr>
+<td><code>std::string_view</code></td>
+<td>The oat name, here <code>Str</code>. Any <code>std::</code> is rejected, and so is <code>using namespace std</code>.</td>
+</tr>
+<tr>
+<td><code>count.value()</code></td>
+<td><code>*count</code>, after <code>if (count)</code>. <code>-&gt;value()</code> is rejected too.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first three keep the standard library's own containers out of your code, so that there is one kind of array and one kind of string in the program. The fourth is about a trap. A <code>Result</code> is what an oat function that can fail returns: a value or an error. On one that holds an error, <code>.value()</code> would throw an exception, and with exceptions off it ends the program instead.</p>
+<p><code>LINT</code> is optional: without it, <code>oat_use</code> does its other three jobs and checks nothing. Keep it for the code you write, and name only your own folder, so that a third-party library's sources are not held to oat's rules.</p>
+<div class="alert warning"><p class="alert-title">Watch out</p><p>The lint reads text, not C++, so it reads comments too. A comment that says <code>// was a std::vector</code> fails the build exactly as the code would. Write <code>// was a vector</code>.</p>
+</div>
+<h3 id="it-turns-module-scanning-off">It turns module scanning off</h3>
+<p>Since C++20 a source file can be a <em>module</em>, and CMake checks every C++20 file to see whether it is one. That check needs a helper program that some compiler packages leave out. oat has no modules, so <code>oat_use</code> switches the check off for your target.</p>
+<h2 id="add-a-second-file">Add a second file</h2>
+<p>Real programs are more than <code>main.cpp</code>. Give <code>hello</code> a header and a second source file, both in <code>src</code>. The header is <code>src/inventory.h</code>:</p>
+<div class="code file"><div class="bar"><span class="name">src/inventory.h</span><button class="copy" type="button">copy</button></div><pre><code><span class="pp">#</span><span class="pp">pragma once</span><span class="pp">
+</span><span class="co">// No includes: oat&#x27;s headers come from the precompiled header.
+</span>
+<span class="kw">struct</span> <span class="ty">Item</span> {
+  oat::<span class="ty">Str</span> name;
+  oat::<span class="ty">u32</span> count;
+  oat::<span class="ty">f32</span> price;
+};
+
+<span class="co">// What every item in the list is worth together.
+</span>oat::<span class="ty">f32</span> <span class="fn">total_value</span>(oat::<span class="ty">Span</span>&lt;<span class="kw">const</span> <span class="ty">Item</span>&gt; items);</code></pre></div>
+<p>The source file is <code>src/inventory.cpp</code>:</p>
+<div class="code file"><div class="bar"><span class="name">src/inventory.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="pp">#</span><span class="pp">include</span> <span class="pp">&quot;inventory.h&quot;</span><span class="pp">
+</span><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="ty">f32</span> <span class="fn">total_value</span>(<span class="ty">Span</span>&lt;<span class="kw">const</span> <span class="ty">Item</span>&gt; items) {
+  <span class="ty">f32</span> sum = <span class="nu">0</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> <span class="ty">Item</span>&amp; item : items) sum += (<span class="ty">f32</span>)item.count * item.price;
+  <span class="kw">return</span> sum;
+}</code></pre></div>
+<p>The header spells out <code>oat::Str</code> where the <code>.cpp</code> file says <code>using namespace oat;</code> once and then writes <code>Str</code>. That is the usual C++ manners: a <code>using namespace</code> in a header would leak into every file that includes it.</p>
+<p>Three names are new. A <code>Str</code> is a piece of text that is stored somewhere else, here in the quoted strings of <code>main.cpp</code>. An <code>f32</code> is a <code>float</code>. A <code>Span&lt;const Item&gt;</code> is a read-only view of a row of items, and an array's <code>span()</code> makes one.</p>
+<p>The new <code>main.cpp</code> replaces the old one. It includes the header, with quotes, and uses it. <code>ceilf</code> comes from <code>&lt;math.h&gt;</code>:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="pp">#</span><span class="pp">include</span> <span class="pp">&quot;inventory.h&quot;</span><span class="pp">
+</span><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">Allocator</span> h = heap();
+
+  <span class="ty">Array</span>&lt;<span class="ty">Item</span>&gt; items;
+  <span class="mc">OAT_DEFER</span>(items.free(h));
+  items.push(<span class="ty">Item</span>{<span class="st">&quot;</span><span class="st">oat milk</span><span class="st">&quot;</span>, <span class="nu">3</span>, <span class="nu">2.5f</span>}, h);
+  items.push(<span class="ty">Item</span>{<span class="st">&quot;</span><span class="st">tapioca</span><span class="st">&quot;</span>, <span class="nu">12</span>, <span class="nu">0.25f</span>}, h);
+  items.push(<span class="ty">Item</span>{<span class="st">&quot;</span><span class="st">matcha</span><span class="st">&quot;</span>, <span class="nu">1</span>, <span class="nu">9.0f</span>}, h);
+
+  <span class="ty">f32</span> total = total_value(items.span());
+  printf(<span class="st">&quot;</span><span class="st">%u items worth %.2f</span><span class="st">\n</span><span class="st">&quot;</span>, items.len, total);
+  printf(<span class="st">&quot;</span><span class="st">rounded up: %.0f</span><span class="st">\n</span><span class="st">&quot;</span>, ceilf(total));
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<p>CMake does not look for source files; you list them. Two lines of <code>CMakeLists.txt</code> change: <code>add_executable</code> gains the new source file, and the last line gains <code>&lt;math.h&gt;</code>.</p>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">hello</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)   <span class="co"># the core only; the OS layer comes later
+</span><span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.5</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">hello</span> <span class="st">src/main.cpp</span> <span class="st">src/inventory.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">hello</span> <span class="st">LINT</span> <span class="st">src</span>)
+<span class="kw">target_precompile_headers</span>(<span class="st">hello</span> <span class="st">PRIVATE</span> <span class="st">&lt;stdio.h&gt;</span> <span class="st">&lt;math.h&gt;</span>)</code></pre></div>
+<p>Build and run as before. There is no need to repeat the first <code>cmake -S . -B build</code>: the build notices that <code>CMakeLists.txt</code> changed and reads it again.</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/hello</span>
+3 items worth 19.50
+rounded up: 20</code></pre></div>
+<h2 id="the-flags-you-inherit">The flags you inherit</h2>
+<p>Linking <code>oat::core</code> also changes how your own files are compiled. This is the compiler command for <code>main.cpp</code>, as <code>cmake --build build --verbose</code> shows it, shortened and wrapped here:</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code>/usr/bin/g++-14 -I/home/you/hello/build/_deps/oat-src/include
+    -std=gnu++23 -fno-exceptions -fno-rtti
+    -include /home/you/hello/build/CMakeFiles/hello.dir/cmake_pch.hxx
+    -o CMakeFiles/hello.dir/src/main.cpp.o -c /home/you/hello/src/main.cpp</code></pre></div>
+<p>Three of those came from oat:</p>
+<ul>
+<li><strong><code>-std=gnu++23</code></strong>: your target is compiled as C++23, because oat's headers need it.</li>
+<li><strong><code>-fno-exceptions</code></strong>: <code>throw</code>, <code>try</code> and <code>catch</code> are errors in your code. oat reports failure through return values, and <a href="../../thinking/errors-are-values/">Errors are values</a> shows how.</li>
+<li><strong><code>-fno-rtti</code></strong>: <code>dynamic_cast</code> and <code>typeid</code> are errors.</li>
+</ul>
+<p>The <code>-include</code> is the precompiled header. oat adds no warning flags; those are yours to choose.</p>
+<p>A third-party library that is built as a target of its own keeps its own flags. Only code compiled as part of your target gets these. <a href="../../shipping/platforms/">The platform notes</a> cover libraries that throw, and the one extra step Visual Studio needs.</p>
+<h2 id="debug-and-release">Debug and release</h2>
+<p>CMake builds a program in one of several ways, called <em>build types</em>. You pick one when you configure:</p>
+<div class="code"><div class="bar"><span class="name">shell</span><button class="copy" type="button">copy</button></div><pre><code>cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release</code></pre></div>
+<p>With GCC and Clang the types differ like this:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>CMAKE_BUILD_TYPE</code></th>
+<th>Your code</th>
+<th>oat's code</th>
+<th><code>OAT_ASSERT</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>not set</td>
+<td>not optimized, no debugger information</td>
+<td>the same</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>Debug</code></td>
+<td>not optimized, <code>-g</code> for the debugger</td>
+<td>optimized (<code>-O2</code>), <code>-g</code></td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>Release</code></td>
+<td>optimized (<code>-O3</code>)</td>
+<td>optimized (<code>-O3</code>)</td>
+<td>off</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two things in that table are oat's doing.</p>
+<p><strong>oat is optimized in a Debug build.</strong> Its <code>.cpp</code> files are compiled with <code>-O2</code> even when yours are not (the option is <code>OAT_OPTIMIZE_IN_DEBUG</code>, on by default). The work of growing an array or probing a map happens inside those files, so your Debug build steps through your code line by line and still runs oat's part at full speed.</p>
+<p><strong>Asserts follow the build type.</strong> oat checks its own preconditions with <code>OAT_ASSERT</code>: that an index is inside the array, for one. The checks are compiled in unless the build defines <code>NDEBUG</code>, which <code>Release</code> does. To see the difference, add a line to <code>main.cpp</code>, above <code>return 0;</code>, that reads an element that is not there:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code>printf(<span class="st">&quot;</span><span class="st">%.2f</span><span class="st">\n</span><span class="st">&quot;</span>, items[<span class="nu">7</span>].price);</code></pre></div>
+<p>Built without a build type, or as <code>Debug</code>, the program stops at that line and says which check failed (the path is cut short here):</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/hello</span>
+3 items worth 19.50
+rounded up: 20
+.../oat-src/include/oat/array.h:133: oat assert failed: i &lt; len
+Aborted</code></pre></div>
+<p>Built as <code>Release</code> the check is gone, and the program prints whatever was in memory past the end of the array:</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build-release/hello</span>
+3 items worth 19.50
+rounded up: 20
+0.00</code></pre></div>
+<p>So develop in a build that has asserts, and ship the one that does not. For everyday work <code>Debug</code> is the one to configure: unlike a build with no type, it gives a debugger the line numbers it needs and optimizes oat's side. Take the line out again.</p>
+<details>
+<summary>On Windows</summary>
+<p>Visual Studio's build folders hold every build type at once, and you choose when you build, not when you configure:</p>
+<div class="code"><div class="bar"><span class="name">PowerShell</span><button class="copy" type="button">copy</button></div><pre><code>cmake --build build --config <span class="ty">Release</span>
+.\build\<span class="ty">Release</span>\hello.exe</code></pre></div>
+<p><code>OAT_OPTIMIZE_IN_DEBUG</code> has no effect with Visual Studio's compiler.</p>
+</details>
+<h2 id="the-build-folder">The build folder</h2>
+<p>Everything the build makes is under <code>build</code>, and nothing outside it is touched:</p>
+<div class="code"><div class="bar"><span class="name">text</span><button class="copy" type="button">copy</button></div><pre><code>build/
+├── hello                 the program (hello.exe on Windows)
+├── CMakeCache.txt        what CMake found out, and your -D options
+├── CMakeFiles/           objects, the precompiled header
+└── _deps/
+    ├── oat-src/          oat&#x27;s source, as downloaded
+    └── oat-build/        liboat.a</code></pre></div>
+<p>That makes starting over cheap: delete <code>build</code> and run the two <code>cmake</code> commands again. Do that when you change compiler, when a <code>-D</code> option does not seem to take, or when an error makes no sense. It is rarely needed otherwise.</p>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oat_use(app LINT src)</code></td>
+<td>Links <code>oat::core</code>, precompiles <code>&lt;oat/oat.h&gt;</code>, checks the sources under <code>src</code> on every build</td>
+</tr>
+<tr>
+<td><code>oat_use(app tui math os)</code></td>
+<td>The same, with more libraries; each must be switched on before oat is fetched</td>
+</tr>
+<tr>
+<td><code>target_precompile_headers</code></td>
+<td>How a system header such as <code>&lt;stdio.h&gt;</code> reaches your sources</td>
+</tr>
+<tr>
+<td><code>#include &quot;inventory.h&quot;</code></td>
+<td>Allowed: your own headers, with quotes and an extension</td>
+</tr>
+<tr>
+<td><code>add_executable</code></td>
+<td>Where a new source file is listed</td>
+</tr>
+<tr>
+<td><code>-DCMAKE_BUILD_TYPE=</code></td>
+<td><code>Debug</code>: asserts on, your code unoptimized. <code>Release</code>: asserts off, everything optimized</td>
+</tr>
+<tr>
+<td>Delete <code>build</code></td>
+<td>Starts the build from nothing</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../start/first-project/"><em>Back</em><strong>Your first project</strong></a><a class="step next" href="../../start/when-it-does-not-build/"><em>Next</em><strong>When it does not build</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.5/docs/guide/1-start/04-how-the-build-works.md">This page on GitHub, as of v0.2.5</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#one-line-four-jobs">One line, four jobs</a></li><li class="l3"><a href="#it-links-the-libraries">It links the libraries</a></li><li class="l3"><a href="#it-puts-oats-headers-in-front-of-every-file">It puts oat&#x27;s headers in front of every file</a></li><li class="l3"><a href="#it-checks-your-sources">It checks your sources</a></li><li class="l3"><a href="#it-turns-module-scanning-off">It turns module scanning off</a></li><li class="l2"><a href="#add-a-second-file">Add a second file</a></li><li class="l2"><a href="#the-flags-you-inherit">The flags you inherit</a></li><li class="l2"><a href="#debug-and-release">Debug and release</a></li><li class="l2"><a href="#the-build-folder">The build folder</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>
