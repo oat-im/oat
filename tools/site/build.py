@@ -17,6 +17,11 @@ The chapter lists in docs/guide/README.md and in each guide's README.md are
 generated, between the `<!-- chapters -->` and `<!-- /chapters -->` markers.
 The build fails when one is out of date; --sync-index rewrites them. It also
 fails on a link to a page, heading or file that does not exist.
+
+The published site keeps a copy for every release: library.oat.im/latest/ is
+the main branch and library.oat.im/v0.2.4/ is that release, for good. --version
+says which of those a build is for. Every link inside a build is relative, so
+it works from any folder; tools/site/archive.py puts the folders together.
 """
 import argparse
 import html
@@ -27,6 +32,7 @@ import re
 import shutil
 import sys
 import tomllib
+from urllib.parse import urlsplit
 
 from markdown_it import MarkdownIt
 from pygments import lex
@@ -212,6 +218,8 @@ class Site:
     def __init__(self, config):
         self.config = config
         self.meta = config["site"]
+        self.version = "latest"      # the folder this build is published in
+        self.ref = self.meta["branch"]  # what links into the repository point at
         self.guides = []
         self.pages = {}      # src -> Page
         self.images = {}     # repo path -> site path
@@ -254,7 +262,7 @@ class Renderer:
             fail(f"{page.src}: link to {target}, which does not exist")
             return target
         kind = "tree" if os.path.isdir(os.path.join(ROOT, full)) else "blob"
-        return f'{self.site.meta["repo"]}/{kind}/{self.site.meta["branch"]}/{full}' + (f"#{anchor}" if anchor else "")
+        return f'{self.site.meta["repo"]}/{kind}/{self.site.ref}/{full}' + (f"#{anchor}" if anchor else "")
 
     def image(self, page, target):
         if re.match(r"[a-z][a-z0-9+.-]*:", target):
@@ -461,7 +469,12 @@ def layout(site, page, main, cls, flavour="cyan", toc=""):
     meta = site.meta
     title = meta["title"] if page.kind == "home" else f'{page.title} · {meta["title"]}'
     description = esc(page.summary or meta["tagline"], quote=True)
-    canonical = f'{meta["url"]}/{page.url}'
+    home = f'{meta["url"]}/{site.version}'
+    pinned = site.version != "latest"
+    # Only the latest guides are for search engines; an old release would compete with them.
+    index = '<meta name="robots" content="noindex">' if pinned or page.url == "404.html" else f'<link rel="canonical" href="{home}/{page.url}">'
+    archived = (f'<p class="archived">The guides as of <b>{esc(site.version)}</b>. <a href="{r("")}../latest/">Read the latest</a></p>\n'
+                if pinned else "")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -470,21 +483,22 @@ def layout(site, page, main, cls, flavour="cyan", toc=""):
 <title>{esc(title)}</title>
 <meta name="description" content="{description}">
 <meta name="color-scheme" content="light dark">
-<link rel="canonical" href="{canonical}">
+{index}
 <meta property="og:title" content="{esc(title, quote=True)}">
 <meta property="og:description" content="{description}">
-<meta property="og:image" content="{meta["url"]}/assets/img/oat-social.png">
+<meta property="og:image" content="{home}/assets/img/oat-social.png">
 <meta property="og:type" content="website">
 <link rel="icon" href="{r("assets/favicon.svg")}" type="image/svg+xml">
 <link rel="preload" href="{r("assets/fonts/Geist.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r("assets/style.css")}">
 <script defer src="{r("assets/site.js")}"></script>
 </head>
-<body class="{cls} f-{flavour}" data-root="{r("")}" data-page="{page.url}">
+<body class="{cls} f-{flavour}" data-root="{r("")}" data-page="{page.url}" data-version="{esc(site.version, quote=True)}">
 <a class="skip" href="#main">Skip to the page</a>
 <header class="top">
   <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
   <a class="brand" href="{r("")}">{mark(30)}<b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>{esc(site.version)}</option></select>
   <div class="search" role="search">
     <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
     <kbd>/</kbd>
@@ -496,7 +510,7 @@ def layout(site, page, main, cls, flavour="cyan", toc=""):
     <a href="{meta["repo"]}">GitHub</a>
   </nav>
 </header>
-<div class="frame">
+{archived}<div class="frame">
 {sidebar(site, page)}
 <main id="main">
 {main}
@@ -520,7 +534,9 @@ def toc_html(page):
 
 
 def edit_link(site, page):
-    return f'<a class="edit" href="{site.meta["repo"]}/edit/{site.meta["branch"]}/{page.src}">Edit this page on GitHub</a>'
+    if site.version != "latest":
+        return f'<a class="edit" href="{site.meta["repo"]}/blob/{site.ref}/{page.src}">This page on GitHub, as of {esc(site.version)}</a>'
+    return f'<a class="edit" href="{site.meta["repo"]}/edit/{site.ref}/{page.src}">Edit this page on GitHub</a>'
 
 
 def render_chapter(site, page):
@@ -662,10 +678,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "site"))
     ap.add_argument("--sync-index", action="store_true", help="rewrite the generated chapter lists in the READMEs")
+    ap.add_argument("--version", default="latest", metavar="NAME",
+                    help="the folder the site is published in: latest, or a release such as v0.2.4")
+    ap.add_argument("--ref", metavar="GIT_REF",
+                    help="what links into the repository point at (default: the branch for latest, else the version)")
     args = ap.parse_args()
+    if not re.fullmatch(r"latest|v\d+(\.\d+)*", args.version):
+        sys.exit(f"--version {args.version}: expected latest or a release such as v0.2.4")
 
     with open(os.path.join(HERE, "site.toml"), "rb") as f:
         site = discover(tomllib.load(f))
+    site.version = args.version
+    site.ref = args.ref or (site.meta["branch"] if args.version == "latest" else args.version)
     renderer = Renderer(site)
     for page in site.pages.values():
         renderer.render(page, read(page.src))
@@ -699,17 +723,19 @@ def main():
                           "h": [text for _, _, text in page.toc], "x": page.text[:6000]})
     with open(os.path.join(out, "search.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
+    # GitHub Pages serves one 404 page for the whole host, from any depth, so its
+    # links start at the host. tools/site/archive.py puts the latest one at the top.
+    base = urlsplit(site.meta["url"]).path.rstrip("/") + f"/{site.version}/"
     missing = Page("", "404.html", "page")
     missing.title, missing.summary = "Nothing here", "This page does not exist."
-    body = '<article class="doc lost"><p class="crumb"><span>404</span></p><h1>Nothing here</h1><p>That page does not exist, or it moved. The guides are all listed on the <a href="/">front page</a>.</p></article>'
+    body = ('<article class="doc lost"><p class="crumb"><span>404</span></p><h1>Nothing here</h1><p>That page does not exist, '
+            f'or it moved. The guides are all listed on the <a href="{base}">front page</a>.</p></article>')
     text = layout(site, missing, body, "chapter")
-    write(out, "404.html", re.sub(r'(href|src)="(?:\./)?(?!https?:|#|/)', r'\1="/', text).replace('data-root="./"', 'data-root="/"'))
+    text = re.sub(r'(href|src)="(?:\./)?(?!https?:|#|/)', rf'\1="{base}', text)
+    write(out, "404.html", text.replace('data-root="./"', f'data-root="{base}"'))
     with open(os.path.join(out, "sitemap.xml"), "w") as f:
-        urls = "".join(f"<url><loc>{site.meta['url']}/{p.url}</loc></url>" for p in site.pages.values())
+        urls = "".join(f"<url><loc>{site.meta['url']}/{site.version}/{p.url}</loc></url>" for p in site.pages.values())
         f.write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    with open(os.path.join(out, "robots.txt"), "w") as f:
-        f.write(f"User-agent: *\nAllow: /\nSitemap: {site.meta['url']}/sitemap.xml\n")
-    open(os.path.join(out, ".nojekyll"), "w").close()
 
     if errors:
         for e in errors:

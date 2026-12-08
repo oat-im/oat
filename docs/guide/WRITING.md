@@ -95,3 +95,18 @@ python3 tools/site/build.py --sync-index
 ```
 
 The `docs` workflow runs the first and the last on every pull request that touches the guides, and publishes the site when the change reaches `main`.
+
+## Versions
+
+The site keeps the guides of every release. What is on `main` is published at `library.oat.im/latest/`, and each release has a folder of its own, such as `library.oat.im/v0.2.4/`, that is built once and never changes. The menu beside the logo switches between them.
+
+You do nothing to make a version. Tagging a release `vX.Y.Z` starts the `docs` workflow, which builds that release's folder from the tag and keeps it in the `gh-pages` branch. So write for `main`: a chapter describes the library as it is in the same commit, and the tag freezes both together. A fix to a chapter reaches `latest/` and the releases after it, not the ones before.
+
+To see the whole tree as it is published, release folders and all:
+
+```bash
+python3 tools/site/archive.py --archive build/archive --out build/pages
+python3 -m http.server -d build/pages
+```
+
+To build a release's folder again, run the `docs` workflow by hand from the Actions tab and give it the release's name. `tools/site/archive.py` says how each folder is made.

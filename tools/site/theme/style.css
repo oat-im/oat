@@ -55,6 +55,21 @@ a:hover { color: var(--flavour); }
 .brand:hover { color: var(--ink); }
 .brand b { font: 700 24px/1 var(--sans); letter-spacing: -.03em; }
 .brand .tag { font-size: 10.5px; line-height: 1; padding: 4px 6px; color: var(--cyan); border: 1px solid var(--cyan); }
+/* Which release the guides are for. One option until versions.json arrives. */
+.ver {
+  appearance: none; height: 24px; margin-left: -8px; padding: 0 22px 0 8px; border-radius: 0; cursor: pointer;
+  font: 500 11.5px/1 var(--mono); letter-spacing: .04em; color: var(--tx2); border: 1px solid var(--line);
+  background: var(--panel) linear-gradient(45deg, transparent 50%, currentColor 50%) no-repeat right 9px top 9px / 5px 5px;
+}
+.ver:hover, .ver:focus { color: var(--ink); border-color: var(--edge); }
+.ver:disabled { padding-right: 8px; background-image: none; cursor: default; opacity: 1; }
+.ver:disabled:hover { color: var(--tx2); border-color: var(--line); }
+.archived {
+  margin: 0; padding: 7px 20px; text-align: center; font: 500 12px/1.5 var(--mono); letter-spacing: .04em;
+  color: var(--amber); border-bottom: 1px solid var(--amber); background: color-mix(in srgb, var(--amber) 9%, var(--bg));
+}
+.archived b { color: var(--ink); font-weight: 600; }
+.archived a { margin-left: 8px; color: var(--ink); }
 .search { position: relative; flex: 1; max-width: 400px; margin-left: auto; }
 .search input {
   width: 100%; height: 34px; padding: 0 36px 0 12px; font: 15px var(--sans); color: var(--ink);
@@ -293,6 +308,7 @@ pre code { font: inherit; }
   .menu { display: flex; }
   .links, .search kbd, .brand .tag { display: none; }
   .top { gap: 12px; padding: 0 12px; }
+  .ver { margin-left: 0; }
   .side { display: none; position: fixed; inset: var(--top) 0 0 0; height: auto; z-index: 20; background: var(--bg); border: 0; padding: 18px; }
   body.open .side { display: block; }
   main { padding: 24px 18px 60px; }
@@ -302,6 +318,6 @@ pre code { font: inherit; }
   pre { font-size: 13px; }
 }
 @media print {
-  .top, .side, .toc, .steps, .edit, .copy, .foot { display: none !important; }
+  .top, .side, .toc, .steps, .edit, .copy, .foot, .archived { display: none !important; }
   .frame { display: block; } body { background: #fff; }
 }

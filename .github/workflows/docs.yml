@@ -5,9 +5,20 @@ name: docs
 # the headers and the build files the samples compile with. A pull request gets
 # the checks and a build; a push to main also publishes. ci.yml ignores
 # documentation-only changes, so this is the only workflow they start.
+#
+# The site keeps the guides of every release: library.oat.im/latest/ is main,
+# and library.oat.im/v0.2.4/ is that release and does not change again.
+# tools/site/archive.py puts the tree together and says how a release gets its
+# folder. Pages publishes one tree and forgets the last, so the release folders
+# are kept in the gh-pages branch, which only this workflow writes.
+#
+# A release tag starts a run too, but that run publishes nothing itself: the
+# github-pages environment takes deployments from main only. It starts this
+# workflow again on main, and that run finds the tag and gives it its folder.
 on:
   push:
     branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
     paths:
       - 'docs/**'
       - '*.md'
@@ -30,6 +41,10 @@ on:
       - 'CMakeLists.txt'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: A release to build again though it has a folder, such as v0.2.4
+        required: false
 
 permissions:
   contents: read
@@ -38,11 +53,28 @@ concurrency:
   group: docs-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+defaults:
+  run:
+    shell: bash    # with pipefail, which the default shell leaves off
+
 jobs:
+  release:
+    name: publish on main
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+
   # Every code sample in the guides compiles, every program in them builds
   # against this checkout and prints what the page says it prints.
   samples:
     name: guide samples
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -51,20 +83,35 @@ jobs:
       - name: Check the samples
         run: python3 tools/guide_check.py --compiler g++-14
 
-  # The site itself. The build fails on a link to a page, heading or file that
-  # does not exist, and on a chapter list that is out of date.
+  # The site itself: latest/ from this checkout, the release folders from
+  # gh-pages, and a new folder for a release that has none. The build fails on
+  # a link to a page, heading or file that does not exist, and on a chapter
+  # list that is out of date.
   site:
     name: site
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-24.04
+    outputs:
+      added: ${{ steps.build.outputs.added }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the release tags
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Build
+        id: build
+        env:
+          REBUILD: ${{ inputs.rebuild }}
         run: |
           pip install -r tools/site/requirements.txt
-          python3 tools/site/build.py --out _site
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --quiet --depth 1 origin gh-pages
+            git worktree add --detach _archive FETCH_HEAD
+          fi
+          python3 tools/site/archive.py --archive _archive --out _site ${REBUILD:+--rebuild "$REBUILD"} | tee build.log
+          echo "added=$(sed -n 's/^added: //p' build.log)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -75,11 +122,57 @@ jobs:
     needs: [samples, site]
     runs-on: ubuntu-24.04
     permissions:
+      contents: write    # the release folders, to gh-pages
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v4
+        if: needs.site.outputs.added != ''
+        with:
+          name: github-pages
+          path: pages
+      - name: Keep the new release folders
+        if: needs.site.outputs.added != ''
+        env:
+          ADDED: ${{ needs.site.outputs.added }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" gh-pages >/dev/null; then
+            git clone --quiet --depth 1 --branch gh-pages "$remote" archive
+          else
+            git init --quiet --initial-branch gh-pages archive
+            git -C archive remote add origin "$remote"
+          fi
+          mkdir site && tar -xf pages/artifact.tar -C site
+          for version in $ADDED; do
+            git -C archive rm -r --quiet --ignore-unmatch "$version"
+            cp -r "site/$version" archive/
+          done
+          cd archive
+          touch .nojekyll
+          cat > README.md <<'END'
+          # The guides of every oat release
+
+          One folder per release, as published at library.oat.im: `v0.2.4/` is
+          the site as it was at that tag. The `docs` workflow on `main` adds a
+          folder when a release is tagged and never changes it afterwards. The
+          published site is these folders plus `latest/`, which is built from
+          `main` each time and is not kept here.
+
+          Nothing is edited here by hand. To build a release's folder again, run
+          the `docs` workflow from the Actions tab and name the release.
+          END
+          git add --all
+          if git diff --cached --quiet; then
+            echo "gh-pages already has exactly this"
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet --message "Guides for $ADDED"
+            git push --quiet origin gh-pages
+          fi
       - id: deploy
         uses: actions/deploy-pages@v4

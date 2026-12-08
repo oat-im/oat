@@ -1,5 +1,6 @@
 // The oat guides: copy buttons, search, the menu on small screens, the
-// "on this page" marker, and a tick on the chapters this browser has opened.
+// "on this page" marker, a tick on the chapters this browser has opened, and
+// the menu that switches between releases.
 (() => {
   const root = document.body.dataset.root || "./";
   const page = document.body.dataset.page || "";
@@ -110,4 +111,32 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
   });
+
+  // Versions. Every release keeps its own copy of the guides in a folder beside
+  // this one, and versions.json, one level up, lists them. Switching keeps you
+  // on the same page when that release has it.
+  const version = document.body.dataset.version, picker = $(".ver");
+  const top = new URL(root + "../", location.href);
+  const lost = page === "404.html";
+  const exists = (url) => fetch(url, { method: "HEAD" }).then((r) => r.ok, () => false);
+  if (picker) fetch(new URL("versions.json", top)).then((r) => r.json()).then(({ versions }) => {
+    if (versions.length < 2 || !versions.includes(version)) return;
+    picker.innerHTML = versions.map((v) => `<option${v === version ? " selected" : ""}>${esc(v)}</option>`).join("");
+    picker.disabled = false;
+    picker.addEventListener("change", () => {
+      const front = new URL(picker.value + "/", top), same = new URL(lost ? "" : page, front);
+      exists(same).then((ok) => { location.href = ok ? same : front; });
+    });
+  }).catch(() => {});
+  const latest = $(".archived a");
+  if (latest && !lost) {
+    const same = new URL("latest/" + page, top);
+    exists(same).then((ok) => { if (ok) latest.href = same; });
+  }
+  // An address with no version in it, from before there were versions or typed
+  // by hand: the page is in latest/ if it is anywhere.
+  if (lost) {
+    const rest = location.pathname.slice(top.pathname.length);
+    if (!/^(latest|v\d[^/]*)(\/|$)/.test(rest)) location.replace(new URL("latest/" + rest + location.search + location.hash, top));
+  }
 })();
