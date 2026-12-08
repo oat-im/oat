@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The standard library, as oat spells it · oat</title>
+<meta name="description" content="The few standard types oat keeps, the names it gives them, and what to reach for in place of everything else.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="The standard library, as oat spells it · oat">
+<meta property="og:description" content="The few standard types oat keeps, the names it gives them, and what to reach for in place of everything else.">
+<meta property="og:image" content="https://library.oat.im/v0.2.4/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-violet" data-root="../../" data-page="thinking/oat-names/" data-version="v0.2.4">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.4</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.4</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/memory-is-an-argument/" data-page="thinking/memory-is-an-argument/"><b>1</b>Memory is an argument</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain data that moves</a></li><li><a href="../../thinking/indices-not-pointers/" data-page="thinking/indices-not-pointers/"><b>4</b>Indices, not pointers</a></li><li><a href="../../thinking/errors-are-values/" data-page="thinking/errors-are-values/"><b>5</b>Errors are values</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/" aria-current="page"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>5</b>Interned strings</a></li><li><a href="../../core/pools-and-lists/" data-page="core/pools-and-lists/"><b>6</b>Pools, handles and lists</a></li><li><a href="../../core/algorithms/" data-page="core/algorithms/"><b>7</b>Sorting, searching, hashing and random numbers</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>2</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>3</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>4</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>5</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>6</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>7</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>8</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></summary><ol><li><a href="../../reference/">Reference</a></li><li><a href="../../rules/">oat preconditions</a></li><li><a href="../../benchmarks/">Measurements</a></li><li><a href="../../testing/">Tests and status</a></li></ol></details></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../thinking/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg>Thinking in oat</a><span>chapter 6 of 6</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i></span></p><h1>The standard library, as oat spells it</h1><p>The few standard types oat keeps, the names it gives them, and what to reach for in place of everything else.</p>
+<p>By now you have seen the ideas: memory is passed in, lifetimes come in groups, containers are plain data, indices outlive pointers, errors are values. This last chapter of the guide is the practical summary. If you have used <code>std::vector</code> and <code>std::string</code>, it tells you what each familiar thing is called here, and why your source files never say <code>std::</code> at all.</p>
+<h2 id="the-names-oat-keeps">The names oat keeps</h2>
+<p>oat does not replace all of the standard library. A handful of standard types are exactly right as they are, and oat uses them under names of its own:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>oat name</th>
+<th>What it is</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Result&lt;T&gt;</code>, <code>err(...)</code></td>
+<td><code>std::expected&lt;T, Error&gt;</code></td>
+<td>A value or an error. <a href="../../thinking/errors-are-values/">Errors are values</a></td>
+</tr>
+<tr>
+<td><code>Expected&lt;T, E&gt;</code></td>
+<td><code>std::expected&lt;T, E&gt;</code></td>
+<td>The same with an error type of your own</td>
+</tr>
+<tr>
+<td><code>Option&lt;T&gt;</code>, <code>none</code></td>
+<td><code>std::optional&lt;T&gt;</code>, <code>std::nullopt</code></td>
+<td>A value or nothing</td>
+</tr>
+<tr>
+<td><code>Str</code></td>
+<td><code>std::string_view</code></td>
+<td>A view of characters owned elsewhere. Not NUL-terminated</td>
+</tr>
+<tr>
+<td><code>Span&lt;T&gt;</code></td>
+<td><code>std::span&lt;T&gt;</code></td>
+<td>A view of elements owned elsewhere</td>
+</tr>
+<tr>
+<td><code>Atomic&lt;T&gt;</code></td>
+<td><code>std::atomic&lt;T&gt;</code></td>
+<td>A value several threads may change</td>
+</tr>
+<tr>
+<td><code>oat::move</code>, <code>oat::forward</code></td>
+<td><code>std::move</code>, <code>std::forward</code></td>
+<td>Rarely needed: plain data is copied</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are other names for the same types, not copies of them. A <code>Str</code> <em>is</em> a <code>string_view</code>: it has <code>size()</code>, <code>substr()</code>, <code>starts_with()</code> and the rest, and it can be handed to any library that takes one.</p>
+<p>The numeric types are spelled the short way as well: <code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, the signed <code>i8</code> to <code>i64</code>, <code>f32</code>, <code>f64</code>, and <code>usize</code> for a size the width of a pointer.</p>
+<h2 id="why-your-sources-never-say-std">Why your sources never say <code>std::</code></h2>
+<p>With <code>LINT</code> on the <code>oat_use</code> line, a build stops if a source file contains <code>std::</code>, an <code>#include</code> of a system header, or <code>.value()</code>. There are three reasons, and none of them is taste.</p>
+<p><strong>One vocabulary.</strong> A codebase where half the functions take <code>std::vector&lt;Enemy&gt;&amp;</code> and half take <code>Array&lt;Enemy&gt;&amp;</code> has two of everything, and code to convert between them. The lint keeps a project on one set of types.</p>
+<p><strong>The standard containers break oat's rules.</strong> They allocate with <code>new</code> out of sight, they run constructors and destructors, and they report failure by throwing, which this program cannot do. Each one that slips in is a place where the ideas of this guide stop being true.</p>
+<p><strong>Build time.</strong> Every standard header a file includes is thousands of lines for the compiler to read. oat's headers pull in only the few they are built on, once, in the precompiled header.</p>
+<p>The lint is a text search, not a compiler. It does not skip comments, so <code>// like std::vector</code> fails the build too: write &quot;like a vector&quot;. It can be fooled by a macro, and it only reads the folder you name, so code from other libraries is left alone.</p>
+<h2 id="thin-templates">Thin templates</h2>
+<p><code>std::vector&lt;T&gt;</code> is written entirely as templates, so the compiler builds a fresh copy of its growth logic for every element type, in every source file that uses it, and in a debug build none of it is optimized. oat puts as little as possible in the template. You do not need to follow every line of this; look at how short the first part is:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="co">// include/oat/array.h, trimmed. The part that depends on T:
+</span>T&amp; <span class="fn">push</span>(<span class="kw">const</span> T&amp; v, <span class="ty">Allocator</span>&amp; a) {
+  <span class="kw">if</span> (len == cap) grow(<span class="kw">static_cast</span>&lt;<span class="ty">u64</span>&gt;(len) + <span class="nu">1</span>, a);
+  T* p = ::<span class="kw">new</span> (<span class="kw">static_cast</span>&lt;<span class="ty">void</span>*&gt;(data + len)) T(v);
+  ++len;
+  <span class="kw">return</span> *p;
+}
+
+<span class="co">// The part that does not: compiled once, into the oat library.
+</span><span class="ty">void</span>* <span class="fn">array_grow</span>(<span class="ty">void</span>* data, <span class="ty">u32</span>* cap, <span class="ty">u64</span> min_cap,
+                 <span class="ty">usize</span> elem_size, <span class="ty">usize</span> align, <span class="ty">Allocator</span>&amp; a);</code></pre></div>
+<p><code>array_grow</code> works on raw bytes and an element size, so one copy serves every <code>Array</code> in the program. It can do that only because elements are plain data that moves with <code>memcpy</code>: the rule from <a href="../../thinking/plain-data/">chapter 3</a> is what pays for this. Hashing and rehashing in <code>Map</code>, and formatting in <code>StrBuf</code>, are built the same way.</p>
+<p><span class="figure"><a href="../../assets/img/guide/thinking-thin-templates.svg"><img src="../../assets/img/guide/thinking-thin-templates.svg" alt="On the left, three Array types each have a small push function, and all three call the single array_grow that lives in the oat library, compiled once with optimization. On the right, three vector types each carry their own full copy of the growth code, compiled again in every file. Below, two bars compare compile time: 324 milliseconds for oat and 3,190 for the equivalent std code." width="960" height="560" loading="lazy"></a><span class="caption">The typed part is a few lines. The work is in one function that is compiled once.</span></span></p>
+<p>Two things follow, and the repository measures both.</p>
+<p><strong>Your code compiles faster.</strong> A file that uses every oat container with 20 element types compiles in 324 ms at <code>-O0</code>, the compiler's setting for no optimization; the equivalent <code>std</code> code takes 3,190 ms.</p>
+<p><strong>Your debug build runs faster.</strong> In a <code>Debug</code> build (<code>-DCMAKE_BUILD_TYPE=Debug</code>) the oat library is compiled with optimization even though your program is not, so the heavy part of every call is fast code. Pushing a million <code>u64</code> in an unoptimized build costs 2.80 ns per element with oat and 21.47 ns with <code>std::vector</code>; inserting into a map, 47.23 ns against 251.71.</p>
+<p>It is not free. In an optimized build <code>std::vector::push_back</code> is inlined completely and wins: 0.32 ns against oat's 0.60. If the innermost loop of a release build is a <code>push</code>, <code>reserve</code> first and write through <code>push_uninitialized</code>, or use a plain C array. <a href="../../benchmarks/">The measurements</a> have every number and how it was taken.</p>
+<h2 id="coming-from-std">Coming from <code>std</code></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You would write</th>
+<th>In oat</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vector&lt;T&gt;</code></td>
+<td><a href="../../core/arrays/"><code>Array&lt;T&gt;</code></a></td>
+<td>Growing calls take an allocator</td>
+</tr>
+<tr>
+<td><code>array&lt;T, N&gt;</code></td>
+<td><code>FixedArray&lt;T, N&gt;</code></td>
+<td>A length and inline storage: never allocates</td>
+</tr>
+<tr>
+<td><code>deque</code>, <code>queue</code></td>
+<td><code>RingBuffer&lt;T&gt;</code></td>
+<td>Capacity fixed when created</td>
+</tr>
+<tr>
+<td><code>bitset</code>, <code>vector&lt;bool&gt;</code></td>
+<td><code>FixedBitSet&lt;N&gt;</code>, <code>BitSet</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>unordered_map</code>, <code>unordered_set</code></td>
+<td><a href="../../core/maps-and-sets/"><code>Map&lt;K, V&gt;</code>, <code>Set&lt;K&gt;</code></a></td>
+<td>No pointer stability; <code>find</code> returns a pointer or <code>nullptr</code></td>
+</tr>
+<tr>
+<td><code>map</code>, <code>set</code> (sorted)</td>
+<td>A sorted <code>Array</code> and <a href="../../core/algorithms/"><code>lower_bound</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td><a href="../../core/strings/"><code>StrBuf</code></a></td>
+<td>Build with <code>append</code> and <code>appendf</code></td>
+</tr>
+<tr>
+<td><code>string_view</code></td>
+<td><code>Str</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>optional</code>, <code>expected</code></td>
+<td><code>Option</code>, <code>Result</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>unique_ptr&lt;T&gt;</code></td>
+<td>A value, or a <code>T*</code> with an explicit <code>free</code></td>
+<td>Ownership is a convention you write down</td>
+</tr>
+<tr>
+<td><code>shared_ptr</code>, <code>weak_ptr</code></td>
+<td><a href="../../core/pools-and-lists/"><code>Handle&lt;T&gt;</code> into a <code>Pool&lt;T&gt;</code></a></td>
+<td>A stale handle resolves to <code>nullptr</code></td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td><code>IntrusiveList&lt;T&gt;</code></td>
+<td>The links live inside the elements</td>
+</tr>
+<tr>
+<td><code>function&lt;void()&gt;</code></td>
+<td>A function pointer and a <code>void* ctx</code></td>
+<td>No capturing lambdas across an API</td>
+</tr>
+<tr>
+<td><code>sort</code>, <code>lower_bound</code></td>
+<td><code>sort</code>, <code>sort_stable</code>, <code>radix_sort</code>, <code>lower_bound</code></td>
+<td>Take a <code>Span</code></td>
+</tr>
+<tr>
+<td><code>cout</code>, <code>format</code>, <code>to_string</code></td>
+<td><code>printf</code>, <code>StrBuf::appendf</code></td>
+<td>The compiler checks the format</td>
+</tr>
+<tr>
+<td><code>stoi</code>, <code>from_chars</code></td>
+<td><code>parse_int</code>, <code>parse_float</code></td>
+<td>Return a <code>Result</code></td>
+</tr>
+<tr>
+<td><code>thread</code>, <code>mutex</code>, <code>condition_variable</code></td>
+<td><a href="../../os/threads-and-jobs/"><code>os::Thread</code>, <code>os::Mutex</code>, <code>os::CondVar</code></a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>filesystem</code>, <code>fstream</code></td>
+<td><a href="../../os/files-and-paths/"><code>os::</code> file and path functions</a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>mt19937</code></td>
+<td><code>Rng</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>throw</code>, <code>try</code>, <code>dynamic_cast</code></td>
+<td><code>Result</code>, <code>OAT_TRY</code>; a tag field and a <code>switch</code></td>
+<td>Exceptions and RTTI are off</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here is the translation at work. This program, again the <code>src/main.cpp</code> of a project of its own, counts the words in a sentence and prints them, most frequent first. The comments name the <code>std</code> type each container replaces:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="kw">struct</span> <span class="ty">Row</span> {
+  <span class="ty">Str</span> word;
+  <span class="ty">u32</span> count;
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <span class="ty">Allocator</span> h = heap();
+  <span class="co">// string_view
+</span>  <span class="ty">Str</span> text = <span class="st">&quot;</span><span class="st">the cat and the hat and the bat</span><span class="st">&quot;</span>;
+
+  <span class="co">// unordered_map&lt;string_view, int&gt;
+</span>  <span class="ty">Map</span>&lt;<span class="ty">Str</span>, <span class="ty">u32</span>&gt; counts;
+  <span class="mc">OAT_DEFER</span>(counts.free(h));
+  <span class="ty">Str</span> word, rest = text;
+  <span class="kw">while</span> (!rest.empty()) {
+    split_once(rest, <span class="st">&#x27;</span><span class="st"> </span><span class="st">&#x27;</span>, &amp;word, &amp;rest);
+    counts.get_or_insert(word, h) += <span class="nu">1</span>;   <span class="co">// counts[word] += 1
+</span>  }
+
+  <span class="co">// vector&lt;Row&gt;
+</span>  <span class="ty">Array</span>&lt;<span class="ty">Row</span>&gt; rows;
+  <span class="mc">OAT_DEFER</span>(rows.free(h));
+  <span class="kw">for</span> (<span class="kw">auto</span>&amp; entry : counts) {
+    rows.push({entry.key, entry.value}, h);
+  }
+
+  sort(rows.span(), [](<span class="kw">const</span> <span class="ty">Row</span>&amp; a, <span class="kw">const</span> <span class="ty">Row</span>&amp; b) {
+    <span class="kw">if</span> (a.count != b.count) <span class="kw">return</span> a.count &gt; b.count;
+    <span class="kw">return</span> a.word &lt; b.word;
+  });
+
+  <span class="kw">for</span> (<span class="kw">const</span> <span class="ty">Row</span>&amp; row : rows) {
+    printf(<span class="st">&quot;</span><span class="st">%-4.*s %u</span><span class="st">\n</span><span class="st">&quot;</span>, <span class="kw">static_cast</span>&lt;<span class="ty">int</span>&gt;(row.word.size()),
+           row.word.data(), row.count);
+  }
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<details>
+<summary>The build file</summary>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">words</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">words</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">words</span> <span class="st">LINT</span> <span class="st">src</span>)
+<span class="kw">target_precompile_headers</span>(<span class="st">words</span> <span class="st">PRIVATE</span> <span class="st">&lt;stdio.h&gt;</span>)</code></pre></div>
+</details>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/words</span>
+the  3
+and  2
+bat  1
+cat  1
+hat  1</code></pre></div>
+<p>Each idea of this guide is on the page. The two growing calls carry <code>h</code>. The two containers are freed where they are declared. The map's keys are views into <code>text</code>, which outlives the map; nothing was copied. The rows are plain data, sorted in place. And a <code>Str</code> is printed with <code>%.*s</code> and its length, because it does not end with a zero byte.</p>
+<h2 id="when-you-need-something-oat-does-not-have">When you need something oat does not have</h2>
+<p>oat is small on purpose. It has no regular expressions, no JSON and no big-number arithmetic, and you will link other libraries for those. Two things to know when you do:</p>
+<ul>
+<li>The lint only reads the folders you give it. Third-party code is not checked.</li>
+<li>The compiler flags that turn off exceptions and RTTI apply to every file of a target that links oat. A library that throws exceptions needs care: <a href="../../shipping/platforms/">the platform notes</a> cover it.</li>
+</ul>
+<h2 id="the-rules-on-one-page">The rules on one page</h2>
+<p>Everything in this guide that is a rule, and what enforces it. The repository's <a href="../../rules/">list of preconditions</a> is the full table, with the test that proves each check.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Enforced by</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calls that grow take an <code>Allocator&amp;</code>, and it must be a variable</td>
+<td>The compiler</td>
+<td><a href="../../thinking/memory-is-an-argument/">1</a></td>
+</tr>
+<tr>
+<td>Free what you allocate, with the same allocator</td>
+<td><code>heap_stats()</code>, ASan</td>
+<td><a href="../../thinking/memory-is-an-argument/">1</a></td>
+</tr>
+<tr>
+<td>An arena is used by one thread and does not move</td>
+<td>A debug assert; you</td>
+<td><a href="../../thinking/arenas/">2</a></td>
+</tr>
+<tr>
+<td>Elements are plain data: no copy constructor, no destructor</td>
+<td><code>static_assert</code></td>
+<td><a href="../../thinking/plain-data/">3</a></td>
+</tr>
+<tr>
+<td>One struct owns a block</td>
+<td>You</td>
+<td><a href="../../thinking/plain-data/">3</a></td>
+</tr>
+<tr>
+<td>No pointer into a container across a growing call</td>
+<td>ASan</td>
+<td><a href="../../thinking/indices-not-pointers/">4</a></td>
+</tr>
+<tr>
+<td>No element pushed into its own container</td>
+<td>A debug assert</td>
+<td><a href="../../thinking/indices-not-pointers/">4</a></td>
+</tr>
+<tr>
+<td>A <code>Result</code> is tested before it is read, and never dropped</td>
+<td><code>[[nodiscard]]</code>; the lint, for <code>.value()</code></td>
+<td><a href="../../thinking/errors-are-values/">5</a></td>
+</tr>
+<tr>
+<td>No exceptions, no RTTI</td>
+<td>Compiler flags</td>
+<td><a href="../../thinking/errors-are-values/">5</a></td>
+</tr>
+<tr>
+<td>No <code>std::</code>, no system includes</td>
+<td>The lint</td>
+<td>This one</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Remember</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Str</code>, <code>Span</code>, <code>Option</code>, <code>Result</code>, <code>Atomic</code></td>
+<td>Standard types under oat's names. Use these names.</td>
+</tr>
+<tr>
+<td><code>u32</code>, <code>i64</code>, <code>f32</code>, <code>usize</code></td>
+<td>The numeric types.</td>
+</tr>
+<tr>
+<td>No <code>std::</code> in your sources</td>
+<td>The lint stops the build, comments included.</td>
+</tr>
+<tr>
+<td>Templates are thin</td>
+<td>The work is compiled once, with optimization, in the library.</td>
+</tr>
+<tr>
+<td>324 ms against 3,190 ms</td>
+<td>What that buys at compile time.</td>
+</tr>
+<tr>
+<td>The table above</td>
+<td>What to use in place of each <code>std</code> type.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../thinking/errors-are-values/"><em>Back</em><strong>Errors are values</strong></a><a class="step next" href="../../core/choosing-a-container/"><em>Next</em><strong>Choosing a container</strong><small>The core library</small></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/235457a2398aea34761144f514d492d753a5abe8/docs/guide/2-thinking/06-oat-names.md">This page on GitHub, as of v0.2.4</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#the-names-oat-keeps">The names oat keeps</a></li><li class="l2"><a href="#why-your-sources-never-say-std">Why your sources never say std::</a></li><li class="l2"><a href="#thin-templates">Thin templates</a></li><li class="l2"><a href="#coming-from-std">Coming from std</a></li><li class="l2"><a href="#when-you-need-something-oat-does-not-have">When you need something oat does not have</a></li><li class="l2"><a href="#the-rules-on-one-page">The rules on one page</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>
