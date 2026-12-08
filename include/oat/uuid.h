@@ -22,7 +22,8 @@ struct Uuid {
 
   constexpr Uuid() = default;
   explicit constexpr Uuid(const u128& v) : value(v) {}
-  // The five groups as they are written: 8, 4, 4, 4 and 12 hex digits.
+  // The five groups as they are written: 8, 4, 4, 4 and 12 hex digits. The
+  // version and variant are whatever those digits say; v4 and v7 set them.
   //   Uuid id{0x01a253c6, 0xf2ee, 0x7ea3, 0xa8f1, 0x25a09ecf5acc};
   constexpr Uuid(u32 a, u16 b, u16 c, u16 d, u64 e)
       : value(u128::from_halves((u64{a} << 32) | (u64{b} << 16) | c, (u64{d} << 48) | e)) {
@@ -35,6 +36,13 @@ struct Uuid {
     u64 high = (unix_ms << 16) | 0x7000 | (rand_a & 0xfff);
     u64 low = (u64{2} << 62) | (rand_b & (~u64{0} >> 2));
     return Uuid{u128::from_halves(high, low)};
+  }
+
+  // A version 4 id: 122 bits of `random`, with the version and variant set.
+  static constexpr Uuid v4(const u128& random) {
+    u64 high = (random.hi & ~u64{0xf000}) | 0x4000;
+    u64 low = (random.lo & (~u64{0} >> 2)) | (u64{2} << 62);
+    return Uuid(u128::from_halves(high, low));
   }
 
   // The 16 bytes in the order they are written and sent.

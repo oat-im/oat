@@ -12,6 +12,8 @@ static_assert(Uuid::v7(1234567, 0, 0).unix_ms() == 1234567);
 static_assert(Uuid{0x0190a5c8, 0x7b1e, 0x7c3a, 0x9d2f, 0x4b6a8c0e1f23} ==
               Uuid::v7(0x0190a5c87b1e, 0xc3a, 0x1d2f4b6a8c0e1f23));
 static_assert(Uuid{0x01a253c6, 0xf2ee, 0x7ea3, 0xa8f1, 0x25a09ecf5accull}.version() == 7);
+static_assert(Uuid::v4(U128_MAX) == Uuid{0xffffffff, 0xffff, 0x4fff, 0xbfff, 0xffffffffffff});
+static_assert(Uuid::v4(u128()) == Uuid{0, 0, 0x4000, 0x8000, 0});
 static_assert(Uuid{}.is_nil() && !Uuid::v7(0, 0, 0).is_nil());
 
 TEST(uuid_text) {
