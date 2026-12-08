@@ -28,6 +28,16 @@ Only the payload that matches `kind` means anything. Reading `msg.mouse` of a ke
 
 ## A program that shows what arrives
 
+The program lists every message it gets, so you can press a key and read what it sent. Its parts:
+
+| Part | What it does |
+| --- | --- |
+| `Model` | The last 64 messages, the number of bytes pasted and where the mouse last clicked. |
+| `update` | Stores the message, then handles it by kind in a `switch`. To quit or repaint it pushes a `Command`, which a later section explains. |
+| `describe` | Turns one message into a line of text. It is long because it names every key; skim it. |
+| `view` | A box with the newest messages, a mark where the mouse clicked, and a status row. |
+| `main` | The loop, with the mouse switched on. After the messages it carries out the commands `update` pushed. |
+
 ```cmake file=tui-input/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
 project(tui-input LANGUAGES CXX)

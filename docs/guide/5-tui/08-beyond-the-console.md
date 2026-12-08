@@ -40,6 +40,18 @@ error: cannot convert '<lambda(void*, oat::Span<const unsigned char>)>' to
 
 Here is the counter from the first chapter, tested by a program that never opens a terminal. It types keys by feeding bytes, and reads the screen by looking at cells.
 
+After the counter's own three parts come the test's helpers:
+
+| Helper | What it does |
+| --- | --- |
+| `Wire`, `to_wire` | The sink: collects the bytes meant for the terminal in an array. |
+| `typed(keys)` | The bytes a terminal would send for some keys. |
+| `row(term, y, ...)` | The text of one row of what the terminal shows. |
+| `frame(...)` | Draws one frame and returns how many bytes it sent. |
+| `pump(input, model)` | Passes every waiting message to `update`. |
+
+`main` then uses them in order, printing a line after each step. The output is below the program, with an explanation of each line.
+
 ```cmake file=tui-headless/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
 project(tui-headless LANGUAGES CXX)

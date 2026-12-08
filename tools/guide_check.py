@@ -40,6 +40,8 @@ one file per chapter that includes every oat header, <stdio.h>, <math.h> and
 Projects: a block with file=<project>/<path>, in any language, is a whole file
 of a project. Project names are shared by all chapters, in path order. A later
 block for the same file replaces it, as a tutorial edits a file as it goes.
+With the word `append` it is added to the end of the file instead, after a
+blank line, so that a chapter can show a file in parts with prose between.
 
   ```cmake file=hello/CMakeLists.txt
   ```cpp file=hello/src/main.cpp
@@ -428,8 +430,10 @@ class Projects:
                 if not name or not path or name in (".", "..") or ".." in parts or "" in parts:
                     ch.fail(b.line, f"file={file}: expected <project>/<path inside it>")
                     continue
-                if self.files.setdefault(name, {}).get(path) != b.text:
-                    self.files[name][path] = b.text
+                files = self.files.setdefault(name, {})
+                text = files.get(path, "") + "\n" + b.text if "append" in b.attrs else b.text
+                if files.get(path) != text:
+                    files[path] = text
                     self.dirty.add(name)
                     changed[name] = b.line
             elif b.lang == "console" and isinstance(b.attrs.get("run"), str) and checked:

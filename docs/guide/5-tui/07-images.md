@@ -30,6 +30,15 @@ Until `ready` is true the caps are the cautious default: no graphics, 256 colour
 
 ## A picture that moves
 
+The program shows a picture of a cup that the arrow keys move and `f` recolours. Its parts:
+
+| Part | What it does |
+| --- | --- |
+| `CUP`, `cup_pixels` | The picture, written as text, and a function that turns it into RGBA bytes. |
+| `Model`, `update` | Where the cup is, in cells, and which flavour. `update` keeps the cup inside the window. |
+| `view` | A status line that says what the terminal can draw, and a pattern of dots. It does not draw the cup. |
+| `main` | Waits for the terminal's answer, hands it the two pictures once, then on every trip tells it where the cup is and which picture to show. The sections after the program explain each call. |
+
 ```cmake file=tui-images/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
 project(tui-images LANGUAGES CXX)

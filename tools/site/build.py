@@ -170,7 +170,7 @@ def render_fence(code, info):
     title = label
     if isinstance(attrs.get("file"), str):
         # file=<project>/<path>: readers see the path inside their project.
-        title = attrs["file"].split("/", 1)[-1]
+        title = attrs["file"].split("/", 1)[-1] + (", continued" if "append" in attrs else "")
         classes.append("file")
     badge = ""
     if "fails" in attrs:
