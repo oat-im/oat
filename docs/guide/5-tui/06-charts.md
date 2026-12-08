@@ -47,6 +47,8 @@ target_precompile_headers(tui-charts PRIVATE <stdio.h> <math.h>)
 
 `<math.h>` is in the list of precompiled headers because the program calls `sinf`.
 
+The program has three parts. `Data` and `make` invent the numbers and have nothing to do with the terminal: skim them. `view` is the part to read: it splits the window into a grid of two by two and calls one chart per cell, and each chart's title is the name of the function that drew it. `main` is the loop, with Tab and `q` handled in place because there is no other state.
+
 ```cpp file=tui-charts/src/main.cpp
 using namespace oat;
 using namespace oat::tui;

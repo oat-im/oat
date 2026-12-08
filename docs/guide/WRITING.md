@@ -36,7 +36,7 @@ The guides sound like the README: plain, exact and short.
 1. `# Title`.
 2. One sentence, under 150 characters, that says what the reader will be able to do. It is shown in every chapter list, so it must stand alone.
 3. A short paragraph: what this is for, and what the chapter assumes.
-4. Sections under `##` headings, one idea each. Lead with the smallest working example; follow with the rule, the mistake and its error message, and when *not* to use the thing.
+4. Sections under `##` headings, one idea each. Lead with the smallest working example; follow with the rule, the mistake and its error message, and when *not* to use the thing. Define a term before the code that uses it. Before a program longer than a screen, say which parts are new and what each does; show a guide's first program in parts.
 5. `## In short`: a table of the five to eight calls or rules to remember.
 6. A rule (`---`) and `Next: [Title](file.md)`. The site drops this line and draws its own navigation; GitHub readers need it.
 
@@ -58,6 +58,7 @@ Links between chapters are relative links to the `.md` file. A link to any other
 | ` ```cpp fails="text" ` | Must fail to compile, and the compiler's output must contain the text. Quote oat's own message, not the compiler's wording. The site labels the block *does not compile*. |
 | ` ```cpp nocheck ` | Not compiled. For pseudo-code only; say why in the prose. |
 | ` ```cpp file=<project>/src/main.cpp ` | A whole file of a project. A later block with the same path replaces it, so a chapter can grow a program step by step. Works for any language (`cmake file=<project>/CMakeLists.txt`). |
+| ` ```cpp file=<project>/src/main.cpp append ` | Added to the end of the file, after a blank line. For showing a first program in parts, each followed by what it does. |
 | ` ```console run=<project> ` | Lines starting `$ ` are run in the project's folder after it is built; the lines under each must be exactly what it prints. A line of `...` matches any number of lines. |
 | ` ```console ` | Shown, not run: output that varies, such as a build log. |
 

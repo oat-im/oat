@@ -10,7 +10,7 @@ using namespace oat::tui;
 
 ## The frame is a grid of cells
 
-A `Buffer` is `w` columns by `h` rows of cells. Column `x` counts from 0 at the left, row `y` from 0 at the top. Each `Cell` holds one character and how it looks: a foreground colour, a background colour and attributes such as bold.
+A frame is one complete picture of the window, and `view` draws it into a `Buffer`. A `Buffer` is `w` columns by `h` rows of cells. Column `x` counts from 0 at the left, row `y` from 0 at the top. Each `Cell` holds one character and how it looks: a foreground colour, a background colour and attributes such as bold.
 
 ```cpp
 Buffer frame = Buffer::create(40, 6, h); // 40 columns, 6 rows, all blank
@@ -23,7 +23,7 @@ A `Rect` names a block of cells: `Rect{x, y, w, h}`. `frame.area()` is the whole
 
 ## A program that draws by hand
 
-The counter from the last chapter, with a title bar, colours and one pearl per cup:
+The counter from the last chapter, with a title bar, colours and one pearl per cup. The build file differs only in the project's name, and `update` and `main` are the loop you have seen. The part to read is `view`: it has one block per technique, each under a comment, and the sections after the program go through them.
 
 ```cmake file=tui-drawing/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)

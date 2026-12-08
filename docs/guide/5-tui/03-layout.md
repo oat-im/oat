@@ -42,7 +42,17 @@ Two more details. A fifth argument puts a gap between neighbours: `split(area, d
 
 ## Put the layout in one function
 
-A real screen is splits inside splits: rows first, then columns inside one of the rows. Put all of it in one function that takes the window size and returns a struct of named rectangles:
+A real screen is splits inside splits: rows first, then columns inside one of the rows. Put all of it in one function that takes the window size and returns a struct of named rectangles.
+
+The program below divides the window into five panes and lets a click or Tab pick one. Its parts:
+
+| Part | What it does |
+| --- | --- |
+| `layout(cols, rows)` | The new part. Three splits, one inside the other, give each pane its `Rect`. |
+| `Model` | The window size, and which pane is picked. |
+| `update` | Stores a new window size, and on a click asks `layout` which pane is under the mouse. |
+| `view` | Asks `layout` for the panes, fills each with a colour and writes its name and size. |
+| `main` | The loop from the first chapter, with the mouse switched on and the starting size copied into the model. |
 
 ```cmake file=tui-layout/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)

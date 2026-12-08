@@ -29,7 +29,14 @@ That last point is the one that differs from most UI libraries. Widgets are call
 
 ## The gallery
 
-The stall's counter grows into something with a menu, a table of the day's sales, a stock gauge and a log:
+The stall's counter grows into something with a menu, a table of the day's sales, a stock gauge and a log. Its parts:
+
+| Part | What it does |
+| --- | --- |
+| `Model` | Which tab and which drink are selected, how far the menu has scrolled, and the sales so far. |
+| `update` | Up and Down move the selection, Enter records a sale, Tab changes the page. It takes an allocator because the log grows. |
+| `view` | Splits the window into rectangles, then calls one `draw_` function per rectangle. Read it top to bottom next to the screenshot. |
+| `main` | The loop from the first chapter. It also frees the two arrays of the model. |
 
 ```cmake file=tui-widgets/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
