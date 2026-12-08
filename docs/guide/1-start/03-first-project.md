@@ -27,7 +27,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)   # the core only; the OS layer comes later
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(hello src/main.cpp)
@@ -41,7 +41,7 @@ Line by line:
 | --- | --- |
 | `cmake_minimum_required`, `project` | Every CMake project starts with these two. `3.29` is the oldest CMake oat accepts. |
 | `set(OAT_BUILD_OS OFF)` | oat is several libraries. This turns off the one that needs SDL3, so there is nothing else to install. [The operating system](../4-os/README.md) shows when to turn it back on. |
-| `FetchContent_...` | Downloads oat at the release `v0.2.4` into the build folder and adds it to this build. |
+| `FetchContent_...` | Downloads oat at the release `v0.2.5` into the build folder and adds it to this build. |
 | `add_executable` | The program is called `hello` and is made from `src/main.cpp`. |
 | `oat_use(hello LINT src)` | Sets `hello` up to use oat. [The next chapter](04-how-the-build-works.md) takes this line apart. |
 | `target_precompile_headers` | Makes `printf` available to the program. Also explained in the next chapter. |

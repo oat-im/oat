@@ -20,7 +20,7 @@ def three_ways():
          "compiled with your program", "by every clean build"),
         ("add_subdirectory", "sky", "third_party/oat", "a folder in your repository",
          "compiled with your program", "by every clean build"),
-        ("find_package", "taro", "~/oat-0.2.4", "installed by cmake --install",
+        ("find_package", "taro", "~/oat-0.2.5", "installed by cmake --install",
          "compiled once, on its own", "your build only links it"),
     ]
     width, gap = 268, 38
