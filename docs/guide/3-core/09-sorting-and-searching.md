@@ -67,7 +67,7 @@ static void show(const char* what, Span<const Book> books) {
 }
 ```
 
-`show` passes each `Str` to `%s` itself, and `print` writes exactly `size()` bytes of it. `%s` with `data()` alone is wrong for a `Str`: [Printing and formatting](05-printing.md) says why.
+`show` passes each `Str` to `%s` itself, and `print` writes exactly `size()` bytes of it. [Printing and formatting](05-printing.md) has the directives.
 
 ### By one field
 

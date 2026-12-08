@@ -41,7 +41,7 @@ Str key = line.substr(0, 5);
 print("[%s]\n", key);   // [title]
 ```
 
-`key.data()` is only a pointer to the first byte, with no length. Given that, a `%s` reads on to the next zero byte and prints `title = Bubble Run`, or runs off the end of a buffer that has no zero byte. [Printing and formatting](05-printing.md) shows it happen, and has the rest of the directives.
+Do not pass `key.data()`: it is a pointer to the first byte with no length, and a `%s` given that reads on to the next zero byte. [Printing and formatting](05-printing.md) has the rest of the directives.
 
 | To hand a `Str` to | Use |
 | --- | --- |
