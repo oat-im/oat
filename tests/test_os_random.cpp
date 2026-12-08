@@ -29,6 +29,9 @@ TEST(os_rng) {
   for (u32 i = 0; i < 1000; ++i) set += static_cast<u32>(std::popcount(rng.next_u64()));
   CHECK(set > 31000 && set < 33000);
 
+  u128 wide = rng.next_u128();
+  CHECK(wide.hi != 0 && wide.lo != 0 && wide != rng.next_u128());
+
   u32 counts[6] = {};
   for (u32 i = 0; i < 60000; ++i) {
     u32 v = rng.range(1, 7);

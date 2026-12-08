@@ -14,6 +14,7 @@
 #pragma once
 
 #include "../base.h"
+#include "../int128.h"
 #include "../uuid.h"
 
 namespace oat::os {
@@ -35,6 +36,7 @@ struct OsRng {
   void fill(Span<u8> out);
   u64 next_u64();
   u32 next_u32() { return static_cast<u32>(next_u64()); }
+  u128 next_u128();
 
   // Uniform in [lo, hi). Requires lo < hi.
   u32 range(u32 lo, u32 hi);

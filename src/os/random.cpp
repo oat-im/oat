@@ -81,6 +81,11 @@ u64 OsRng::next_u64() {
   return v;
 }
 
+u128 OsRng::next_u128() {
+  u64 high = next_u64();
+  return u128::from_halves(high, next_u64());
+}
+
 u32 OsRng::range(u32 lo, u32 hi) {
   OAT_ASSERT(lo < hi);
   u32 span = hi - lo;
