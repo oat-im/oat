@@ -139,6 +139,25 @@ def loop():
     return f
 
 
+def one_way():
+    f = Figure("tui-one-way", 960, 400, "State kept in the program and again in a widget can disagree; "
+               "a frame drawn from one model cannot")
+    w, h, top, low = 380, 76, 96, 236
+    for x, title, a, b, colour, between, under in (
+            (40, "State in two places", ("your data", "cups: 4"), ("a label on screen", 'text: "3"'), "peach",
+             "copied by a handler", "One handler did not copy it. The screen is wrong."),
+            (540, "State in the model", ("Model", "cups: 4"), ("the frame", "Cups sold: 4"), "matcha",
+             "view(model, frame)", "Drawn from the model every frame.")):
+        f.add(f.text(x, 54, title, 24, weight=700))
+        f.add(f.box(x, top, w, h, a[0], "matcha", sub=a[1], size=18))
+        f.add(f.box(x, low, w, h, b[0], colour, sub=b[1], size=18))
+        ok = colour == "matcha"
+        f.add(f.arrow(x + 80, top + h + 8, x + 80, low - 4, "ink" if ok else "peach", dashed=not ok, flow=ok))
+        f.add(f.text(x + 100, (top + h + low) / 2 + 6, between, 17, "ink", "mono" if ok else "sans"))
+        f.add(f.text(x, low + h + 44, under, 18, "ink"))
+    return f
+
+
 def cells():
     f = Figure("tui-cells", 960, 300, "A row of cells: narrow characters take one cell, a wide character takes "
                "two, the second of which is an empty cell of width 0")
@@ -319,7 +338,7 @@ def pieces():
     return f
 
 
-FIGURES = {"tui-loop": loop, "tui-cells": cells, "tui-diff": diff, "tui-constraints": constraints,
+FIGURES = {"tui-loop": loop, "tui-one-way": one_way, "tui-cells": cells, "tui-diff": diff, "tui-constraints": constraints,
            "tui-bytes": bytes_to_messages, "tui-halfblock": halfblock, "tui-pieces": pieces}
 SHOTS = {"tui-counter": shot_counter, "tui-drawing": shot_drawing, "tui-layout": shot_layout,
          "tui-layout-sizes": shot_layout_sizes,

@@ -2,7 +2,7 @@
 
 Divide the window into rectangles with constraints, share one layout function between drawing and mouse clicks, and survive a resize.
 
-The last chapter drew at fixed coordinates, which works until the window is a different size from the one you tested in. This chapter replaces the numbers with rules. It assumes [Cells, colours and text](02-drawing.md).
+The last chapter drew at fixed coordinates, which works until the window is a different size from the one you tested in. This chapter replaces the numbers with rules. It assumes [Cells, colours and text](03-drawing.md).
 
 <!-- prelude
 using namespace oat::tui;
@@ -42,17 +42,7 @@ Two more details. A fifth argument puts a gap between neighbours: `split(area, d
 
 ## Put the layout in one function
 
-A real screen is splits inside splits: rows first, then columns inside one of the rows. Put all of it in one function that takes the window size and returns a struct of named rectangles.
-
-The program below divides the window into five panes and lets a click or Tab pick one. Its parts:
-
-| Part | What it does |
-| --- | --- |
-| `layout(cols, rows)` | The new part. Three splits, one inside the other, give each pane its `Rect`. |
-| `Model` | The window size, and which pane is picked. |
-| `update` | Stores a new window size, and on a click asks `layout` which pane is under the mouse. |
-| `view` | Asks `layout` for the panes, fills each with a colour and writes its name and size. |
-| `main` | The loop from the first chapter, with the mouse switched on and the starting size copied into the model. |
+A real screen is splits inside splits: rows first, then columns inside one of the rows. Put all of it in one function that takes the window size and returns a struct of named rectangles. The program below divides the window into five panes that way, and lets a click or Tab pick one.
 
 ```cmake file=tui-layout/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -71,6 +61,8 @@ oat_use(tui-layout tui LINT src)
 target_precompile_headers(tui-layout PRIVATE <stdio.h>)
 ```
 
+`src/main.cpp` is the five blocks that follow, in order. First the smallest window the program draws in, and a name for each pane:
+
 ```cpp file=tui-layout/src/main.cpp
 using namespace oat;
 using namespace oat::tui;
@@ -79,7 +71,11 @@ inline constexpr u16 MIN_COLS = 40;
 inline constexpr u16 MIN_ROWS = 10;
 
 enum Pane : u8 { Header, Menu, Orders, Sales, Status, PANES };
+```
 
+`layout` is the new part. It splits the window into three bands from top to bottom, the middle band into a menu and a right side, and the right side into orders and sales. The result is one `Rect` per pane:
+
+```cpp file=tui-layout/src/main.cpp append
 // Where everything goes for a window size. view draws with it and update
 // asks it which pane a click landed in, so the two cannot disagree.
 struct Layout {
@@ -114,7 +110,11 @@ Layout layout(u16 cols, u16 rows) {
   l.pane[Sales] = right[1];
   return l;
 }
+```
 
+The model holds the window size and which pane is picked. `update` stores a new size when a `Resize` message arrives, and on a mouse press asks `layout` which pane is under the pointer:
+
+```cpp file=tui-layout/src/main.cpp append
 struct Model {
   u16 cols = 80;
   u16 rows = 24;
@@ -138,7 +138,11 @@ void update(Model& m, const Msg& msg) {
       if (l.pane[i].contains(msg.mouse.x, msg.mouse.y)) m.picked = i;
   }
 }
+```
 
+`view` asks `layout` for the same rectangles, fills each with a colour and writes its name and size. In a window that is too small it writes one line instead:
+
+```cpp file=tui-layout/src/main.cpp append
 void view(const Model& m, Buffer& frame) {
   static constexpr Str NAMES[PANES] = {"header", "menu", "orders", "sales",
                                        "status"};
@@ -167,7 +171,11 @@ void view(const Model& m, Buffer& frame) {
                       Style{.fg = COLORS[i], .bg = s.fg, .attrs = attr::Bold});
   }
 }
+```
 
+`main` is the loop from the first chapter, with the mouse switched on and the starting size copied into the model:
+
+```cpp file=tui-layout/src/main.cpp append
 int main() {
   Allocator h = heap();
   Application app;
@@ -194,7 +202,7 @@ Both `view` and `update` call `layout`. `view` asks where to draw each pane. `up
 
 `layout` costs a few dozen integer operations, so calling it for every frame and every click is fine. There is nothing to cache and nothing to invalidate.
 
-The mouse needs `{.mouse = true}` in the call to `open`; [Keys, mouse and messages](05-input.md) covers it. Tab picks the next pane for those without one.
+The mouse needs `{.mouse = true}` in the call to `open`; [Keys, mouse and messages](06-input.md) covers it. Tab picks the next pane for those without one.
 
 ## When the window changes size
 
@@ -251,4 +259,4 @@ The other mistakes are quieter:
 
 ---
 
-Next: [Widgets](04-widgets.md)
+Next: [Widgets](05-widgets.md)

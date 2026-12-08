@@ -2,7 +2,7 @@
 
 Turn arrays of numbers into bar charts, line charts, histograms, heatmaps and more, and pick the right chart for the data you have.
 
-Charts are widgets for numbers, called the same way: fill in a struct, call `draw_`. They share a few conventions, and one program shows them all. The chapter assumes [Widgets](04-widgets.md).
+Charts are widgets for numbers, called the same way: fill in a struct, call `draw_`. They share a few conventions, and one program shows them all. The chapter assumes [Widgets](05-widgets.md).
 
 <!-- prelude
 using namespace oat::tui;
@@ -47,7 +47,7 @@ target_precompile_headers(tui-charts PRIVATE <stdio.h> <math.h>)
 
 `<math.h>` is in the list of precompiled headers because the program calls `sinf`.
 
-The program has three parts. `Data` and `make` invent the numbers and have nothing to do with the terminal: skim them. `view` is the part to read: it splits the window into a grid of two by two and calls one chart per cell, and each chart's title is the name of the function that drew it. `main` is the loop, with Tab and `q` handled in place because there is no other state.
+`src/main.cpp` is the five blocks that follow, in order. First the colours:
 
 ```cpp file=tui-charts/src/main.cpp
 using namespace oat;
@@ -59,7 +59,11 @@ static constexpr Color PEACH = Color::rgb(255, 95, 102);
 static constexpr Color HONEY = Color::rgb(255, 166, 48);
 static constexpr Color SKY = Color::rgb(69, 212, 240);
 static constexpr Color GREY = Color::indexed(244);
+```
 
+All the numbers the charts show are in one struct:
+
+```cpp file=tui-charts/src/main.cpp append
 // Numbers to draw, made up once at the start.
 struct Data {
   f32 week[7];    // cups sold on each weekday
@@ -73,7 +77,11 @@ struct Data {
   f32 waits[400];   // minutes each customer waited
   Candle price[32]; // the price of tea, day by day
 };
+```
 
+`make` invents the numbers. It has nothing to do with the terminal. Skim it:
+
+```cpp file=tui-charts/src/main.cpp append
 static void make(Data& d) {
   Rng rng = Rng::seeded(7);
   static constexpr f32 WEEK[7] = {31, 28, 35, 42, 58, 77, 64};
@@ -112,7 +120,11 @@ static void make(Data& d) {
                         min(open, p) - rng.next_f32(), p};
   }
 }
+```
 
+`panel` draws a titled box and returns the rectangle inside it. `view` splits the window into a grid of two by two and draws one chart per cell. Each chart's title is the name of the function that drew it:
+
+```cpp file=tui-charts/src/main.cpp append
 static Rect panel(Buffer& frame, Rect cell, Str title) {
   return draw_block(frame, cell,
                     BlockData{.title = title, .border_style = Style{.fg = GREY}});
@@ -176,7 +188,11 @@ void view(const Data& d, u32 page, Buffer& frame) {
              EyeData{.samples = d.signal, .period = 16, .range = {-1.2f, 1.2f}});
   }
 }
+```
 
+`main` is the loop. It handles Tab and `q` in place, because the page number is the only state:
+
+```cpp file=tui-charts/src/main.cpp append
 int main() {
   Allocator h = heap();
   Data data;
@@ -233,7 +249,7 @@ int main() {
 | A few named amounts to compare | `draw_bar_chart` |
 | A value that changes over time, or one value against another | `draw_chart`, `Plot::Line` |
 | Separate measurements, not a continuous quantity | `draw_chart`, `Plot::Dots` |
-| A trend that fits in one row of a table or a status line | `draw_sparkline` from [Widgets](04-widgets.md) |
+| A trend that fits in one row of a table or a status line | `draw_sparkline` from [Widgets](05-widgets.md) |
 | Thousands of samples of a signal | `draw_waveform` |
 | How often each value occurs | `draw_histogram` |
 | A value for every point of a grid, or of time and frequency | `draw_heatmap` |
@@ -284,4 +300,4 @@ When exact figures matter, a table of seven values is clearer than seven bars. U
 
 ---
 
-Next: [Images and what the terminal can draw](07-images.md)
+Next: [Images and what the terminal can draw](08-images.md)

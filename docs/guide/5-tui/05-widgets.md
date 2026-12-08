@@ -2,7 +2,7 @@
 
 Draw boxes, lists, tables, tabs, gauges, logs and sparklines from plain structs, and keep selection and scrolling in your model.
 
-Each widget in `oat::tui` is a `draw_` function: you fill in a struct that says what to show, and call it with the frame and a rectangle. This chapter covers the ones that come with the library. It assumes [Layout](03-layout.md).
+Each widget in `oat::tui` is a `draw_` function: you fill in a struct that says what to show, and call it with the frame and a rectangle. This chapter covers the ones that come with the library. It assumes [Layout](04-layout.md).
 
 <!-- prelude
 using namespace oat::tui;
@@ -29,14 +29,7 @@ That last point is the one that differs from most UI libraries. Widgets are call
 
 ## The gallery
 
-The stall's counter grows into something with a menu, a table of the day's sales, a stock gauge and a log. Its parts:
-
-| Part | What it does |
-| --- | --- |
-| `Model` | Which tab and which drink are selected, how far the menu has scrolled, and the sales so far. |
-| `update` | Up and Down move the selection, Enter records a sale, Tab changes the page. It takes an allocator because the log grows. |
-| `view` | Splits the window into rectangles, then calls one `draw_` function per rectangle. Read it top to bottom next to the screenshot. |
-| `main` | The loop from the first chapter. It also frees the two arrays of the model. |
+The stall's counter grows into something with a menu, a table of the day's sales, a stock gauge and a log:
 
 ```cmake file=tui-widgets/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -54,6 +47,8 @@ add_executable(tui-widgets src/main.cpp)
 oat_use(tui-widgets tui LINT src)
 target_precompile_headers(tui-widgets PRIVATE <stdio.h>)
 ```
+
+`src/main.cpp` is the five blocks that follow, in order. First the menu, which is constant data:
 
 ```cpp file=tui-widgets/src/main.cpp
 using namespace oat;
@@ -74,7 +69,11 @@ static constexpr Str TABS[] = {"Counter", "About"};
 static constexpr Color TEAL = Color::rgb(11, 111, 140);
 static constexpr Color WHITE = Color::rgb(232, 237, 241);
 static constexpr Color TARO = Color::rgb(165, 139, 255);
+```
 
+The model holds which tab and which drink are selected, how far the menu has scrolled, and what was sold:
+
+```cpp file=tui-widgets/src/main.cpp append
 struct Model {
   u32 tab = 0;
   u32 selected = 0; // which drink
@@ -85,7 +84,11 @@ struct Model {
   Array<u32> used;    // portions each sale took, oldest first
   bool quit = false;
 };
+```
 
+`update` moves the selection with Up and Down, records a sale on Enter and changes the page on Tab. It takes an allocator because a sale adds to two arrays:
+
+```cpp file=tui-widgets/src/main.cpp append
 void update(Model& m, const Msg& msg, Allocator& a) {
   if (msg.kind != MsgKind::Key) return;
   const KeyMsg& k = msg.key;
@@ -102,7 +105,11 @@ void update(Model& m, const Msg& msg, Allocator& a) {
     m.used.push(PEARLS[m.selected], a);
   }
 }
+```
 
+`view` splits the window into rectangles, then calls one `draw_` function per rectangle. Read it next to the screenshot below. The section after the screenshot describes each widget:
+
+```cpp file=tui-widgets/src/main.cpp append
 void view(const Model& m, Buffer& frame) {
   Style on{.fg = WHITE, .bg = TEAL, .attrs = attr::Bold};
   const Constraint down[] = {Constraint::fixed(1), Constraint::fill(),
@@ -181,7 +188,11 @@ void view(const Model& m, Buffer& frame) {
                                .max = 4,
                                .style = Style{.fg = TARO}});
 }
+```
 
+`main` is the loop from the first chapter. It also frees the model's two arrays:
+
+```cpp file=tui-widgets/src/main.cpp append
 int main() {
   Allocator h = heap();
   Application app;
@@ -212,7 +223,7 @@ int main() {
 
 **`draw_list`** draws one item per row. `selected` is an `Option<u32>`: an index, or nothing. The selected row is drawn in `selected_style` with `highlight` in front of it, and the others are indented to match.
 
-**`draw_table`** draws rows of cells in columns. `widths` are [constraints](03-layout.md), one per column. `cells` is one flat array, row after row, so a table with three columns takes cells 0 to 2 as its first row. `header` is optional.
+**`draw_table`** draws rows of cells in columns. `widths` are [constraints](04-layout.md), one per column. `cells` is one flat array, row after row, so a table with three columns takes cells 0 to 2 as its first row. `header` is optional.
 
 **`draw_tabs`** draws titles in a row with a divider between them. `tab_at(area, tabs, x, y)` answers which tab a mouse click hit, from the same data.
 
@@ -296,7 +307,7 @@ The widgets in [`src/tui/widgets.cpp`](../../../src/tui/widgets.cpp) are written
 
 ## When not to use them
 
-A widget draws one thing in one rectangle. It does not take input: there is no "text field" that reads keys, because keys go to `update`. For a form, keep the text in the model, change it in `update`, and draw it with `put`. And numbers that should become a picture belong to [Charts](06-charts.md), not to a table.
+A widget draws one thing in one rectangle. It does not take input: there is no "text field" that reads keys, because keys go to `update`. For a form, keep the text in the model, change it in `update`, and draw it with `put`. And numbers that should become a picture belong to [Charts](07-charts.md), not to a table.
 
 ## In short
 
@@ -312,4 +323,4 @@ A widget draws one thing in one rectangle. It does not take input: there is no "
 
 ---
 
-Next: [Keys, mouse and messages](05-input.md)
+Next: [Keys, mouse and messages](06-input.md)

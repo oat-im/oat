@@ -247,7 +247,7 @@ for (u32 i = 0; i < word.size();) {
 
 Bytes that are not valid UTF-8 decode as U+FFFD, the replacement character, one byte at a time, so the loop always ends. `utf8_encode(code_point, out)` goes the other way: it writes one to four bytes into a `char[4]` and returns how many, or 0 for a number that is not a Unicode scalar value: a surrogate, or anything above U+10FFFF.
 
-What a user thinks of as one character can still be several code points, and how wide it draws is another question again. [The terminal guide](../5-tui/02-drawing.md) deals with width.
+What a user thinks of as one character can still be several code points, and how wide it draws is another question again. [The terminal guide](../5-tui/03-drawing.md) deals with width.
 
 ## When not to use these
 

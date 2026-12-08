@@ -28,15 +28,7 @@ Only the payload that matches `kind` means anything. Reading `msg.mouse` of a ke
 
 ## A program that shows what arrives
 
-The program lists every message it gets, so you can press a key and read what it sent. Its parts:
-
-| Part | What it does |
-| --- | --- |
-| `Model` | The last 64 messages, the number of bytes pasted and where the mouse last clicked. |
-| `update` | Stores the message, then handles it by kind in a `switch`. To quit or repaint it pushes a `Command`, which a later section explains. |
-| `describe` | Turns one message into a line of text. It is long because it names every key; skim it. |
-| `view` | A box with the newest messages, a mark where the mouse clicked, and a status row. |
-| `main` | The loop, with the mouse switched on. After the messages it carries out the commands `update` pushed. |
+The program lists every message it gets, so you can press a key and read what it sent.
 
 ```cmake file=tui-input/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -55,6 +47,8 @@ oat_use(tui-input tui LINT src)
 target_precompile_headers(tui-input PRIVATE <stdio.h>)
 ```
 
+`src/main.cpp` is the six blocks that follow, in order. First two lists of names: what `update` can ask the loop to do, which a later section explains, and the messages the loop makes itself:
+
 ```cpp file=tui-input/src/main.cpp
 using namespace oat;
 using namespace oat::tui;
@@ -64,7 +58,11 @@ enum class Command : u8 { Quit, Redraw };
 
 // Messages the loop makes up itself.
 enum UserMsgId : u32 { READY = 1 };
+```
 
+The model holds the last 64 messages, the number of bytes pasted and where the mouse last clicked:
+
+```cpp file=tui-input/src/main.cpp append
 struct Model {
   RingBuffer<Msg> seen; // the last messages, oldest first
   u32 pasted = 0;       // bytes pasted so far
@@ -72,7 +70,11 @@ struct Model {
   u16 click_x = 0;
   u16 click_y = 0;
 };
+```
 
+`update` stores the message, then handles it by kind in a `switch`. To quit or repaint it pushes a `Command`:
+
+```cpp file=tui-input/src/main.cpp append
 void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a) {
   m.seen.push_back_overwrite(msg);
   switch (msg.kind) {
@@ -97,7 +99,11 @@ void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a) {
   default: break;
   }
 }
+```
 
+`describe` turns one message into a line of text. It is long because it names every key. Skim it:
+
+```cpp file=tui-input/src/main.cpp append
 // One message as a line of text.
 static Str describe(const Msg& msg, char* out, usize size) {
   static constexpr const char* KEYS[] = {
@@ -139,7 +145,11 @@ static Str describe(const Msg& msg, char* out, usize size) {
   }
   return Str(out, static_cast<usize>(n));
 }
+```
 
+`view` draws a box with the newest messages, a mark where the mouse clicked and a status row:
+
+```cpp file=tui-input/src/main.cpp append
 void view(const Model& m, Buffer& frame) {
   const Constraint down[] = {Constraint::fill(), Constraint::fixed(1)};
   Rect band[2];
@@ -165,7 +175,11 @@ void view(const Model& m, Buffer& frame) {
   frame.put(0, band[1].y, Str(status, static_cast<usize>(n)),
             Style{.attrs = attr::Dim});
 }
+```
 
+`main` is the loop, with the mouse switched on. After the messages it carries out the commands that `update` pushed:
+
+```cpp file=tui-input/src/main.cpp append
 int main() {
   Allocator h = heap();
   Application app;
@@ -240,7 +254,7 @@ The last row of the figure is why Esc is slow. The byte for Esc also starts ever
 
 Mouse messages arrive only if you ask for them: `app.open({.mouse = true}, h)`. A `MouseMsg` has a `kind` (`Press`, `Release`, `Motion`, `WheelUp`, `WheelDown`), a `button`, `mods`, and the cell `x`, `y` under the pointer, counted from 0 like everything else. `Motion` is reported while a button is held, so a drag is a `Press`, some `Motion` and a `Release`.
 
-To find out what was clicked, ask the layout, as [the layout chapter](03-layout.md) did:
+To find out what was clicked, ask the layout, as [the layout chapter](04-layout.md) did:
 
 ```cpp decl
 struct Panes {
@@ -320,4 +334,4 @@ A program with one side effect does not need a command list. The earlier chapter
 
 ---
 
-Next: [Charts](06-charts.md)
+Next: [Charts](07-charts.md)

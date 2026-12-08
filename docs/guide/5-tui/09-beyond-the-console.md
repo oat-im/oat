@@ -40,18 +40,6 @@ error: cannot convert '<lambda(void*, oat::Span<const unsigned char>)>' to
 
 Here is the counter from the first chapter, tested by a program that never opens a terminal. It types keys by feeding bytes, and reads the screen by looking at cells.
 
-After the counter's own three parts come the test's helpers:
-
-| Helper | What it does |
-| --- | --- |
-| `Wire`, `to_wire` | The sink: collects the bytes meant for the terminal in an array. |
-| `typed(keys)` | The bytes a terminal would send for some keys. |
-| `row(term, y, ...)` | The text of one row of what the terminal shows. |
-| `frame(...)` | Draws one frame and returns how many bytes it sent. |
-| `pump(input, model)` | Passes every waiting message to `update`. |
-
-`main` then uses them in order, printing a line after each step. The output is below the program, with an explanation of each line.
-
 ```cmake file=tui-headless/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
 project(tui-headless LANGUAGES CXX)
@@ -68,6 +56,8 @@ add_executable(tui-headless src/main.cpp)
 oat_use(tui-headless tui LINT src)
 target_precompile_headers(tui-headless PRIVATE <stdio.h> <string.h>)
 ```
+
+`src/main.cpp` is the three blocks that follow, in order. First the counter from the first chapter, unchanged:
 
 ```cpp file=tui-headless/src/main.cpp
 using namespace oat;
@@ -107,7 +97,19 @@ void view(const Model& m, Buffer& frame) {
   frame.put(2, 7, "+ / -  count     space  pour     q  quit",
             Style{.attrs = attr::Dim});
 }
+```
 
+Then the test's helpers:
+
+| Helper | What it does |
+| --- | --- |
+| `Wire`, `to_wire` | The sink: collects the bytes meant for the terminal in an array. |
+| `typed(keys)` | The bytes a terminal would send for some keys. |
+| `row(term, y, ...)` | The text of one row of what the terminal shows. |
+| `frame(...)` | Draws one frame and returns how many bytes it sent. |
+| `pump(input, model)` | Passes every waiting message to `update`. |
+
+```cpp file=tui-headless/src/main.cpp append
 // Where the bytes for the terminal go. Here: into an array, to be looked at.
 struct Wire {
   Array<u8> bytes;
@@ -143,7 +145,11 @@ static void pump(Input& input, Model& model) {
   Msg msg;
   while (input.next(msg)) update(model, msg);
 }
+```
 
+`main` uses them in order and prints a line after each step. The output is below the program, with an explanation of each line:
+
+```cpp file=tui-headless/src/main.cpp append
 int main() {
   Allocator h = heap();
   Wire wire{.a = &h};
@@ -226,7 +232,7 @@ Read the output from the top:
 - **The first three numbers of bytes** come from the diffing renderer. The first frame paints all 640 cells. The second sends one changed digit, with the cursor move that reaches it and its bold switched on and off. The third sends only the markers that begin and end every frame.
 - **`term.front`** is the buffer that holds what the terminal shows after `end_frame`. A test asserts on its cells: their text with `at(x, y).str()`, their colours with `at(x, y).fg`.
 - **The line about ticks** is `update` called with messages the test made up: a space to start pouring, then two ticks. No timer ran and no time passed.
-- **The Esc lines** show the wait from [the input chapter](05-input.md), with the test's own clock. The byte is held, `has_pending()` says so, and `flush` 60 milliseconds later releases it as a key. Because time is an argument, the test does not sleep.
+- **The Esc lines** show the wait from [the input chapter](06-input.md), with the test's own clock. The byte is held, `has_pending()` says so, and `flush` 60 milliseconds later releases it as a key. Because time is an argument, the test does not sleep.
 - **The last two lines** are detection. `Detect::begin` writes its questions to the sink. The test answers as a terminal with Sixel would, and `on_msg` takes the replies. It returns `false` for any message that is not a reply, which then goes to `update` as usual.
 
 ## The rule of `feed` and `next`
