@@ -2,7 +2,7 @@
 
 Show pixel images in the terminal, move and swap them, and write a program that still works where the terminal has no graphics at all.
 
-Some terminals can draw real pixels, most cannot, and a program does not know which it has until it asks. `oat::tui` asks for you and, from the answer, draws an image with Kitty graphics, Sixel or half blocks. This chapter assumes [Cells, colours and text](02-drawing.md).
+Some terminals can draw real pixels, most cannot, and a program does not know which it has until it asks. `oat::tui` asks for you and, from the answer, draws an image with Kitty graphics, Sixel or half blocks. This chapter assumes [Cells, colours and text](03-drawing.md).
 
 <!-- prelude
 using namespace oat::tui;
@@ -30,14 +30,7 @@ Until `ready` is true the caps are the cautious default: no graphics, 256 colour
 
 ## A picture that moves
 
-The program shows a picture of a cup that the arrow keys move and `f` recolours. Its parts:
-
-| Part | What it does |
-| --- | --- |
-| `CUP`, `cup_pixels` | The picture, written as text, and a function that turns it into RGBA bytes. |
-| `Model`, `update` | Where the cup is, in cells, and which flavour. `update` keeps the cup inside the window. |
-| `view` | A status line that says what the terminal can draw, and a pattern of dots. It does not draw the cup. |
-| `main` | Waits for the terminal's answer, hands it the two pictures once, then on every trip tells it where the cup is and which picture to show. The sections after the program explain each call. |
+The program shows a picture of a cup that the arrow keys move and `f` recolours:
 
 ```cmake file=tui-images/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -55,6 +48,8 @@ add_executable(tui-images src/main.cpp)
 oat_use(tui-images tui LINT src)
 target_precompile_headers(tui-images PRIVATE <stdio.h>)
 ```
+
+`src/main.cpp` is the five blocks that follow, in order. First the picture, written as text with one character per pixel:
 
 ```cpp file=tui-images/src/main.cpp
 using namespace oat;
@@ -83,7 +78,11 @@ static constexpr const char* CUP[PX] = {
     "....cccccccc....",
     "................",
 };
+```
 
+`cup_pixels` turns the text into the bytes an image is made of: red, green, blue and alpha for each pixel:
+
+```cpp file=tui-images/src/main.cpp append
 // The picture as RGBA bytes, with the tea in the colour given.
 static void cup_pixels(Color tea, u8 out[PX * PX * 4]) {
   for (u32 i = 0; i < PX * PX; ++i) {
@@ -103,7 +102,11 @@ static void cup_pixels(Color tea, u8 out[PX * PX * 4]) {
     px[3] = c.kind == ColorKind::Rgb ? 255 : 0; // alpha: opaque or transparent
   }
 }
+```
 
+The model holds where the cup is, in cells, and which flavour it has. `update` moves it and keeps it inside the window:
+
+```cpp file=tui-images/src/main.cpp append
 struct Model {
   u16 cols = 80;
   u16 rows = 24;
@@ -131,7 +134,11 @@ void update(Model& m, const Msg& msg) {
   if (m.cols >= CUP_COLS) m.x = min<u16>(m.x, m.cols - CUP_COLS);
   if (m.rows >= CUP_ROWS + 2) m.y = clamp<u16>(m.y, 1, m.rows - CUP_ROWS - 1);
 }
+```
 
+`view` draws a status line that says what the terminal can draw, and a pattern of dots. It does not draw the cup:
+
+```cpp file=tui-images/src/main.cpp append
 // caps: what the terminal can draw. A fact about it, not part of the model.
 void view(const Model& m, const Caps& caps, Buffer& frame) {
   static constexpr const char* MODES[] = {"half blocks", "Sixel",
@@ -151,7 +158,11 @@ void view(const Model& m, const Caps& caps, Buffer& frame) {
   frame.put(1, static_cast<u16>(frame.h - 1), "arrows move   f flavour   q quit",
             Style{.attrs = attr::Dim});
 }
+```
 
+`main` waits for the terminal's answer, hands it the two pictures once, then on every trip tells it where the cup is and which picture to show. The sections after the screenshot explain each call:
+
+```cpp file=tui-images/src/main.cpp append
 int main() {
   Allocator h = heap();
   Application app;
@@ -277,4 +288,4 @@ For anything that is text, a border or a chart, use cells: they work everywhere,
 
 ---
 
-Next: [Other terminals: tests, sockets and sinks](08-beyond-the-console.md)
+Next: [Other terminals: tests, sockets and sinks](09-beyond-the-console.md)

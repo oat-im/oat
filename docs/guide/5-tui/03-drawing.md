@@ -23,7 +23,7 @@ A `Rect` names a block of cells: `Rect{x, y, w, h}`. `frame.area()` is the whole
 
 ## A program that draws by hand
 
-The counter from the last chapter, with a title bar, colours and one pearl per cup. The build file differs only in the project's name, and `update` and `main` are the loop you have seen. The part to read is `view`: it has one block per technique, each under a comment, and the sections after the program go through them.
+The counter from the first chapter, with a title bar, colours and one pearl per cup. The build file differs only in the project's name:
 
 ```cmake file=tui-drawing/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -41,6 +41,8 @@ add_executable(tui-drawing src/main.cpp)
 oat_use(tui-drawing tui LINT src)
 target_precompile_headers(tui-drawing PRIVATE <stdio.h>)
 ```
+
+`src/main.cpp` is the three blocks that follow, in order. First the colours the program uses, the model and `update`, none of which is new:
 
 ```cpp file=tui-drawing/src/main.cpp
 using namespace oat;
@@ -62,7 +64,11 @@ void update(Model& m, const Msg& msg) {
   if (msg.key.codepoint == '+' && m.cups < 30) ++m.cups;
   if (msg.key.codepoint == '-' && m.cups > 0) --m.cups;
 }
+```
 
+`view` is the part to read. It draws seven things, each under a comment. The sections after the screenshot explain the calls it makes:
+
+```cpp file=tui-drawing/src/main.cpp append
 void view(const Model& m, Buffer& frame) {
   // A title bar: fill a row with a background, then write on it.
   Style bar{.fg = WHITE, .bg = TEAL, .attrs = attr::Bold};
@@ -112,7 +118,11 @@ void view(const Model& m, Buffer& frame) {
   // set_style changes the look of cells and keeps their text.
   frame.set_style(Rect{2, 11, 6, 1}, Style{.fg = WHITE, .bg = TEAL});
 }
+```
 
+`main` is the loop from the first chapter, without ticks:
+
+```cpp file=tui-drawing/src/main.cpp append
 int main() {
   Allocator h = heap();
   Application app;
@@ -204,11 +214,11 @@ The program writes its pearl as `"\xe2\x97\x8f"`, the three bytes of `●` in UT
 
 ![Two grids of cells, the last frame and the new one, that differ in one cell. Only that cell, with a cursor move in front of it, is sent to the terminal.](../../images/guide/tui-diff.svg "The renderer compares what `view` drew with what the terminal already shows.")
 
-The test in [the last chapter](08-beyond-the-console.md) measures it on a 64 by 10 window: the first frame takes several hundred bytes, a frame in which one digit changed a few dozen, and a frame in which nothing changed fewer still. So `view` can redraw the whole screen every frame, and a program over a slow connection sends only what changed.
+The test in [the last chapter](09-beyond-the-console.md) measures it on a 64 by 10 window: the first frame takes several hundred bytes, a frame in which one digit changed a few dozen, and a frame in which nothing changed fewer still. So `view` can redraw the whole screen every frame, and a program over a slow connection sends only what changed.
 
 ## When to draw by hand
 
-`put` and `fill` are right for a status line, a title, a game board: anything that is a few marks at known places. They are the wrong tool for two jobs. Working out where things go when the window changes size is [Layout](03-layout.md), and boxes, lists and tables are already written in [Widgets](04-widgets.md).
+`put` and `fill` are right for a status line, a title, a game board: anything that is a few marks at known places. They are the wrong tool for two jobs. Working out where things go when the window changes size is [Layout](04-layout.md), and boxes, lists and tables are already written in [Widgets](05-widgets.md).
 
 ## In short
 
@@ -224,4 +234,4 @@ The test in [the last chapter](08-beyond-the-console.md) measures it on a 64 by 
 
 ---
 
-Next: [Layout](03-layout.md)
+Next: [Layout](04-layout.md)

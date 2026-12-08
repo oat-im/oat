@@ -38,13 +38,7 @@ You do not draw to the terminal directly. The library hands you a `Buffer`, a gr
 | **`update`** | A function that takes the model and one message, and changes the model. | It never draws. |
 | **`view`** | A function that takes the model and a `Buffer`, and draws one frame. | It never changes the model. |
 
-These are ordinary functions that you write and that your own loop calls. The library has no base class to derive from and no callbacks to register. The names come from [Bubble Tea](https://github.com/charmbracelet/bubbletea), a Go library with the same convention.
-
-Why keep the three apart:
-
-- The screen cannot get out of step with the data, because every frame is drawn from the model and from nothing else.
-- `update` can be called from a test with a made-up message, and `view` can draw into a buffer that no terminal ever sees. [The last chapter](08-beyond-the-console.md) does both.
-- When something on screen is wrong, it is wrong either in the model (look in `update`) or in how the model is shown (look in `view`).
+These are ordinary functions that you write and that your own loop calls. The library has no base class to derive from and no callbacks to register. [The next chapter](02-model-update-view.md) explains why the program is divided this way and what belongs in each part.
 
 ## The build file
 
@@ -157,7 +151,7 @@ void view(const Model& m, Buffer& frame) {
 
 Row 5 shows a line while the stall is pouring and nothing otherwise. When `pouring` goes back to `false`, `view` writes an empty string there, and the line disappears because this frame's buffer started blank. Nothing has to erase the old text.
 
-[Cells, colours and text](02-drawing.md) covers `put`, styles and colours in full.
+[Cells, colours and text](03-drawing.md) covers `put`, styles and colours in full.
 
 ### `main`
 
@@ -229,7 +223,7 @@ Raw mode means the terminal stops treating any key as special. Ctrl+C no longer 
 Ending the program from outside still works. Closing the window, or `kill` from another terminal, makes `wait` return `false`, and the loop ends the ordinary way.
 
 > [!NOTE]
-> Esc takes effect a twentieth of a second after you press it. An arrow key starts with the same byte as Esc, so the library waits that long to see whether more bytes follow. [Keys, mouse and messages](05-input.md) has the details.
+> Esc takes effect a twentieth of a second after you press it. An arrow key starts with the same byte as Esc, so the library waits that long to see whether more bytes follow. [Keys, mouse and messages](06-input.md) has the details.
 
 ## The terminal always comes back
 
@@ -242,7 +236,7 @@ Two things follow from that:
 
 ## When not to use it
 
-`Application` is for a program that owns the terminal it was started in. A program that prints lines and exits needs none of this: use `printf`. A program whose user is on the other end of a socket, or a test with no terminal at all, uses the same model, update and view with different plumbing, which is the subject of [the last chapter](08-beyond-the-console.md).
+`Application` is for a program that owns the terminal it was started in. A program that prints lines and exits needs none of this: use `printf`. A program whose user is on the other end of a socket, or a test with no terminal at all, uses the same model, update and view with different plumbing, which is the subject of [the last chapter](09-beyond-the-console.md).
 
 ## In short
 
@@ -260,4 +254,4 @@ Two things follow from that:
 
 ---
 
-Next: [Cells, colours and text](02-drawing.md)
+Next: [Model, update and view](02-model-update-view.md)
