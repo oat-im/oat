@@ -1,0 +1,313 @@
+# Other terminals: tests, sockets and sinks
+
+Run the same model, update and view without `Application`: in a test that needs no terminal, or for a user at the far end of a connection.
+
+`Application` is a convenience for one case, the terminal the program was started in. Underneath it are three pieces that do no input or output of their own. This chapter wires them by hand. It assumes the guide so far.
+
+<!-- prelude
+using namespace oat::tui;
+struct Model { int cups = 0; };
+void update(Model& m, const Msg& msg);
+void view(const Model& m, Buffer& frame);
+-->
+
+## Bytes in, bytes out
+
+![Bytes from the user enter Input and come out as messages. Detect takes the terminal's replies; the other messages go to update, which changes the model. View draws the model into a Buffer. Terminal compares it with the last frame and hands the difference, as bytes, to a Sink function.](../../images/guide/tui-pieces.svg "The pieces. Only the two ends touch the outside world, and both ends are yours.")
+
+| Piece | In | Out |
+| --- | --- | --- |
+| `Input` | The bytes a terminal sent, and the time. | Messages. |
+| `Detect` | The terminal's replies. | A `Caps` struct, once it knows. |
+| `Terminal` | The frame `view` drew. | The bytes that change the screen, through a `Sink`. |
+
+None of them reads a file descriptor, sleeps or looks at a clock. You hand them bytes and a time in nanoseconds; they hand bytes back through a function you supply:
+
+```cpp decl
+// A Sink: where the bytes for the terminal go.
+void write_to_peer(void* ctx, Span<const u8> bytes);
+```
+
+The `void* ctx` is whatever you passed along with the function: a socket, a buffer, a test's record. oat's callbacks are always a plain function and a context pointer, never a lambda that captures. A capturing lambda does not convert:
+
+```console
+error: cannot convert '<lambda(void*, oat::Span<const unsigned char>)>' to
+'oat::tui::Sink' {aka 'void (*)(void*, std::span<const unsigned char,
+18446744073709551615>)'}
+```
+
+## A test with no terminal
+
+Here is the counter from the first chapter, tested by a program that never opens a terminal. It types keys by feeding bytes, and reads the screen by looking at cells.
+
+```cmake file=tui-headless/CMakeLists.txt
+cmake_minimum_required(VERSION 3.29)
+project(tui-headless LANGUAGES CXX)
+
+include(FetchContent)
+set(OAT_BUILD_OS OFF)   # nothing here needs the OS layer, or SDL3
+set(OAT_BUILD_TUI ON)   # build oat::tui, which is off by default
+FetchContent_Declare(oat
+  GIT_REPOSITORY https://github.com/oat-im/oat.git
+  GIT_TAG        v0.2.4)
+FetchContent_MakeAvailable(oat)
+
+add_executable(tui-headless src/main.cpp)
+oat_use(tui-headless tui LINT src)
+target_precompile_headers(tui-headless PRIVATE <stdio.h> <string.h>)
+```
+
+```cpp file=tui-headless/src/main.cpp
+using namespace oat;
+using namespace oat::tui;
+
+// The counter from the first chapter: its model, update and view, unchanged.
+struct Model {
+  i32 cups = 0;
+  bool pouring = false; // count a cup on every tick
+  bool quit = false;
+};
+
+void update(Model& m, const Msg& msg) {
+  if (msg.kind == MsgKind::Tick && m.pouring) ++m.cups;
+  if (msg.kind != MsgKind::Key) return;
+
+  const KeyMsg& k = msg.key;
+  if (k.key == Key::Esc) m.quit = true;
+  if (k.key == Key::Up) ++m.cups;
+  if (k.key == Key::Down && m.cups > 0) --m.cups;
+  if (k.key != Key::Char) return;
+
+  bool ctrl = (k.mods & mod::Ctrl) != 0;
+  if (k.codepoint == 'q' || (ctrl && k.codepoint == 'c')) m.quit = true;
+  if (k.codepoint == '+') ++m.cups;
+  if (k.codepoint == '-' && m.cups > 0) --m.cups;
+  if (k.codepoint == ' ') m.pouring = !m.pouring;
+}
+
+void view(const Model& m, Buffer& frame) {
+  char count[16];
+  int n = snprintf(count, sizeof(count), "%d", m.cups);
+
+  frame.put(2, 1, "Cups sold today", Style{});
+  frame.put(2, 3, Str(count, static_cast<usize>(n)), Style{.attrs = attr::Bold});
+  frame.put(2, 5, m.pouring ? "pouring: one more every half second" : "", Style{});
+  frame.put(2, 7, "+ / -  count     space  pour     q  quit",
+            Style{.attrs = attr::Dim});
+}
+
+// Where the bytes for the terminal go. Here: into an array, to be looked at.
+struct Wire {
+  Array<u8> bytes;
+  Allocator* a = nullptr;
+};
+
+static void to_wire(void* ctx, Span<const u8> bytes) {
+  Wire* w = static_cast<Wire*>(ctx);
+  w->bytes.push_many(bytes, *w->a);
+}
+
+// The other direction: what the terminal would send for some keys.
+static Span<const u8> typed(const char* keys) {
+  return Span<const u8>(reinterpret_cast<const u8*>(keys), strlen(keys));
+}
+
+// Row y of what the terminal shows, without the blanks around it.
+static Str row(const Terminal& term, u16 y, StrBuf& out, Allocator& a) {
+  out.clear();
+  for (u16 x = 0; x < term.front.w; ++x) out.append(term.front.at(x, y).str(), a);
+  return trim(out.view());
+}
+
+// One frame, as the loop of an application draws it. Returns the bytes it sent.
+static u32 frame(Terminal& term, Wire& wire, const Model& model, Allocator& a) {
+  wire.bytes.clear();
+  view(model, term.begin_frame());
+  term.end_frame(a);
+  return wire.bytes.len;
+}
+
+static void pump(Input& input, Model& model) {
+  Msg msg;
+  while (input.next(msg)) update(model, msg);
+}
+
+int main() {
+  Allocator h = heap();
+  Wire wire{.a = &h};
+  Terminal term = Terminal::create(64, 10, Caps{}, to_wire, &wire, h);
+  Input input;
+  Model model;
+  StrBuf text;
+  u64 now = 0; // the clock, in nanoseconds: it moves only when the test says so
+
+  printf("first frame:  %u bytes\n", frame(term, wire, model, h));
+  Str shown = row(term, 3, text, h);
+  printf("row 3 shows:  %.*s\n", static_cast<int>(shown.size()), shown.data());
+
+  input.feed(typed("+++\x1b[A-"), now); // + + + Up -
+  pump(input, model);
+  printf("after 5 keys: cups = %d\n", model.cups);
+  printf("next frame:   %u bytes\n", frame(term, wire, model, h));
+  shown = row(term, 3, text, h);
+  printf("row 3 shows:  %.*s\n", static_cast<int>(shown.size()), shown.data());
+  printf("no change:    %u bytes\n", frame(term, wire, model, h));
+
+  // update takes any message, so a test can make one up: no keyboard, no timer.
+  update(model, Msg::make_char(' '));
+  update(model, Msg::make_tick(now));
+  update(model, Msg::make_tick(now));
+  printf("space, ticks: cups = %d\n", model.cups);
+
+  // A lone Esc byte could be the start of an arrow key, so Input waits.
+  input.feed(typed("\x1b"), now);
+  pump(input, model);
+  printf("Esc, at once: quit = %d, pending = %d\n", model.quit,
+         input.has_pending());
+  now += 60'000'000; // 60 ms later nothing has followed
+  input.flush(now);
+  pump(input, model);
+  printf("60 ms later:  quit = %d, pending = %d\n", model.quit,
+         input.has_pending());
+
+  // Detection: ask, then feed what a terminal with Sixel would answer.
+  wire.bytes.clear();
+  Detect detect =
+      Detect::begin(DetectHints{.term = "xterm-256color"}, now, to_wire, &wire);
+  printf("the queries:  %u bytes\n", wire.bytes.len);
+  input.feed(typed("\x1b[6;20;10t\x1b[?62;4c"),
+             now); // the cell size, then what it supports
+  Msg msg;
+  while (input.next(msg))
+    if (!detect.on_msg(msg, now)) update(model, msg);
+  if (detect.poll(now)) term.set_caps(detect.caps);
+  printf("detected:     sixel = %d, a cell is %u x %u pixels\n",
+         term.caps.graphics == Graphics::Sixel, unsigned{term.caps.cell_w},
+         unsigned{term.caps.cell_h});
+
+  text.free(h);
+  wire.bytes.free(h);
+  term.destroy(h);
+  return 0;
+}
+```
+
+```console run=tui-headless
+$ ./build/tui-headless
+first frame:  733 bytes
+row 3 shows:  0
+after 5 keys: cups = 3
+next frame:   31 bytes
+row 3 shows:  3
+no change:    16 bytes
+space, ticks: cups = 5
+Esc, at once: quit = 0, pending = 1
+60 ms later:  quit = 1, pending = 0
+the queries:  43 bytes
+detected:     sixel = 1, a cell is 10 x 20 pixels
+```
+
+`Model`, `update` and `view` are the ones from [chapter one](01-first-app.md), character for character. Nothing in them knew about `Application`, so nothing had to change.
+
+Read the output from the top:
+
+- **The first three numbers of bytes** are the diffing renderer at work. The first frame paints all 640 cells. The second sends one changed digit, with the cursor move that reaches it and its bold switched on and off. The third sends only the two markers that begin and end every frame, 8 bytes each.
+- **`term.front`** is the buffer that holds what the terminal shows after `end_frame`. A test asserts on its cells: their text with `at(x, y).str()`, their colours with `at(x, y).fg`.
+- **The line about ticks** is `update` called with messages the test made up: a space to start pouring, then two ticks. No timer ran and no time passed.
+- **The Esc lines** show the wait from [the input chapter](05-input.md), with the test's own clock. The byte is held, `has_pending()` says so, and `flush` 60 milliseconds later releases it as a key. Because time is an argument, the test does not sleep.
+- **The last two lines** are detection. `Detect::begin` writes its questions to the sink. The test answers as a terminal with Sixel would, and `on_msg` takes the replies. It returns `false` for any message that is not a reply, which then goes to `update` as usual.
+
+## The rule of `feed` and `next`
+
+`Input` does not copy the bytes you feed it. They must stay where they are until `next` has returned `false`, and you must drain it that far before feeding again. The loop `while (input.next(msg))` does both. Break out of it early and feed again, and the program stops:
+
+```console
+build/_deps/oat-src/src/tui/input.cpp:371: oat assert failed:
+Input::feed before next() returned false
+```
+
+## The same thing, for a connection
+
+A server that gives each connected user a screen keeps one of these per user:
+
+```cpp decl
+struct Session {
+  Terminal term;
+  Input input;
+  Detect detect;
+  Model model;
+  bool ready = false; // detect has finished and term has its caps
+};
+
+static void handle(Session& s, u64 now_ns) {
+  Msg msg;
+  while (s.input.next(msg))
+    if (!s.detect.on_msg(msg, now_ns)) update(s.model, msg);
+}
+
+// When bytes arrive from the user.
+void session_bytes(Session& s, Span<const u8> bytes, u64 now_ns) {
+  s.input.feed(bytes, now_ns);
+  handle(s, now_ns);
+}
+
+// From a timer: often enough for the frame rate you want.
+void session_frame(Session& s, u64 now_ns, Allocator& a) {
+  s.input.flush(now_ns); // a lone Esc that has waited long enough
+  handle(s, now_ns);
+  if (!s.ready && s.detect.poll(now_ns)) {
+    s.ready = true;
+    s.term.set_caps(s.detect.caps);
+  }
+  view(s.model, s.term.begin_frame());
+  s.term.end_frame(a);
+}
+```
+
+A session starts and ends with a few calls that `Application` otherwise makes for you:
+
+```cpp decl
+void session_start(Session& s, u16 cols, u16 rows, void* peer, u64 now_ns,
+                   Allocator& a) {
+  // The alternate screen, a hidden cursor, bracketed paste; no mouse.
+  enter(write_to_peer, peer, false);
+  DetectHints hints{.term = "xterm-256color"}; // what the client said its TERM is
+  s.detect = Detect::begin(hints, now_ns, write_to_peer, peer);
+  s.term = Terminal::create(cols, rows, Caps{}, write_to_peer, peer, a);
+}
+
+void session_end(Session& s, void* peer, Allocator& a) {
+  leave(write_to_peer, peer, false); // undoes enter
+  s.term.destroy(a);
+}
+```
+
+What to know when the terminal is far away:
+
+- **The sink must take every byte.** `end_frame` calls it once per frame and does not ask whether the socket had room. If the socket is non-blocking, queue what it refuses and send it later. [The sockets chapter](../4-os/05-sockets.md) shows that queue.
+- **Raise `input.esc_timeout_ns`.** Over a network the bytes of one arrow key can arrive more than 50 milliseconds apart, and would be read as Esc and two letters.
+- **Tell it the size.** There is no window to ask. When the user's terminal reports a new size, call `s.term.resize(cols, rows, a)` and pass `Msg::make_resize(cols, rows)` to `update`.
+- **Fill `Caps` by hand if you know them.** A browser client with its own terminal emulator has no need to be asked: skip `Detect` and pass the `Caps` you know to `Terminal::create`.
+- **One session, one thread at a time.** Nothing here locks. Different sessions can run on different threads; one session cannot be shared.
+
+## When to stay with `Application`
+
+For a program run from a shell, always. `Application` also restores the terminal on every exit, handles the window-size signal and reads the environment for hints, and you would write all of that again. Go below it for the two cases in this chapter: tests, and terminals that are not your own.
+
+For tests, this is worth doing early. A `view` that is checked by looking at cells keeps working when you rearrange the screen, and an `update` that is fed real key bytes cannot drift from what users type.
+
+## In short
+
+| You write | It means |
+| --- | --- |
+| `void sink(void* ctx, Span<const u8> bytes)` | Where output goes: a plain function and a context pointer. |
+| `Terminal::create(cols, rows, caps, sink, ctx, a)` | A renderer that writes to your sink. |
+| `input.feed(bytes, now_ns); while (input.next(msg)) ...` | Bytes to messages. Always drain. |
+| `input.flush(now_ns)`, `input.has_pending()` | Release a lone Esc; whether one is waiting. |
+| `Detect::begin`, `detect.on_msg`, `detect.poll` | Ask the terminal, take its replies, know when the answer is final. |
+| `enter(sink, ctx, mouse)`, `leave(sink, ctx, mouse)` | Start and end a full-screen session. |
+| `term.front.at(x, y)` | A cell of what the terminal shows now: the thing a test asserts on. |
+
+---
+
+Next: [Signal math](../6-math/README.md)

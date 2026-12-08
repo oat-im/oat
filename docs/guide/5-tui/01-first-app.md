@@ -1,0 +1,205 @@
+# Your first terminal app
+
+Take over the terminal, run a loop of messages and draw a counter that reacts to keys: the shape every `oat::tui` program has.
+
+`oat::tui` is oat's library for programs that fill the terminal window: dashboards, tools, games. This chapter builds the smallest one and explains every line. It assumes you have built [your first project](../1-start/03-first-project.md); nothing else from the other guides is needed yet.
+
+## What you are building
+
+![A terminal window that shows the words "Cups sold today" over a number. The number goes from 0 to 3 and back to 2 as keys are pressed.](../../images/guide/tui-counter.svg "The finished program. `+` and `-` change the count.")
+
+A counter for a bubble tea stall. The rest of this guide grows it into a small dashboard, one chapter at a time.
+
+## The build file
+
+Make a folder `tui-counter` with a `src` folder in it, as in the first project. `CMakeLists.txt` has two lines that the first project did not:
+
+```cmake file=tui-counter/CMakeLists.txt
+cmake_minimum_required(VERSION 3.29)
+project(tui-counter LANGUAGES CXX)
+
+include(FetchContent)
+set(OAT_BUILD_OS OFF)   # nothing here needs the OS layer, or SDL3
+set(OAT_BUILD_TUI ON)   # build oat::tui, which is off by default
+FetchContent_Declare(oat
+  GIT_REPOSITORY https://github.com/oat-im/oat.git
+  GIT_TAG        v0.2.4)
+FetchContent_MakeAvailable(oat)
+
+add_executable(tui-counter src/main.cpp)
+oat_use(tui-counter tui LINT src)
+target_precompile_headers(tui-counter PRIVATE <stdio.h>)
+```
+
+| Line | What it does |
+| --- | --- |
+| `set(OAT_BUILD_TUI ON)` | oat builds only its core unless asked. This asks for the terminal library as well. |
+| `oat_use(tui-counter tui LINT src)` | The word `tui` links `oat::tui` and puts `<oat/tui.h>` in front of every source file, next to `<oat/oat.h>`. |
+
+The terminal library needs no OS backend and no SDL3, so `OAT_BUILD_OS` stays off. Forget the `set(OAT_BUILD_TUI ON)` line and CMake stops at `oat_use`:
+
+```console
+CMake Error at build/_deps/oat-src/cmake/oatUse.cmake:18 (message):
+  oat_use(tui-counter tui): this build of oat has no library oat::tui
+```
+
+## The program
+
+```cpp file=tui-counter/src/main.cpp
+using namespace oat;
+using namespace oat::tui;
+
+struct Model {
+  i32 cups = 0;
+  bool pouring = false; // count a cup on every tick
+  bool quit = false;
+};
+
+void update(Model& m, const Msg& msg) {
+  if (msg.kind == MsgKind::Tick && m.pouring) ++m.cups;
+  if (msg.kind != MsgKind::Key) return;
+
+  const KeyMsg& k = msg.key;
+  if (k.key == Key::Esc) m.quit = true;
+  if (k.key == Key::Up) ++m.cups;
+  if (k.key == Key::Down && m.cups > 0) --m.cups;
+  if (k.key != Key::Char) return;
+
+  bool ctrl = (k.mods & mod::Ctrl) != 0;
+  if (k.codepoint == 'q' || (ctrl && k.codepoint == 'c')) m.quit = true;
+  if (k.codepoint == '+') ++m.cups;
+  if (k.codepoint == '-' && m.cups > 0) --m.cups;
+  if (k.codepoint == ' ') m.pouring = !m.pouring;
+}
+
+void view(const Model& m, Buffer& frame) {
+  char count[16];
+  int n = snprintf(count, sizeof(count), "%d", m.cups);
+
+  frame.put(2, 1, "Cups sold today", Style{});
+  frame.put(2, 3, Str(count, static_cast<usize>(n)), Style{.attrs = attr::Bold});
+  frame.put(2, 5, m.pouring ? "pouring: one more every half second" : "", Style{});
+  frame.put(2, 7, "+ / -  count     space  pour     q  quit",
+            Style{.attrs = attr::Dim});
+}
+
+int main() {
+  Allocator h = heap();
+
+  Application app;
+  if (!app.open({.tick_ns = 500'000'000}, h)) return 1;
+
+  Model model;
+  Msg msg;
+  while (app.wait()) {
+    while (app.next(msg)) update(model, msg);
+    if (model.quit) app.quit();
+
+    view(model, app.term.begin_frame());
+    app.term.end_frame(h);
+  }
+
+  app.close();
+  return 0;
+}
+```
+
+Build it as before and run it in a terminal:
+
+```bash
+cmake -S . -B build
+cmake --build build
+./build/tui-counter
+```
+
+On Windows the program is `.\build\Debug\tui-counter.exe`, and `CMakeLists.txt` needs the three lines for Visual Studio from [the first project](../1-start/03-first-project.md).
+
+## A model, an update and a view
+
+The program has three parts, and every program in this guide has the same three.
+
+**The model** is a plain struct that holds everything the program knows: here a count and two flags. Nothing about the screen is in it.
+
+**`update`** takes the model and one message, and changes the model. A message is something that happened: a key was pressed, time passed. `update` never draws.
+
+**`view`** takes the model and a `Buffer`, a grid of character cells the size of the window, and draws the whole screen into it. It never changes the model, which is why it takes a `const Model&`.
+
+These are ordinary functions that you write and that your own loop calls. The library has no base class to derive from and no callbacks to register. The names come from [Bubble Tea](https://github.com/charmbracelet/bubbletea), a Go library with the same convention.
+
+![A loop of five boxes: the terminal sends bytes, the application turns them into a message, update changes the model, view draws a frame from the model, and the renderer sends the difference back to the terminal.](../../images/guide/tui-loop.svg "One trip round the loop for one key press.")
+
+Keeping the three apart pays off quickly:
+
+- The screen cannot get out of step with the data, because every frame is drawn from the model and from nothing else.
+- `update` can be called from a test with a made-up message, and `view` can draw into a buffer that no terminal ever sees. [The last chapter](08-beyond-the-console.md) does both.
+- When something on screen is wrong, it is wrong either in the model (look in `update`) or in how the model is shown (look in `view`).
+
+## The loop
+
+`main` is the part that touches the real terminal. `Application` is the piece of the library that does it.
+
+| Call | What it does |
+| --- | --- |
+| `app.open(options, h)` | Takes the terminal: switches it to raw mode and to the alternate screen, so that what was in the window before comes back afterwards. Returns `false` if the program is not attached to a terminal. |
+| `app.wait()` | Sleeps until there is something to do: input arrived, the window changed size, or a tick is due. Returns `false` when the program should end. |
+| `app.next(msg)` | Hands out the messages that arrived, one per call, and returns `false` when there are no more. |
+| `app.term.begin_frame()` | Returns the `Buffer` to draw into, cleared to blanks. |
+| `app.term.end_frame(h)` | Compares the buffer with what the terminal shows and sends only the difference. |
+| `app.quit()` | Makes the next `wait` return `false`. |
+| `app.close()` | Gives the terminal back and frees what `open` allocated. |
+
+`open` and `end_frame` take the allocator because they may need memory: `open` for the two buffers, `end_frame` for the bytes of the frame. That is the rule from [the first project](../1-start/03-first-project.md) again: a call that can allocate says so in its arguments.
+
+`open` must be checked. Its result is marked so that ignoring it is a compiler warning, and the program has nothing to draw on if it failed:
+
+```console run=tui-counter exit=1
+$ ./build/tui-counter < /dev/null
+oat: stdin and stdout must be a terminal
+```
+
+While `wait` sleeps the program uses no processor time. A program with no ticks wakes only for input.
+
+## Ticks
+
+`{.tick_ns = 500'000'000}` in the call to `open` asks for a `Tick` message every 500 million nanoseconds, twice a second. That is what makes the count rise on its own after you press space. Leave `tick_ns` out and no `Tick` ever arrives.
+
+A tick is a message like any other, so time passes through `update` and nowhere else. `msg.tick.now_ns` holds the time of the tick, for animations that need to know how much time went by.
+
+## Keys that would have ended the program
+
+In raw mode the terminal stops treating any key as special. Ctrl+C no longer interrupts the program: it arrives in `update` as the character `c` with `mod::Ctrl` set, and the program decides what it means. The same goes for `q` and Esc. This is why `update` handles all three, and why a terminal program that forgets to cannot be left with the keyboard.
+
+Ending the program from outside still works. Closing the window, or `kill` from another terminal, makes `wait` return `false`, and the loop ends the ordinary way.
+
+> [!NOTE]
+> Esc takes effect a twentieth of a second after you press it. An arrow key starts with the same byte as Esc, so the library waits that long to see whether more bytes follow. [Keys, mouse and messages](05-input.md) has the details.
+
+## The terminal always comes back
+
+A program that dies in raw mode on the alternate screen leaves a terminal that shows nothing you type. `open` makes sure that does not happen. The terminal is put back by `close`, and also when the program calls `exit`, when a signal ends it and when an assert fails, in which case the assert's message is printed after the screen has been restored, so you can read it.
+
+Two things follow from that:
+
+- Do not print with `printf` between `open` and `close`. The text lands in the middle of the frame and the renderer does not know it is there. Print before `open` or after `close`, or draw the text in `view`.
+- `close` may not return. If a signal ended the loop, `close` restores the terminal and then ends the process the way that signal would have. Save what must be saved before you call it.
+
+## When not to use it
+
+`Application` is for a program that owns the terminal it was started in. A program that prints lines and exits needs none of this: use `printf`. A program whose user is on the other end of a socket, or a test with no terminal at all, uses the same model, update and view with different plumbing, which is the subject of [the last chapter](08-beyond-the-console.md).
+
+## In short
+
+| You write | It means |
+| --- | --- |
+| `set(OAT_BUILD_TUI ON)`, `oat_use(app tui ...)` | Build and link the terminal library. |
+| `struct Model`, `update(model, msg)`, `view(model, frame)` | The three parts of every program: what it knows, how that changes, how it looks. |
+| `if (!app.open({...}, h)) return 1;` | Take the terminal, or stop if there is none. |
+| `while (app.wait())` | One trip round the loop per batch of messages. |
+| `while (app.next(msg)) update(model, msg);` | Feed every message to `update`. |
+| `view(model, app.term.begin_frame()); app.term.end_frame(h);` | Draw one frame. |
+| `{.tick_ns = n}` | A `Tick` message every `n` nanoseconds. |
+| `app.quit()`, then `app.close()` | End the loop, give the terminal back. |
+
+---
+
+Next: [Cells, colours and text](02-drawing.md)

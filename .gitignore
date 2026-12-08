@@ -6,3 +6,4 @@ compile-time-baseline.json
 vcpkg_installed/
 out/
 CMakeUserPresets.json
+__pycache__/

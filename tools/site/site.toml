@@ -1,0 +1,80 @@
+# What the documentation site is made of. tools/site/build.py reads this.
+# Chapters are not listed: a guide's chapters are the numbered .md files in
+# its directory, in order, and each one's title is its first heading.
+
+[site]
+title = "oat"
+tagline = "The guides to oat, a fast-compiling C++ library for games and servers."
+url = "https://library.oat.im"
+repo = "https://github.com/oat-im/oat"
+branch = "main"
+
+# flavour is one of the theme's colours: cyan, green, violet, magenta, red, amber, blue.
+# icon is one of the line glyphs drawn in build.py.
+
+[[guide]]
+dir = "docs/guide/1-start"
+slug = "start"
+flavour = "green"
+icon = "sprout"
+level = "new to oat"
+
+[[guide]]
+dir = "docs/guide/2-thinking"
+slug = "thinking"
+flavour = "violet"
+icon = "bulb"
+level = "read this second"
+
+[[guide]]
+dir = "docs/guide/3-core"
+slug = "core"
+flavour = "amber"
+icon = "bricks"
+level = "containers and strings"
+
+[[guide]]
+dir = "docs/guide/4-os"
+slug = "os"
+flavour = "blue"
+icon = "disk"
+level = "files, threads, sockets"
+
+[[guide]]
+dir = "docs/guide/5-tui"
+slug = "tui"
+flavour = "magenta"
+icon = "prompt"
+level = "apps in the terminal"
+
+[[guide]]
+dir = "docs/guide/6-math"
+slug = "math"
+flavour = "red"
+icon = "wave"
+level = "signals and spectra"
+
+[[guide]]
+dir = "docs/guide/7-shipping"
+slug = "shipping"
+flavour = "cyan"
+icon = "parcel"
+level = "packaging and debugging"
+
+# Pages that already exist in the repository, shown under "Reference".
+
+[[page]]
+src = "docs/reference.md"
+slug = "reference"
+
+[[page]]
+src = "PRECONDITIONS.md"
+slug = "rules"
+
+[[page]]
+src = "docs/benchmarks.md"
+slug = "benchmarks"
+
+[[page]]
+src = "docs/testing.md"
+slug = "testing"

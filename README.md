@@ -236,6 +236,7 @@ The exception and RTTI flags are `PUBLIC`, so everything that links oat builds t
 
 ## Documentation
 
+- [Guides](docs/guide/README.md): learn oat from an empty folder, one short chapter at a time. Also at [library.oat.im](https://library.oat.im).
 - [Reference](docs/reference.md): what each header holds, the standard types under oat's names, build options, debugger visualizers.
 - [Preconditions](PRECONDITIONS.md): the rules every type and call site must follow.
 - [Measurements](docs/benchmarks.md): compile time, containers, the Fourier transform.
