@@ -38,7 +38,7 @@ A tour of `<oat/oat.h>`: arrays, maps, strings, pools, sorting, hashing and rand
 2. [Arrays, rings and bit sets](3-core/02-arrays.md): Use `Array` for lists, `FixedArray` when the size has a known limit, `RingBuffer` for queues and histories, and `BitSet` for flags.
 3. [Maps and sets](3-core/03-maps-and-sets.md): Find values by key with `Map`, remember keys with `Set`, and know which types can be keys and what a lookup hands back.
 4. [Strings and text](3-core/04-strings.md): Read text through `Str` views, build it in a `StrBuf`, and turn lines of `key = value` into numbers with `split_once`, `trim` and `parse_int`.
-5. [Printing and formatting](3-core/05-printing.md): Print values with `print`, build text with `appendf` and `format_into`, and see why a `Str` must not go to C's `printf`.
+5. [Printing and formatting](3-core/05-printing.md): Print values with `print`, build text in a `StrBuf` with `appendf`, and format into an array of your own with `format_into`.
 6. [Interned strings](3-core/06-interning.md): Store each name once in a `StrTable` and pass a number, a `Sym`, in its place, so that comparing two names compares two integers.
 7. [Pools and handles](3-core/07-pools-and-handles.md): Keep objects that come and go in a `Pool`, and refer to them with `Handle`s that stop working when their object is removed.
 8. [Lists](3-core/08-lists.md): Put pool elements in an order of your own, or in a group, with an `IntrusiveList` that allocates nothing.
