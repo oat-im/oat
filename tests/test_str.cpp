@@ -3,6 +3,7 @@
 #include <oat/oat.h>
 
 #include <cmath>
+#include <cstdio>
 #include <string>
 
 using namespace oat;
@@ -104,6 +105,120 @@ TEST(strbuf_appendf) {
   s.appendf(h, "<%s>", big.c_str());
   CHECK(s.len == 5002 && s.view().front() == '<' && s.view().back() == '>');
   CHECK(s.c_str()[s.len] == '\0');
+  s.clear();
+  s.appendf(h, "no arguments, 100%%");
+  CHECK(s.view() == "no arguments, 100%");
+  s.free(h);
+}
+
+// One formatted string, for comparing.
+template <class... Args>
+static std::string fmt(FmtString<typename detail::FmtSame<Args>::type...> f, const Args&... args) {
+  char text[1024];
+  Str out = format_into(text, f, args...);
+  return std::string(out);
+}
+
+TEST(format_strings) {
+  // A Str is printed to its length: it need not end with a zero byte.
+  Str line = "title = Bubble Run";
+  Str key = line.substr(0, 5);
+  CHECK(fmt("[%s]", key) == "[title]");
+  CHECK(fmt("[%s]", line.substr(8)) == "[Bubble Run]");
+  CHECK(fmt("[%8s][%-8s]", key, key) == "[   title][title   ]");
+  CHECK(fmt("[%.3s][%6.2s]", key, key) == "[tit][    ti]");
+  CHECK(fmt("[%.*s][%*s]", 2, key, 7, key) == "[ti][  title]");
+  CHECK(fmt("[%*s]", -7, key) == "[title  ]");
+  CHECK(fmt("%s", Str()) == "");
+  CHECK(fmt("%s %s", "literal", static_cast<const char*>(nullptr)) == "literal (null)");
+  const char* c_string = "pointer";
+  char array[] = "array";
+  CHECK(fmt("%s %s", c_string, array) == "pointer array");
+  CHECK(fmt("%s/%s", true, false) == "true/false");
+
+  Allocator h = heap();
+  StrBuf buf;
+  buf.append("built", h);
+  CHECK(fmt("<%s>", buf) == "<built>");
+  buf.free(h);
+
+  // Bytes after the view are never read.
+  char raw[] = {'a', 'b', 'c', 'X', 'X'};
+  CHECK(fmt("%s", Str(raw, 3)) == "abc");
+  // An embedded zero byte is part of the text.
+  CHECK(fmt("%s", Str("a\0b", 3)) == std::string("a\0b", 3));
+}
+
+TEST(format_integers) {
+  // Every width prints as the value it has, with %d or %u alike.
+  CHECK(fmt("%d %d %d %d", i8{-8}, i16{-16}, i32{-32}, i64{-64}) == "-8 -16 -32 -64");
+  CHECK(fmt("%u %u %u %u", u8{8}, u16{16}, u32{32}, u64{64}) == "8 16 32 64");
+  CHECK(fmt("%d", INT64_MIN) == "-9223372036854775808");
+  CHECK(fmt("%u", UINT64_MAX) == "18446744073709551615");
+  CHECK(fmt("%d", UINT64_MAX) == "18446744073709551615");
+  CHECK(fmt("%u", i32{-5}) == "-5");
+  CHECK(fmt("%zu %lld %hhd", usize{7}, i64{-7}, i8{7}) == "7 -7 7");
+  CHECK(fmt("[%5d][%-5d][%05d][%+d][% d]", 42, 42, 42, 42, 42) == "[   42][42   ][00042][+42][ 42]");
+  CHECK(fmt("[%.3d][%*d]", 7, 4, 7) == "[007][   7]");
+  CHECK(fmt("%d %d", true, 'A') == "1 65");
+
+  // Hex, octal and binary show the bits of the argument's own width.
+  CHECK(fmt("%x %X %#x %08x", 255, 255, 255, 255) == "ff FF 0xff 000000ff");
+  CHECK(fmt("%x %x %x", i8{-1}, i32{-1}, i64{-1}) == "ff ffffffff ffffffffffffffff");
+  CHECK(fmt("%o %b %#b %08b", 8, 5, 5, 5) == "10 101 0b101 00000101");
+  CHECK(fmt("%b", u8{0}) == "0");
+  CHECK(fmt("[%6b][%-6b]", 5, 5) == "[   101][101   ]");
+}
+
+TEST(format_chars_floats_pointers) {
+  CHECK(fmt("%c%c%c", 'o', 'a', 't') == "oat");
+  CHECK(fmt("[%3c][%-3c]", 'x', 'x') == "[  x][x  ]");
+  // An integer with %c is a code point.
+  CHECK(fmt("%c %c", u32{0xe9}, u32{0x4e16}) == "\xc3\xa9 \xe4\xb8\x96");
+  CHECK(fmt("%c", u32{0xd800}) == "\xef\xbf\xbd");
+
+  CHECK(fmt("%f %.2f %5.1f|%-6.1f|", 1.5, 3.14159, 2.25, 2.25) == "1.500000 3.14   2.2|2.2   |");
+  CHECK(fmt("%.1f %g %e", 0.25f, 1e20, 12345.678) == "0.2 1e+20 1.234568e+04");
+  CHECK(fmt("%.*f", 3, 2.0) == "2.000");
+  CHECK(fmt("%.100f", 1e308).size() == 410);
+  CHECK(fmt("%f %f", static_cast<f64>(INFINITY), -static_cast<f64>(INFINITY)) == "inf -inf");
+
+  int target = 0;
+  char want[32];
+  std::snprintf(want, sizeof(want), "%p", static_cast<void*>(&target));
+  CHECK(fmt("%p", &target) == want);
+  CHECK(!fmt("%p", nullptr).empty());
+}
+
+TEST(format_into_truncates) {
+  char small[8];
+  Str out = format_into(small, "%s", "0123456789");
+  CHECK(out == "0123456" && small[7] == '\0');
+  out = format_into(small, "%d", 123);
+  CHECK(out == "123" && small[3] == '\0' && out.data() == small);
+  char one[1] = {'x'};
+  CHECK(format_into(one, "%d", 5).empty() && one[0] == '\0');
+  CHECK(format_into(Span<char>(), "%d", 5).empty());
+
+  // Text longer than the pieces a sink is handed at once.
+  char big[2000];
+  out = format_into(big, "%1500d|%-300s|", 7, "x");
+  CHECK(out.size() == 480 + 1 + 300 + 1); // a number's width is bounded
+  CHECK(out[479] == '7' && out[480] == '|' && out[481] == 'x' && out.back() == '|');
+}
+
+TEST(format_at_run_time) {
+  Allocator h = heap();
+  StrBuf s;
+  const FmtArg args[] = {FmtArg(Str("potion")), FmtArg(u32{3})};
+  s.append_format(h, "%s x%u", args);
+  CHECK(s.view() == "potion x3");
+#if OAT_DEBUG
+  CHECK_ASSERTS(s.append_format(h, "%d", Span<const FmtArg>(args, 1)));
+  CHECK_ASSERTS(s.append_format(h, "%s %u %u", args));
+  CHECK_ASSERTS(s.append_format(h, "%s", args));
+  CHECK_ASSERTS(s.append_format(h, "%q", args));
+#endif
   s.free(h);
 }
 
