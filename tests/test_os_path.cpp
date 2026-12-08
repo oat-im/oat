@@ -10,6 +10,11 @@ TEST(path_parts) {
   CHECK(os::filename("c.txt") == "c.txt");
   CHECK(os::filename("a/b/") == "");
   CHECK(os::filename("") == "");
+  // A backslash separates too, as it does for join and normalize.
+  CHECK(os::filename("a\\b\\c.txt") == "c.txt" && os::filename("a/b\\c.txt") == "c.txt");
+  CHECK(os::extension("a.dir\\file") == "" && os::stem("a\\b.tar.gz") == "b.tar");
+  CHECK(os::parent("a\\b\\c") == "a\\b" && os::parent("C:\\a") == "C:\\" && os::parent("\\a") == "\\");
+  CHECK(os::is_absolute("C:\\a") && os::is_absolute("\\a") && !os::is_absolute("a\\b"));
 
   CHECK(os::extension("a/b/c.txt") == ".txt");
   CHECK(os::extension("a/b.tar.gz") == ".gz");

@@ -11,7 +11,7 @@ Result<Library> Library::load(Str path) {
   if (!object) {
     // A bare name ("libfoo.so") is searched for by the loader, so a missing
     // file is only certain when the path names a location.
-    bool has_dir = path.find('/') != Str::npos;
+    bool has_dir = path.find_first_of("/\\") != Str::npos;
     if (has_dir && !exists(path)) return err(Error::NotFound);
     return err(Error::InvalidArgument);
   }
@@ -29,7 +29,7 @@ static u32 dylib_process_id() {
 
 // Removes "<stem>.live-*<ext>" files in the library's directory that this
 // process did not create and that are older than `stale_after_ns`: what a
-// crashed run left behind. The age limit is what keeps this from touching a
+// crashed run left behind. The age limit keeps this from touching a
 // copy another process made a moment ago and is about to load.
 static void dylib_sweep_stale_copies(Str path, Str own_marker, u64 stale_after_ns) {
   i64 newest_stale = wall_clock() - static_cast<i64>(stale_after_ns);

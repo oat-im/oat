@@ -73,6 +73,7 @@ Str wrap_next_line(Str text, u32* index, u16 width) {
     if (space && i > start && text[i - 1] != ' ') break_at = i;
     if (used + c.width > width) {
       u32 end = space ? i : break_at;
+      while (space && end > start && text[end - 1] == ' ') --end; // every space of the run it breaks at
       if (end == U32_MAX) end = i > start ? i : next;
       u32 resume = end == next ? next : end;
       while (resume < text.size() && text[resume] == ' ') ++resume;

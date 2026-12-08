@@ -3,8 +3,8 @@
 namespace oat::tui {
 
 // A front-buffer width no drawn cell has, so the cell differs from anything
-// drawn there next. Given to the cells a frame skipped: the screen there is
-// not what the buffer says.
+// drawn there next. Given to the cells a frame skipped: the screen there does
+// not match the buffer.
 static constexpr u8 RENDER_UNKNOWN = 0xff;
 
 static void render_uint(Array<u8>& out, u32 v, Allocator& a) {

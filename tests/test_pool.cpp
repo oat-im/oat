@@ -46,6 +46,15 @@ TEST(pool_basics) {
   CHECK(*cpool.get(b) == 22);
   pool.free(h);
   CHECK(pool.len() == 0 && pool.raw.chunks == nullptr);
+
+  // A handle kept across free() does not match what the pool holds next.
+  Handle<u64> d = pool.add(44, h);
+  CHECK(d.index == a.index && d.generation > c.generation);
+  CHECK(pool.get(a) == nullptr && pool.get(b) == nullptr && pool.get(c) == nullptr);
+  CHECK(*pool.get(d) == 44);
+  // A slot that was never handed out is not live, whatever the handle says.
+  CHECK(pool.get(Handle<u64>{d.index + 1, d.generation}) == nullptr);
+  pool.free(h);
 }
 
 TEST(pool_against_model) {
@@ -78,7 +87,7 @@ TEST(pool_against_model) {
     if (step % 64 == 0) {
       for (const Live& l : live) {
         u64* p = pool.get(l.handle);
-        // Same value, and the same address as the day it was added.
+        // Same value, and the same address as when it was added.
         ok = ok && p && *p == l.value && p == l.address;
       }
       for (Handle<u64> d : dead) ok = ok && pool.get(d) == nullptr;
@@ -137,6 +146,11 @@ TEST(intrusive_list) {
     (void)e;
     CHECK(false);
   }
+
+#if OAT_DEBUG
+  Enemy loose{{}, 0, 0};
+  CHECK_ASSERTS(list.remove(loose)); // not in the list
+#endif
 
   // Pool elements never move, so they can be linked while the pool grows.
   std::vector<Handle<Enemy>> handles;

@@ -224,7 +224,7 @@ Result<u32> wait_for_input(Span<const Socket> sockets, i32 timeout_ms) {
   if (sockets.size() > array_count(small)) list = static_cast<void**>(h.alloc(bytes, alignof(void*)));
   for (usize i = 0; i < sockets.size(); ++i) list[i] = sockets[i].handle;
 
-  int ready = NET_WaitUntilInputAvailable(list, static_cast<int>(sockets.size()), timeout_ms);
+  int ready = NET_WaitUntilInputAvailable(list, static_cast<int>(sockets.size()), timeout_ms < 0 ? -1 : timeout_ms);
   if (list != small) h.free(list, bytes);
   if (ready < 0) return fail(Error::Io);
   return static_cast<u32>(ready);

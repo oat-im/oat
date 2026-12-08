@@ -7,6 +7,7 @@
 #include "os/file.cpp"
 #include "os/dylib.cpp"
 #include "os/jobs.cpp"
+#include "os/random.cpp"
 #include "os/posix/init.cpp"
 #include "os/posix/time.cpp"
 #include "os/posix/dylib.cpp"

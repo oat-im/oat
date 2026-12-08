@@ -1,0 +1,120 @@
+# What the documentation site is made of. tools/site/build.py reads this.
+# Chapters are not listed: a guide's chapters are the numbered .md files in
+# its directory, in order, and each one's title is its first heading.
+
+[site]
+title = "oat"
+tagline = "The guides to oat, a fast-compiling C++ library for games and servers."
+url = "https://library.oat.im"
+repo = "https://github.com/oat-im/oat"
+branch = "main"
+
+# flavour is one of the theme's colours: cyan, green, violet, magenta, red, amber, blue.
+# icon is one of the line glyphs drawn in build.py.
+
+[[guide]]
+dir = "docs/guide/1-start"
+slug = "start"
+flavour = "green"
+icon = "sprout"
+level = "new to oat"
+
+[[guide]]
+dir = "docs/guide/2-thinking"
+slug = "thinking"
+flavour = "violet"
+icon = "bulb"
+level = "read this second"
+
+[[guide]]
+dir = "docs/guide/3-core"
+slug = "core"
+flavour = "amber"
+icon = "bricks"
+level = "containers and strings"
+
+[[guide]]
+dir = "docs/guide/4-os"
+slug = "os"
+flavour = "blue"
+icon = "disk"
+level = "files, threads, sockets"
+
+[[guide]]
+dir = "docs/guide/5-tui"
+slug = "tui"
+flavour = "magenta"
+icon = "prompt"
+level = "apps in the terminal"
+
+[[guide]]
+dir = "docs/guide/6-math"
+slug = "math"
+flavour = "red"
+icon = "wave"
+level = "signals and spectra"
+
+[[guide]]
+dir = "docs/guide/7-shipping"
+slug = "shipping"
+flavour = "cyan"
+icon = "parcel"
+level = "packaging and debugging"
+
+# The reference: README.md is its index, and every other .md file under the
+# directory is a page at the same path. A header's page is <header>.md, each
+# thing the header declares is <header>/<Name>.md, and each member function
+# of a type is <header>/<Type>/<member>.md. The groups are the sections of
+# the index and of the reference's sidebar, in order.
+
+[reference]
+dir = "docs/reference"
+slug = "reference"
+
+[[reference.group]]
+title = "Core"
+about = "The library `oat::core`. `<oat/oat.h>` includes every header in this table."
+pages = ["base", "memory", "array", "map", "str", "int128", "uuid", "pool", "algo", "atomic"]
+
+[[reference.group]]
+title = "Operating system"
+about = "The libraries `oat::sdl3` and `oat::posix`, which implement the same headers. `<oat/os.h>` includes every header in this table."
+pages = ["os/init", "os/thread", "os/jobs", "os/file", "os/fs", "os/path", "os/time", "os/random", "os/dylib"]
+
+[[reference.group]]
+title = "POSIX sockets"
+about = "Part of `oat::posix` only. `<oat/posix.h>` includes both headers."
+pages = ["posix/socket", "posix/poll"]
+
+[[reference.group]]
+title = "Terminal UI"
+about = "The library `oat::tui`. `<oat/tui.h>` includes every header in this table."
+pages = ["tui/app", "tui/console", "tui/base", "tui/buffer", "tui/text", "tui/layout", "tui/widgets", "tui/charts", "tui/msg", "tui/input", "tui/detect", "tui/terminal", "tui/image"]
+
+[[reference.group]]
+title = "Math"
+about = "The library `oat::math`. `<oat/math.h>` includes the header."
+pages = ["math/signal"]
+
+[[reference.group]]
+title = "Network"
+about = "The library `oat::net`."
+pages = ["net"]
+
+[[reference.group]]
+title = "Building and debugging"
+pages = ["cmake", "debuggers"]
+
+# Pages that already exist in the repository, linked below the guides.
+
+[[page]]
+src = "PRECONDITIONS.md"
+slug = "rules"
+
+[[page]]
+src = "docs/benchmarks.md"
+slug = "benchmarks"
+
+[[page]]
+src = "docs/testing.md"
+slug = "testing"

@@ -58,7 +58,7 @@ int main() {
 #if CONSUMER_HAS_OS
   os::free_scratch_arena();
 #else
-  // Everything was freed explicitly; in a debug build the heap can prove it.
+  // Everything was freed explicitly; a debug build checks that the heap is empty.
   // (With oat_os, SDL's own long-lived allocations are counted too.)
   if (OAT_DEBUG && heap_stats().live_count != 0) return 3;
 #endif

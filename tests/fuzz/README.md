@@ -51,8 +51,8 @@ data. The harnesses only make calls that meet the documented preconditions.
   parser or the end marker, never total more than `paste_cap`, and a paste
   ends with exactly one `last` chunk before any other message. A late flush
   leaves nothing pending, and then, outside a paste, a key fed to the parser
-  comes back as that key: whatever came before, it is listening again. Fed whole or split, with no time passing, the
-  bytes give the same messages.
+  comes back as that key, whatever came before. Fed whole or split, with no
+  time passing, the bytes give the same messages.
 - `fuzz_detect`: the same stream through `Input` and `tui::Detect`, with
   `TERM`, `COLORTERM` and cell hints chosen by the input. Once done the caps
   never change; Sixel needs a cell size and Kitty a Kitty reply; the queries

@@ -176,13 +176,13 @@ TEST(hashing) {
     u8 shifted[201];
     std::memcpy(shifted + 1, buf, len);
     ok = ok && hash_bytes(shifted + 1, len) == h0;
-    // Every byte matters.
+    // Changing any one byte changes the hash.
     for (usize i = 0; i < len; ++i) {
       buf[i] ^= 0x10;
       ok = ok && hash_bytes(buf, len) != h0;
       buf[i] ^= 0x10;
     }
-    // So does the length.
+    // So does dropping the last byte.
     if (len > 0) ok = ok && hash_bytes(buf, len - 1) != h0;
   }
   CHECK(ok);

@@ -125,4 +125,10 @@ TEST(base_assert_handler) {
 #endif
   OAT_ASSERT(true);
   OAT_CHECK(true);
+
+  // Setting a handler returns the one it replaced.
+  AssertHandler mine = set_assert_handler(nullptr);
+  AssertHandler standard = set_assert_handler(mine);
+  CHECK(mine != nullptr && standard != nullptr && mine != standard);
+  CHECK(set_assert_handler(mine) == mine);
 }

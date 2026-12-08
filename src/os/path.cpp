@@ -9,7 +9,7 @@ static bool path_has_drive(Str p) {
 }
 
 Str filename(Str path) {
-  usize slash = path.rfind('/');
+  usize slash = path.find_last_of("/\\");
   return slash == Str::npos ? path : path.substr(slash + 1);
 }
 
@@ -27,7 +27,7 @@ Str stem(Str path) {
 }
 
 Str parent(Str path) {
-  usize slash = path.rfind('/');
+  usize slash = path.find_last_of("/\\");
   if (slash == Str::npos) return Str();
   if (slash == 0) return path.substr(0, 1);
   // "C:/saves" -> "C:/". Plain "C:" would mean the current directory on that
@@ -37,8 +37,8 @@ Str parent(Str path) {
 }
 
 bool is_absolute(Str path) {
-  if (!path.empty() && path[0] == '/') return true;
-  return path_has_drive(path) && path.size() >= 3 && path[2] == '/';
+  if (!path.empty() && (path[0] == '/' || path[0] == '\\')) return true;
+  return path_has_drive(path) && path.size() >= 3 && (path[2] == '/' || path[2] == '\\');
 }
 
 Str join(Str left, Str right, Allocator& a) {

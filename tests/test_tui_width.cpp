@@ -115,6 +115,7 @@ TEST(tui_width_wrap) {
   CHECK((wrap("abc defgh", 5) == V{"abc", "defgh"}));
   CHECK((wrap("abcdefgh", 3) == V{"abc", "def", "gh"}));
   CHECK((wrap("a  \nb", 1) == V{"a", "b"}));
+  CHECK((wrap("one  two", 4) == V{"one", "two"})); // the width runs out at the second space
   CHECK((wrap("hello \nworld", 5) == V{"hello", "world"}));
   CHECK((wrap("a\n\nb", 5) == V{"a", "", "b"}));
   CHECK((wrap("  ab", 5) == V{"  ab"}));

@@ -307,6 +307,11 @@ TEST(ring_buffer) {
   bool iter_ok = true;
   for (u32& v : ring) iter_ok = iter_ok && v == model[i++];
   CHECK(iter_ok && i == ring.len);
+  const RingBuffer<u32>& cring = ring;
+  i = 0;
+  for (const u32& v : cring) iter_ok = iter_ok && v == model[i++];
+  CHECK(iter_ok && i == ring.len);
+  if (ring.len) CHECK(cring.front() == model.front() && cring.back() == model.back());
   ring.clear();
   CHECK(ring.is_empty());
   ring.free(h);

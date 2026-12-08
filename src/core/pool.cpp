@@ -22,8 +22,9 @@ u32 pool_add(PoolRaw* p, usize chunk_bytes, usize chunk_align, usize items_offse
         assert_fail("oat Pool exceeds 2^32 - 1 slots", __FILE__, __LINE__);
       PoolChunk* chunk = static_cast<PoolChunk*>(a.alloc(chunk_bytes, chunk_align));
       chunk->live = 0;
+      u32 first = p->generation_base + 1 ? p->generation_base + 1 : 1; // 0 is the null handle
       for (u32 i = 0; i < POOL_CHUNK_SLOTS; ++i) {
-        chunk->generation[i] = 1;
+        chunk->generation[i] = first;
         chunk->next_free[i] = 0;
       }
       p->chunks[p->chunk_count++] = chunk;
@@ -40,7 +41,7 @@ void pool_remove(PoolRaw* p, u32 index) {
   u32 slot = index % POOL_CHUNK_SLOTS;
   OAT_ASSERT(chunk->live & (u64{1} << slot));
   chunk->live &= ~(u64{1} << slot);
-  // Bumping the generation is what makes outstanding handles stale. Skip 0,
+  // Bumping the generation makes outstanding handles stale. Skip 0,
   // which is reserved for the null handle.
   if (++chunk->generation[slot] == 0) chunk->generation[slot] = 1;
   chunk->next_free[slot] = p->free_head;
@@ -49,9 +50,17 @@ void pool_remove(PoolRaw* p, u32 index) {
 }
 
 void pool_free(PoolRaw* p, usize chunk_bytes, Allocator& a) {
-  for (u32 i = 0; i < p->chunk_count; ++i) a.free(p->chunks[i], chunk_bytes);
+  // The slots of the next chunks start above every generation handed out so
+  // far, so a handle kept across free() does not match a later element.
+  u32 base = p->generation_base;
+  for (u32 i = 0; i < p->chunk_count; ++i) {
+    for (u32 slot = 0; slot < POOL_CHUNK_SLOTS; ++slot)
+      if (p->chunks[i]->generation[slot] > base) base = p->chunks[i]->generation[slot];
+    a.free(p->chunks[i], chunk_bytes);
+  }
   a.free(p->chunks, sizeof(PoolChunk*) * static_cast<usize>(p->chunk_cap));
   *p = PoolRaw{};
+  p->generation_base = base;
 }
 
 u32 pool_next_live(const PoolRaw* p, u32 from) {

@@ -2,7 +2,7 @@
 // signals through a self-pipe, select() for waiting (macOS poll() does not
 // support terminal devices).
 
-#include "console.h"
+#include <oat/tui/console.h>
 
 #include <cerrno>
 #include <csignal>
@@ -16,7 +16,7 @@
 #include <termios.h>
 #include <unistd.h>
 
-using namespace oat;
+namespace oat::tui::console {
 
 static termios g_saved;
 static volatile sig_atomic_t g_open = 0;
@@ -25,12 +25,13 @@ static volatile sig_atomic_t g_winch = 0;
 static int g_pipe[2] = {-1, -1};
 static bool g_atexit = false;
 
-static void console_on_signal(int sig) {
+static void on_signal(int sig) {
   int saved_errno = errno;
   if (sig == SIGWINCH) {
     g_winch = 1;
   } else if (g_quit_signal != 0) {
-    // Asked twice: the loop is not getting round to it. Restore and go.
+    // A second quit signal before the loop has handled the first: restore the
+    // terminal and exit.
     if (g_open) tcsetattr(STDIN_FILENO, TCSANOW, &g_saved);
     _exit(128 + sig);
   } else {
@@ -44,30 +45,31 @@ static void console_on_signal(int sig) {
   errno = saved_errno;
 }
 
-static bool console_nonblocking(int fd) {
+static bool nonblocking(int fd) {
   int fl = fcntl(fd, F_GETFL);
   return fl >= 0 && fcntl(fd, F_SETFL, fl | O_NONBLOCK) == 0 && fcntl(fd, F_SETFD, FD_CLOEXEC) == 0;
 }
 
-bool console_open() {
+bool open() {
+  if (g_open) return true; // g_saved already holds the terminal's own state
   if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
-    std::fprintf(stderr, "oat_tui_dashboard: stdin and stdout must be a terminal\n");
+    std::fprintf(stderr, "oat: stdin and stdout must be a terminal\n");
     return false;
   }
   if (tcgetattr(STDIN_FILENO, &g_saved) != 0) {
-    std::fprintf(stderr, "oat_tui_dashboard: tcgetattr: %s\n", std::strerror(errno));
+    std::fprintf(stderr, "oat: tcgetattr: %s\n", std::strerror(errno));
     return false;
   }
   if (g_pipe[0] < 0) {
-    if (pipe(g_pipe) != 0 || !console_nonblocking(g_pipe[0]) || !console_nonblocking(g_pipe[1])) {
-      std::fprintf(stderr, "oat_tui_dashboard: pipe: %s\n", std::strerror(errno));
+    if (pipe(g_pipe) != 0 || !nonblocking(g_pipe[0]) || !nonblocking(g_pipe[1])) {
+      std::fprintf(stderr, "oat: pipe: %s\n", std::strerror(errno));
       return false;
     }
   }
 
   struct sigaction sa;
   std::memset(&sa, 0, sizeof(sa));
-  sa.sa_handler = console_on_signal;
+  sa.sa_handler = on_signal;
   sigemptyset(&sa.sa_mask);
   sa.sa_flags = 0; // no SA_RESTART: select and write return EINTR
   for (int sig : {SIGINT, SIGTERM, SIGHUP, SIGQUIT, SIGWINCH}) sigaction(sig, &sa, nullptr);
@@ -82,23 +84,24 @@ bool console_open() {
   raw.c_cc[VMIN] = 1;
   raw.c_cc[VTIME] = 0;
   if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) != 0) {
-    std::fprintf(stderr, "oat_tui_dashboard: tcsetattr: %s\n", std::strerror(errno));
+    std::fprintf(stderr, "oat: tcsetattr: %s\n", std::strerror(errno));
+    for (int sig : {SIGINT, SIGTERM, SIGHUP, SIGQUIT, SIGWINCH}) signal(sig, SIG_DFL);
     return false;
   }
   g_open = 1;
-  if (!g_atexit) std::atexit(console_close);
+  if (!g_atexit) std::atexit(close);
   g_atexit = true;
   return true;
 }
 
-void console_close() {
+void close() {
   if (!g_open) return;
   g_open = 0;
   tcsetattr(STDIN_FILENO, TCSADRAIN, &g_saved);
 }
 
-ConsoleSize console_size() {
-  ConsoleSize s;
+Size size() {
+  Size s;
   winsize ws;
   std::memset(&ws, 0, sizeof(ws));
   if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) != 0 || ws.ws_col == 0 || ws.ws_row == 0) return s;
@@ -111,8 +114,8 @@ ConsoleSize console_size() {
   return s;
 }
 
-ConsoleEvent console_wait(Span<u8> buf, u64 timeout_ns) {
-  ConsoleEvent ev;
+Event wait(Span<u8> buf, u64 timeout_ns) {
+  Event ev;
   fd_set rd;
   FD_ZERO(&rd);
   FD_SET(STDIN_FILENO, &rd);
@@ -141,7 +144,7 @@ ConsoleEvent console_wait(Span<u8> buf, u64 timeout_ns) {
   return ev;
 }
 
-void console_write(Span<const u8> bytes) {
+void write(Span<const u8> bytes) {
   const u8* p = bytes.data();
   usize left = bytes.size();
   while (left > 0) {
@@ -162,13 +165,13 @@ void console_write(Span<const u8> bytes) {
   }
 }
 
-u64 console_now_ns() {
+u64 now_ns() {
   timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);
   return static_cast<u64>(ts.tv_sec) * 1000000000ull + static_cast<u64>(ts.tv_nsec);
 }
 
-Str console_env(const char* name, Span<char> buf) {
+Str env(const char* name, Span<char> buf) {
   const char* v = std::getenv(name);
   if (!v) return Str();
   usize n = std::strlen(v);
@@ -177,10 +180,12 @@ Str console_env(const char* name, Span<char> buf) {
   return Str(buf.data(), n);
 }
 
-void console_exit_by_signal() {
+void exit_by_signal() {
   int sig = g_quit_signal;
   if (sig == 0) return;
   std::signal(sig, SIG_DFL);
   std::raise(sig);
   _exit(128 + sig);
 }
+
+} // namespace oat::tui::console

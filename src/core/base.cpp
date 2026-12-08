@@ -6,8 +6,6 @@
 
 namespace oat {
 
-using AssertHandler = void (*)(const char* expr, const char* file, int line);
-
 static void default_assert_handler(const char* expr, const char* file, int line) {
   std::fprintf(stderr, "%s:%d: oat assert failed: %s\n", file, line, expr);
   std::fflush(stderr);
@@ -15,8 +13,8 @@ static void default_assert_handler(const char* expr, const char* file, int line)
 
 static std::atomic<AssertHandler> g_assert_handler{default_assert_handler};
 
-void set_assert_handler(AssertHandler handler) {
-  g_assert_handler.store(handler ? handler : default_assert_handler);
+AssertHandler set_assert_handler(AssertHandler handler) {
+  return g_assert_handler.exchange(handler ? handler : default_assert_handler);
 }
 
 void assert_fail(const char* expr, const char* file, int line) {

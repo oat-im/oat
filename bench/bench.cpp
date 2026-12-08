@@ -3,8 +3,8 @@
 // element, best of several runs.
 //
 // The containers' template code is compiled at this file's optimization level
-// (-O0 or -O2). oat's non-template core lives in the oat library, which is
-// always optimized; that is the design, and part of what is being measured.
+// (-O0 or -O2). oat's non-template core is in the oat library, which is
+// always optimized, so the numbers at both levels include optimized core code.
 #include <oat/oat.h>
 
 #include <algorithm>

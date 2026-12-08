@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.29)
-project(oat VERSION 0.2.3 LANGUAGES CXX)
+project(oat VERSION 0.2.4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,9 +10,9 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 option(OAT_BUILD_OS    "Build oat_os, the sdl3 OS backend (needs SDL3)" ON)
 option(OAT_BUILD_POSIX "Build oat_posix, the headless POSIX OS backend (Linux and macOS)" OFF)
-option(OAT_BUILD_TUI   "Build oat_tui, the terminal UI component" OFF)
+option(OAT_BUILD_TUI   "Build oat_tui, the terminal UI" OFF)
 option(OAT_BUILD_MATH  "Build oat_math, signal processing (the Fourier transform, windows, spectra)" OFF)
-option(OAT_SIMD       "Use NEON or SSE2 in oat_math where there is one; OFF builds the plain C++ kernels only" ON)
+option(OAT_SIMD       "Use NEON, SSE2, AVX2 or AVX-512 in oat_math, whichever the processor has; OFF builds the plain C++ kernels only" ON)
 option(OAT_BUILD_NET   "Build oat_net (needs SDL3_net and the sdl3 backend)" OFF)
 option(OAT_INSTALL "Generate install rules and the oat CMake package" ${PROJECT_IS_TOP_LEVEL})
 option(OAT_BUILD_TESTS "Build the oat tests" ${PROJECT_IS_TOP_LEVEL})
@@ -70,7 +70,7 @@ function(oat_internal_library target name)
 endfunction()
 
 # A program links exactly one OS backend. Both define the same oat::os
-# symbols; this makes CMake say so before the linker does.
+# symbols; this makes CMake report the conflict before the linker does.
 function(oat_internal_os_backend target name)
   set_target_properties(${target} PROPERTIES INTERFACE_OAT_OS_BACKEND ${name})
   set_property(TARGET ${target} APPEND PROPERTY COMPATIBLE_INTERFACE_STRING OAT_OS_BACKEND)
@@ -113,6 +113,9 @@ if(OAT_BUILD_OS)
   find_package(SDL3 REQUIRED CONFIG)
   add_library(oat_os STATIC src/oat_os.cpp)
   target_link_libraries(oat_os PUBLIC oat PRIVATE SDL3::SDL3)
+  if(WIN32)
+    target_link_libraries(oat_os PRIVATE advapi32) # the secure random source
+  endif()
   oat_internal_library(oat_os sdl3)
   oat_internal_os_backend(oat_os sdl3)
 endif()
@@ -127,7 +130,7 @@ if(OAT_BUILD_POSIX)
 endif()
 
 if(OAT_BUILD_TUI)
-  add_library(oat_tui STATIC src/oat_tui.cpp)
+  add_library(oat_tui STATIC src/oat_tui.cpp src/oat_tui_console.cpp)
   target_link_libraries(oat_tui PUBLIC oat)
   oat_internal_library(oat_tui tui)
 endif()
@@ -182,12 +185,24 @@ if(OAT_BUILD_TESTS)
     tests/test_algo.cpp
     tests/test_str.cpp
     tests/test_map.cpp
-    tests/test_pool.cpp)
+    tests/test_pool.cpp
+    tests/test_int128.cpp
+    tests/test_uuid.cpp)
   target_link_libraries(oat_tests PRIVATE oat Threads::Threads)
   oat_internal_warnings(oat_tests)
   add_test(NAME oat_tests COMMAND oat_tests)
 
-  # The OS tests are the behavioural spec for every backend: the same sources
+  # u128 and i128 as MSVC builds them, without the compiler's __int128, checked
+  # against __int128 where there is one.
+  if(NOT MSVC)
+    add_executable(oat_int128_portable_tests tests/test_main.cpp tests/test_int128.cpp)
+    target_compile_definitions(oat_int128_portable_tests PRIVATE OAT_INT128_PORTABLE=1)
+    target_link_libraries(oat_int128_portable_tests PRIVATE oat Threads::Threads)
+    oat_internal_warnings(oat_int128_portable_tests)
+    add_test(NAME oat_int128_portable_tests COMMAND oat_int128_portable_tests)
+  endif()
+
+  # The OS tests check the behaviour every backend must have: the same sources
   # are built once against each. <tests> and its <peer> link <backend>.
   function(oat_internal_os_tests tests peer backend)
     add_executable(${tests}
@@ -195,6 +210,7 @@ if(OAT_BUILD_TESTS)
       tests/test_os_base.cpp
       tests/test_os_path.cpp
       tests/test_os_file.cpp
+      tests/test_os_random.cpp
       tests/test_os_thread.cpp)
     target_link_libraries(${tests} PRIVATE ${backend})
     oat_internal_warnings(${tests})
@@ -275,7 +291,7 @@ if(OAT_BUILD_TESTS)
 
   include(tests/compile_fail/compile_fail.cmake)
 
-  # The lint itself is tested: one directory it must accept, six it must reject.
+  # Tests of the lint: a directory it must accept, and directories it must reject.
   add_test(NAME oat_lint_accepts_good
     COMMAND ${CMAKE_COMMAND} -DOAT_LINT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/lint_cases/good
             -P ${OAT_LINT_SCRIPT})
@@ -294,6 +310,18 @@ if(OAT_BUILD_EXAMPLES)
   endif()
   if(OAT_BUILD_TUI AND OAT_BUILD_MATH)
     add_subdirectory(examples/sdr)
+  endif()
+
+  # tui::Application on a pseudo-terminal: it draws, quits and restores the
+  # terminal, also when killed.
+  find_package(Python3 COMPONENTS Interpreter)
+  if(OAT_BUILD_TESTS AND UNIX AND Python3_FOUND)
+    foreach(example oat_tui_dashboard oat_sdr)
+      if(TARGET ${example})
+        add_test(NAME ${example}_on_a_pty
+          COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/tui_pty.py $<TARGET_FILE:${example}>)
+      endif()
+    endforeach()
   endif()
 endif()
 
@@ -316,8 +344,8 @@ if(OAT_INSTALL)
   set(oat_include_dest "${CMAKE_INSTALL_INCLUDEDIR}/oat")
   install(FILES
     ${oat_include}/algo.h ${oat_include}/array.h ${oat_include}/atomic.h ${oat_include}/base.h
-    ${oat_include}/map.h ${oat_include}/memory.h ${oat_include}/oat.h ${oat_include}/pool.h
-    ${oat_include}/str.h
+    ${oat_include}/int128.h ${oat_include}/map.h ${oat_include}/memory.h ${oat_include}/oat.h ${oat_include}/pool.h
+    ${oat_include}/str.h ${oat_include}/uuid.h
     DESTINATION ${oat_include_dest})
   if(OAT_BUILD_OS OR OAT_BUILD_POSIX)
     install(FILES ${oat_include}/os.h DESTINATION ${oat_include_dest})

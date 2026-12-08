@@ -40,7 +40,7 @@ static SDL_EnumerationResult SDLCALL list_dir_callback(void* userdata, const cha
   Str name(fname);
   if (name == "." || name == "..") return SDL_ENUM_CONTINUE;
 
-  // SDL promises that dirname ends with a separator.
+  // SDL documents that dirname ends with a separator.
   Allocator h = heap();
   state->full_path.clear();
   state->full_path.append(dirname, h);
@@ -49,7 +49,11 @@ static SDL_EnumerationResult SDLCALL list_dir_callback(void* userdata, const cha
   DirEntry entry;
   entry.kind = SDL_GetPathInfo(state->full_path.c_str(), &info) ? fs_kind(info.type)
                                                                : PathKind::Other;
-  entry.name = detail::copy_path(name, *state->allocator);
+  // As it is: on Linux and macOS a backslash can be part of a name.
+  char* copy = static_cast<char*>(state->allocator->alloc(name.size() + 1, 1));
+  std::memcpy(copy, name.data(), name.size());
+  copy[name.size()] = '\0';
+  entry.name = Str(copy, name.size());
   state->entries->push(entry, *state->allocator);
   return SDL_ENUM_CONTINUE;
 }

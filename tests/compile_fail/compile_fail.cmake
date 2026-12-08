@@ -1,7 +1,8 @@
 # Compile-fail tests: every static-assert precondition has a file here that must
 # be rejected by the compiler. Each file is compiled twice at configure time:
 # without OAT_EXPECT_FAIL it must build (so a typo cannot pass as a "failure"),
-# and with it the build must stop on a static assertion.
+# and with it the build must stop on a static assertion, or on a format
+# string that does not fit its arguments.
 
 set(oat_saved_try_compile_type "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY) # compile only, nothing to link
@@ -25,7 +26,7 @@ foreach(case IN LISTS oat_compile_fail_cases)
   try_compile(compiled ${common} COMPILE_DEFINITIONS -DOAT_EXPECT_FAIL OUTPUT_VARIABLE output)
   if(compiled)
     message(SEND_ERROR "compile-fail test ${name}: compiled, but must be rejected")
-  elseif(NOT output MATCHES "static assertion|static_assert|C2338")
+  elseif(NOT output MATCHES "static assertion|static_assert|C2338|fmt_error_")
     message(SEND_ERROR "compile-fail test ${name}: failed, but not on a static assertion:\n${output}")
   else()
     math(EXPR oat_compile_fail_count "${oat_compile_fail_count} + 1")
