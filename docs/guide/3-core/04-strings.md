@@ -2,7 +2,7 @@
 
 Read text through `Str` views, build it in a `StrBuf`, and turn lines of `key = value` into numbers with `split_once`, `trim` and `parse_int`.
 
-Everything here is declared in [`oat/str.h`](../../../include/oat/str.h), except `Str` itself, which comes from [`oat/base.h`](../../../include/oat/base.h). The chapter builds a parser for a settings file, the kind every program ends up needing.
+Everything here is declared in [`oat/str.h`](../../../include/oat/str.h), except `Str` itself, which comes from [`oat/base.h`](../../../include/oat/base.h). The chapter builds a parser for a settings file.
 
 ## Two types, two jobs
 
@@ -235,7 +235,7 @@ To build many strings in a loop, declare one `StrBuf` outside it and `clear()` i
 
 ## Text is bytes
 
-oat treats text as UTF-8 and does not look inside it. `size()` and `len` count bytes, `s[i]` is a byte, and `substr` cuts at bytes. For English text a byte is a character and you never notice. For anything else, walk the characters with `utf8_decode`:
+oat treats text as UTF-8 and does not look inside it. `size()` and `len` count bytes, `s[i]` is a byte, and `substr` cuts at bytes. For English text a byte is a character and you never notice. For anything else, walk the characters with `utf8_decode`, which returns each one's code point, its number in Unicode:
 
 ```cpp
 Str word = "caf\xc3\xa9";             // "café": the é is two bytes

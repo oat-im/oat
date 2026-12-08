@@ -133,7 +133,7 @@ for (u32 id : dead) hp_by_id.remove(id);
 
 ![A map of eight slots. The key "key" hashes to slot 2 and is stored there. "axe" also hashes to slot 2, finds it taken and goes into slot 3. "arrow" hashes to slot 3, finds it taken and goes into slot 4. Finding "arrow" starts at slot 3 and steps to slot 4. Removing "axe" empties slot 3 and "arrow" moves back into it.](../../images/guide/core-map-probe.svg "Linear probing with backward-shift deletion. These are the slots the three keys really get in an eight-slot `Map<Str, u32>`.")
 
-A map is one block of slots. A hash function turns the key into a number, and the number picks the key's home slot. If the home slot is taken, the pair goes into the next free slot after it; a lookup starts at the home slot and walks forward until it finds the key or an empty slot. When a pair is removed, the pairs after it that were pushed along move back, so there is never a gap for a lookup to stop at by mistake.
+A map is one block of slots. A hash function turns the key into a number, and the number picks the key's home slot. If the home slot is taken, the pair goes into the next free slot after it; a lookup starts at the home slot and walks forward until it finds the key or an empty slot. That is linear probing. When a pair is removed, the pairs after it that were pushed along move back, so there is never a gap for a lookup to stop at by mistake. That is backward-shift deletion.
 
 That design has three consequences you can see from outside:
 
@@ -170,7 +170,7 @@ error: static assertion failed: raw-byte hash keys must have no padding and
   no floats; specialize oat::KeyTraits for this key type
 ```
 
-The same message appears for a `f32` or `f64` key, because `0.0` and `-0.0` are equal but have different bytes. There are two fixes. The first is to remove the padding: make `bag` a `u32`. The second is to tell the map how to hash and compare the type, by specializing `KeyTraits` for it:
+The same message appears for a `f32` or `f64` key, because `0.0` and `-0.0` are equal but have different bytes. There are two fixes. The first is to remove the padding: make `bag` a `u32`. The second is to tell the map how to hash and compare the type, by specializing `KeyTraits`: writing a version of that template for this one type.
 
 ```cpp file=core-maps/src/main.cpp
 using namespace oat;

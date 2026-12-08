@@ -96,7 +96,7 @@ The `scratch` allocator is where a sort gets its temporary memory. The program p
 
 ### The comparison
 
-`less(x, y)` returns `true` when `x` must come before `y`. Any callable works: sorting and searching are the one place in oat where a lambda, even a capturing one, is the normal thing to pass.
+`less(x, y)` returns `true` when `x` must come before `y`. The programs here write it as a lambda, a function with no name written where it is used: `[](u32 a, u32 b) { return a < b; }`. Any callable works: sorting and searching are the one place in oat where a lambda, even a capturing one, is the normal thing to pass.
 
 > [!WARNING]
 > `less` must return `false` for two elements that are equal. Write `<` or `>`, never `<=` or `>=`. A comparison that says each of two equal elements goes before the other can send `sort` past the end of the array.
@@ -114,7 +114,7 @@ GCC answers `no matching function for call to 'sort(oat::Array<unsigned int>&, .
 
 ### Sorting one array by another
 
-`radix_sort` sorts numbers, and what you want sorted is rarely just numbers. That is what `order` is for:
+`radix_sort` sorts numbers, and what you want sorted is rarely only numbers. That is what `order` is for:
 
 ![Five depths, 300 120 900 120 45, with the names tree, player, cloud, coin and rock in a second array beside them. After radix_sort the depths read 45 120 120 300 900 and the order array reads 4 1 3 0 2: the position each key came from. Reading the names through order gives rock, player, coin, tree, cloud.](../../images/guide/core-radix-order.svg "`radix_sort` sorts `keys` in place and fills `order` with where each key came from. Index the other array through `order`.")
 
@@ -218,7 +218,7 @@ A hash function turns data into a 64-bit number that looks random but is the sam
 
 | Call | What it hashes |
 | --- | --- |
-| `hash_u64(x)` | One integer. Usable in a constant expression. |
+| `hash_u64(x)` | One integer. It is `constexpr`, so the compiler can work it out for a constant. |
 | `hash_combine(seed, value)` | Folds another integer into a hash you already have. Chain it for each field. |
 | `hash_bytes(pointer, size)` | A run of bytes, such as the characters of a string. |
 
@@ -231,7 +231,7 @@ Str name = "potion";
 u64 hash_of_name = hash_bytes(name.data(), name.size());
 ```
 
-Two things to know before you use a hash for anything but a map. The functions are not seeded, so they give the same values in every run: good for tests, and no defence against someone who chooses keys in order to make them collide. And `hash_bytes` gives different values on big-endian machines, so do not store its results in a file that another kind of machine will read.
+Two things to know before you use a hash for anything but a map. The functions are not seeded, so they give the same values in every run: good for tests, and no defence against someone who chooses keys in order to make them collide. And `hash_bytes` gives different values on big-endian machines, the few that store an integer's bytes in the opposite order, so do not store its results in a file that another kind of machine will read.
 
 ## Random numbers
 

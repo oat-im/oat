@@ -20,11 +20,11 @@ The OS layer is one set of declarations, `<oat/os.h>`, in the namespace `oat::os
 | Network | `oat::net`, over SDL3_net ([chapter 6](06-net.md)) | sockets and a poll loop ([chapter 5](05-sockets.md)) |
 | Error codes | a best guess: SDL reports text only | the system's own error number, mapped |
 
-If the program opens a window with SDL3, or must run on Windows, use `sdl3`. If it runs on a Linux or macOS machine with no screen, use `posix` and install nothing. Code that sticks to `<oat/os.h>` compiles unchanged against either, so the choice is not permanent.
+Use `sdl3` if the program opens a window with SDL3, needs `oat::net`, or must run on Windows. Use `posix` for a server or a command-line program on Linux or macOS: there is nothing to install, and it has the sockets and the poll loop of [chapter 5](05-sockets.md). Code that sticks to `<oat/os.h>` compiles unchanged against either, so the choice is not permanent.
 
 ## The build file
 
-The projects in this guide choose by platform: `sdl3` on Windows, where it is the only backend, and `posix` everywhere else, so that Linux and macOS readers have nothing to install. Make a folder `os-hello` with this in it:
+[Your first project](../1-start/03-first-project.md) turned the `sdl3` backend off with `set(OAT_BUILD_OS OFF)`. The projects in this guide keep it off on Linux and macOS and turn `posix` on in its place, so that there is nothing to install. On Windows, where `sdl3` is the only backend, they turn it back on. Make a folder `os-hello` with this in it:
 
 ```cmake file=os-hello/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -47,7 +47,7 @@ oat_use(os-hello os LINT src)
 target_precompile_headers(os-hello PRIVATE <stdio.h>)
 ```
 
-Two things differ from the first project. The `set` lines turn one backend on and the other off, and `oat_use` has a new word, `os`. It means "the OS backend of this build of oat, whichever one that is": it links the backend and puts `<oat/os.h>` in front of every source file, next to `<oat/oat.h>`. You can also name the backend outright with `sdl3` or `posix`; `os` saves you from repeating the `if(WIN32)` further down.
+Two things differ from the first project. The `set` lines turn exactly one backend on, and `oat_use` has a new word, `os`. It means "the OS backend of this build of oat, whichever one that is": it links the backend and puts `<oat/os.h>` in front of every source file, next to `<oat/oat.h>`. You can also name the backend outright with `sdl3` or `posix`; `os` saves you from repeating the `if(WIN32)` further down.
 
 A game that uses SDL3 on every platform drops the `if` and keeps the default:
 
@@ -58,13 +58,7 @@ set(OAT_BUILD_OS ON)
 <details>
 <summary>Installing SDL3</summary>
 
-oat finds SDL3 with `find_package(SDL3 CONFIG)`, so any installation that CMake can find will do.
-
-- **macOS:** `brew install sdl3`.
-- **Linux:** recent distributions have a package (`libsdl3-dev` on Debian and Ubuntu, `SDL3-devel` on Fedora, `sdl3` on Arch). Ubuntu 24.04 does not: build it from source, below.
-- **Windows:** `vcpkg install sdl3` and configure with vcpkg's toolchain file, or build from source.
-
-From source, which is what oat's own tests do:
+oat finds SDL3 with `find_package(SDL3 CONFIG)`, so any installation that CMake can find will do. oat's own tests build it from source, on all three systems:
 
 ```bash
 git clone --depth 1 --branch release-3.2.0 \
@@ -75,7 +69,11 @@ cmake --build SDL/build --config Release --parallel
 cmake --install SDL/build --config Release
 ```
 
-Then tell your own project where it went: `cmake -S . -B build -DCMAKE_PREFIX_PATH=$HOME/sdl3`. SDL3 is a shared library, so the program also has to find it when it runs: add `$HOME/sdl3/lib` to `LD_LIBRARY_PATH` on Linux, or `$HOME/sdl3/bin` to `PATH` on Windows.
+Then tell your own project where it went: `cmake -S . -B build -DCMAKE_PREFIX_PATH=$HOME/sdl3`. SDL3 is a shared library, a separate file that is loaded when the program starts, so the program has to find it again when it runs: add `$HOME/sdl3/lib` to `LD_LIBRARY_PATH` on Linux and to `DYLD_LIBRARY_PATH` on macOS, or `$HOME/sdl3/bin` to `PATH` on Windows.
+
+On Linux, SDL3 wants the development packages of X11 or Wayland before it will configure. oat's tests open no window, so they add `-DSDL_UNIX_CONSOLE_BUILD=ON` to the first `cmake` line, which lets SDL3 build without them. That is enough for `<oat/os.h>` and not for a game.
+
+A package manager is quicker where it has SDL3. On Windows, oat's CI also takes SDL3 from vcpkg (`vcpkg install sdl3`, then configure with vcpkg's toolchain file). The other names are the packagers' own and were not tried for this guide: `brew install sdl3` on macOS; `libsdl3-dev` on Debian and Ubuntu, `SDL3-devel` on Fedora, `sdl3` on Arch. Ubuntu 24.04 has no SDL3 package.
 
 </details>
 
@@ -114,6 +112,13 @@ open failed: NotFound (No such file or directory)
 
 Three calls, one from each corner of the OS layer: start-up, the clock, and a file that is not there.
 
+<details>
+<summary>On Windows</summary>
+
+This build was not run on Windows for this guide. What the repository says it needs: SDL3 installed, the three `if(MSVC)` lines from [Your first project](../1-start/03-first-project.md) after `project(...)`, and `SDL3.dll` next to the program or on `PATH` when it runs. The program is then `.\build\Debug\os-hello.exe`. The text in brackets on the last line is SDL's wording, not the one above.
+
+</details>
+
 ## `os::init()` and what it is for
 
 Call `os::init()` first thing in `main`. On the `sdl3` backend it sends SDL's own memory allocations through `oat::heap()`, so they are counted by `heap_stats()` with everything else. SDL cannot switch allocators once it has allocated, so `init` must run before any other SDL call, and returns `InvalidArgument` if it is too late. On the `posix` backend it does nothing and succeeds.
@@ -141,7 +146,7 @@ CMake Error at build/_deps/oat-src/cmake/oatUse.cmake:16 (message):
   posix
 ```
 
-The fix is in the `set` lines above `FetchContent_Declare`: exactly one of `OAT_BUILD_OS` and `OAT_BUILD_POSIX` is `ON`. The other two messages you can meet here:
+The fix is in the `set` lines above `FetchContent_Declare`: exactly one of `OAT_BUILD_OS` and `OAT_BUILD_POSIX` is `ON`. Three more messages you can meet here:
 
 | What happened | CMake says | Fix |
 | --- | --- | --- |
@@ -153,14 +158,14 @@ The fix is in the `set` lines above `FetchContent_Declare`: exactly one of `OAT_
 
 ## When you do not need a backend
 
-A program that only computes, or that draws a terminal interface with `oat::tui`, needs neither: the terminal UI reads the keyboard and the clock on its own. Leave both options off, as the first project did, and add a backend on the day you want a file, a thread or a socket.
+A program that only computes, or that draws a terminal interface with `oat::tui`, needs neither: the terminal UI reads the keyboard and the clock on its own. Keep the first project's `set(OAT_BUILD_OS OFF)`, leave `OAT_BUILD_POSIX` alone, and add a backend on the day you want a file, a thread or a socket.
 
 ## In short
 
 | You want | Write |
 | --- | --- |
 | The `posix` backend | `set(OAT_BUILD_OS OFF)` and `set(OAT_BUILD_POSIX ON)` before fetching oat |
-| The `sdl3` backend | nothing: `OAT_BUILD_OS` is on by default. SDL3 must be installed. |
+| The `sdl3` backend | no `set(OAT_BUILD_OS OFF)`: it is on by default. SDL3 must be installed. |
 | To link whichever was built | `oat_use(app os LINT src)` |
 | Start-up | `os::init()` at the top of `main`; required only for SDL memory tracking |
 | To branch on a failure | `if (!r)` and `r.error()`: `Error::NotFound`, `Error::PermissionDenied`, ... |

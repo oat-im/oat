@@ -105,7 +105,7 @@ The two `Fixed` ones hold their elements inside themselves: eight `u32` and a le
 
 ## What each operation costs
 
-"One step" below means the time does not depend on how many elements there are. "Shifts" means every element after that position is moved by one place.
+"One step" below means the time does not depend on how many elements there are. "Shifts" means every element after that position is moved by one place. A hash is a number worked out from a key, which is how a map finds the key's place without searching.
 
 | Container | Add | Remove | Find | Walk all |
 | --- | --- | --- | --- | --- |
