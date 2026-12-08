@@ -358,6 +358,42 @@ def bounds():
     return f
 
 
+def linked_list():
+    f = Figure("core-list", 960, 380, "An intrusive list: the prev and next pointers are fields of the pool's elements, "
+               "and the list itself is a head and a tail pointer")
+    f.add(f.text(40, 54, "The links are inside the elements", 26, weight=700))
+    w, h, top, xs = 220, 132, 150, [80, 370, 660]
+    for x, name, hp in zip(xs, ("knight", "archer", "mage"), (30, 20, 12)):
+        f.add(f.box(x, top, w, h, None, "matcha"),
+              f.text(x + 16, top + 30, "name: " + name, 17, "ink", "mono"),
+              f.text(x + 16, top + 56, "hp: %d" % hp, 17, "ink", "mono"),
+              f.text(x + 16, top + 90, "prev", 17, "taro", "mono", 700),
+              f.text(x + w - 16, top + 90, "next", 17, "berry", "mono", 700, anchor="end"),
+              f.text(x + w / 2, top + 118, "from ListNode<>", 16, "tx2", anchor="middle"))
+    for a, b in zip(xs, xs[1:]):
+        f.add(f.arrow(a + w + 4, top + 74, b - 6, top + 74, "berry", width=2),
+              f.arrow(b - 4, top + 98, a + w + 6, top + 98, "taro", width=2))
+    f.add(f.chip(xs[0] + 60, 88, "list.head", "accent"), f.arrow(xs[0] + 110, 118, xs[0] + 110, top - 6, "accent"),
+          f.chip(xs[2] + 66, 88, "list.tail", "accent"), f.arrow(xs[2] + 110, 118, xs[2] + 110, top - 6, "accent"),
+          f.text(40, 340, "Three elements of a Pool<Unit>. The list allocates nothing of its own.", 18, "ink"))
+    return f
+
+
+def seed():
+    f = Figure("core-seed", 960, 330, "Two generators with seed 4 give the same six rolls, 2 6 3 6 2 4; "
+               "one with seed 5 gives 2 4 4 5 4 5")
+    f.add(f.text(40, 54, "The seed selects the sequence", 26, weight=700))
+    rows = [("Rng::seeded(4)", [2, 6, 3, 6, 2, 4], "matcha"), ("Rng::seeded(4)", [2, 6, 3, 6, 2, 4], "matcha"),
+            ("Rng::seeded(5)", [2, 4, 4, 5, 4, 5], "honey")]
+    for i, (label, rolls, colour) in enumerate(rows):
+        y = 96 + i * 72
+        f.add(f.text(40, y + 32, label, 18, "ink", "mono"),
+              f.cells(330, y, rolls, w=64, h=48, states=[colour] * 6))
+    f.add(f.text(760, 96 + 32, "the same", 17, "tx2"), f.text(760, 168 + 32, "the same", 17, "tx2"),
+          f.text(760, 240 + 32, "different", 17, "tx2"))
+    return f
+
+
 FIGURES = {
     "core-choose": choose,
     "core-remove": remove,
@@ -368,4 +404,6 @@ FIGURES = {
     "core-pool-generation": pool_generation,
     "core-radix-order": radix_order,
     "core-bounds": bounds,
+    "core-list": linked_list,
+    "core-seed": seed,
 }

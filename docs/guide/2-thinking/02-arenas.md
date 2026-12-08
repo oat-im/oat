@@ -180,7 +180,7 @@ Note the `a = {};` lines. After `reset()` the arrays still hold pointers into me
 
 ## What an arena cannot do
 
-**Free one thing in the middle.** Calling `free` on a container whose allocator is an arena is allowed, and unless that container was the last allocation it does nothing. If objects must come and go one at a time for as long as the program runs, an arena only ever fills up: use the heap, or a [`Pool`](../3-core/06-pools-and-lists.md).
+**Free one thing in the middle.** Calling `free` on a container whose allocator is an arena is allowed, and unless that container was the last allocation it does nothing. If objects must come and go one at a time for as long as the program runs, an arena only ever fills up: use the heap, or a [`Pool`](../3-core/06-pools-and-handles.md).
 
 **Keep things past a reset.** A pointer, a `Str` or a container that was allocated from the arena is invalid after `reset()`, and no compiler will tell you. Copy what has to survive into memory that lives longer, before the reset.
 

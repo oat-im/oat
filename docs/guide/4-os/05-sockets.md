@@ -2,7 +2,7 @@
 
 Write a server that talks to many clients on one thread, with non-blocking sockets and a poll loop.
 
-The `posix` backend has two things the `sdl3` backend does not: TCP sockets and a `Poller` that waits on them. TCP is the internet's way of making a connection between two programs: bytes arrive in the order they were sent, or the connection breaks. This chapter builds an echo server: whatever a client sends comes straight back. It runs on Linux and macOS only, and assumes [Pools, handles and lists](../3-core/06-pools-and-lists.md).
+The `posix` backend has two things the `sdl3` backend does not: TCP sockets and a `Poller` that waits on them. TCP is the internet's way of making a connection between two programs: bytes arrive in the order they were sent, or the connection breaks. This chapter builds an echo server: whatever a client sends comes straight back. It runs on Linux and macOS only, and assumes [Pools and handles](../3-core/06-pools-and-handles.md).
 
 ## Sockets that never wait
 

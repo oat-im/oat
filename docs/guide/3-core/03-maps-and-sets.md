@@ -4,7 +4,36 @@ Find values by key with `Map`, remember keys with `Set`, and know which types ca
 
 Both are declared in [`oat/map.h`](../../../include/oat/map.h). A `Map<K, V>` stores pairs of a key and a value and finds the value for a key without walking the pairs. A `Set<K>` is a map with no values.
 
+## The terms
+
+| Term | What it is |
+| --- | --- |
+| Key | What you look things up by: a name, an id, a grid position. Each key is in the map at most once. |
+| Value | What is stored for a key. |
+| Pair | A key and its value together. A map is a collection of pairs. |
+| Hash | A number worked out from a key. The map uses it to decide where the pair is stored, so a lookup goes straight there. |
+
+The smallest use, a line at a time:
+
+```cpp
+Map<Str, u32> price;                      // keys are text, values are numbers
+OAT_DEFER(price.free(h));
+
+price.insert("potion", 50, h);            // add a pair; may need memory, so it takes h
+price.insert("arrow", 2, h);
+
+if (u32* p = price.find("potion")) {      // a pointer to the value, or nullptr
+  printf("a potion costs %u\n", *p);
+}
+bool sells_shields = price.contains("shield");   // false
+u32 kinds = price.len();                  // 2: a function here, with brackets
+```
+
+`find` returns a pointer because the key may not be there. The `if` tests the pointer and names it in one line.
+
 ## Counting with a map
+
+The next program counts how many of each item a party picked up, then changes and removes entries. Each `printf` shows the result of the call before it.
 
 <details>
 <summary>The build file for this chapter</summary>
@@ -114,7 +143,7 @@ That pointer, and the reference from `get_or_insert`, point into the map's own s
 
 ## Walking a map
 
-The program printed `key`, `arrow`, `potion`, `gem`, which is neither the order they went in nor alphabetical. A map keeps pairs wherever their keys' hashes put them, and that order changes when the map grows. If you need an order, copy the keys into an [`Array` and sort it](07-algorithms.md), or keep an `Array` beside the map as [`Inventory` does](01-choosing-a-container.md#two-together).
+The program printed `key`, `arrow`, `potion`, `gem`, which is neither the order they went in nor alphabetical. A map keeps pairs wherever their keys' hashes put them, and that order changes when the map grows. If you need an order, copy the keys into an [`Array` and sort it](08-sorting-and-searching.md), or keep an `Array` beside the map as [`Inventory` does](01-choosing-a-container.md#two-together).
 
 Changing `e.value` during the walk is fine. Adding or removing pairs during it is not: collect the keys first, then remove them.
 
@@ -225,7 +254,7 @@ step 5 returns to (0, 0)
 4 tiles visited
 ```
 
-`hash` must give equal keys the same number, and `eq` says when two keys are the same. [`hash_u64` and `hash_combine`](07-algorithms.md) are the building blocks for both.
+`hash` must give equal keys the same number, and `eq` says when two keys are the same. [`hash_u64` and `hash_combine`](09-hashing-and-random.md) are the building blocks for both.
 
 ### Text keys
 
@@ -248,8 +277,8 @@ A `Set<K>` has `insert(key, h)`, which returns `true` if the key was new, and `c
 | --- | --- |
 | A handful of pairs, say fewer than twenty | An `Array` of pairs and a loop. It is less code, needs no hash and keeps its order. |
 | Keys are small numbers that are mostly all present: 0 to N | An `Array` indexed by the key, or a `BitSet` for a `Set`. |
-| You need the pairs in key order | A sorted `Array` and [`lower_bound`](07-algorithms.md). |
-| The values are objects that other things point at | A [`Pool`](06-pools-and-lists.md), and a `Map` from key to `Handle` if you need the lookup. |
+| You need the pairs in key order | A sorted `Array` and [`lower_bound`](08-sorting-and-searching.md). |
+| The values are objects that other things point at | A [`Pool`](06-pools-and-handles.md), and a `Map` from key to `Handle` if you need the lookup. |
 
 ## In short
 

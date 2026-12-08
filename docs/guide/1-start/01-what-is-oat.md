@@ -111,8 +111,8 @@ The names most programs use, for reference. You do not need to learn them now.
 | `StrBuf` | A growable string that owns its text | [Strings and text](../3-core/04-strings.md) |
 | `Sym` | A string turned into a number, cheap to compare and to use as a key | [Interned strings](../3-core/05-interning.md) |
 | `StrTable` | The table that turns strings into `Sym`s and back | [Interned strings](../3-core/05-interning.md) |
-| `Pool<T>` | Storage whose elements never move | [Pools, handles and lists](../3-core/06-pools-and-lists.md) |
-| `Handle<T>` | A reference into a `Pool` that knows when its element is gone | [Pools, handles and lists](../3-core/06-pools-and-lists.md) |
+| `Pool<T>` | Storage whose elements never move | [Pools and handles](../3-core/06-pools-and-handles.md) |
+| `Handle<T>` | A reference into a `Pool` that knows when its element is gone | [Pools and handles](../3-core/06-pools-and-handles.md) |
 | `Result<T>` | A `T`, or the reason there is none | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
 | `err(...)` | Returns an error from a function that returns a `Result` | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
 | `OAT_TRY` | Unwraps a `Result`, or returns its error to the caller | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |

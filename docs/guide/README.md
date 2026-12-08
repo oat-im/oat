@@ -38,9 +38,11 @@ A tour of `<oat/oat.h>`: arrays, maps, strings, pools, sorting, hashing and rand
 2. [Arrays, rings and bit sets](3-core/02-arrays.md): Use `Array` for lists, `FixedArray` when the size has a known limit, `RingBuffer` for queues and histories, and `BitSet` for flags.
 3. [Maps and sets](3-core/03-maps-and-sets.md): Find values by key with `Map`, remember keys with `Set`, and know which types can be keys and what a lookup hands back.
 4. [Strings and text](3-core/04-strings.md): Read text through `Str` views, build it in a `StrBuf`, and turn lines of `key = value` into numbers with `split_once`, `trim` and `parse_int`.
-5. [Interned strings](3-core/05-interning.md): Turn names into `Sym` numbers with a `StrTable`, so that comparing two names, or using one as a map key, costs one integer.
-6. [Pools, handles and lists](3-core/06-pools-and-lists.md): Keep objects that come and go in a `Pool`, refer to them with `Handle`s that know when their object is gone, and order them with an `IntrusiveList`.
-7. [Sorting, searching, hashing and random numbers](3-core/07-algorithms.md): Sort a span three ways, find things in sorted data, hash your own key types and draw random numbers you can repeat.
+5. [Interned strings](3-core/05-interning.md): Store each name once in a `StrTable` and pass a number, a `Sym`, in its place, so that comparing two names compares two integers.
+6. [Pools and handles](3-core/06-pools-and-handles.md): Keep objects that come and go in a `Pool`, and refer to them with `Handle`s that stop working when their object is removed.
+7. [Lists](3-core/07-lists.md): Put pool elements in an order of your own, or in a group, with an `IntrusiveList` that allocates nothing.
+8. [Sorting and searching](3-core/08-sorting-and-searching.md): Sort an array of structs by any field, break ties by a second field, and find things in sorted data.
+9. [Hashing and random numbers](3-core/09-hashing-and-random.md): Hash your own key types for a `Map`, and draw random numbers that repeat from a seed.
 
 ### [The operating system](4-os/README.md)
 

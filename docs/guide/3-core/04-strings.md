@@ -29,6 +29,8 @@ printf("%.*s\n", static_cast<int>(first.size()), first.data());
 
 The `printf` line shows the one awkward part. `first` views six bytes in the middle of a longer literal, so there is no zero byte after them, and `%s` would print on until it found one. `%.*s` takes a length and then a pointer and prints exactly that many bytes.
 
+`printf("%s", first.data())` has the same fault and compiles without a warning. It happens to work when the `Str` is a whole string literal, because a literal ends with a zero byte, and prints too much the day the `Str` comes from `substr`, `trim`, `split_once` or a file. Use `%.*s` for every `Str`.
+
 > [!WARNING]
 > Passing a `Str` itself to `%s` compiles with a warning, `format '%s' expects argument of type 'char*', but argument 2 has type 'oat::Str'`, and at run time prints garbage or crashes. Treat format warnings as errors.
 

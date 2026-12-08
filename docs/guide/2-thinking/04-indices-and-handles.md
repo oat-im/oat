@@ -174,7 +174,7 @@ if (Enemy* e = pool.get(boss)) e->hp -= 25;
 pool.free(h);
 ```
 
-[Pools, handles and lists](../3-core/06-pools-and-lists.md) covers them. A `Map` is stricter than an `Array`: any insert *or remove* can move its entries, so a pointer from `find` is good only until the next one.
+[Pools and handles](../3-core/06-pools-and-handles.md) covers them. A `Map` is stricter than an `Array`: any insert *or remove* can move its entries, so a pointer from `find` is good only until the next one.
 
 ```cpp
 Map<u32, Enemy> by_id;

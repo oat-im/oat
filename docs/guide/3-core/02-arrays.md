@@ -6,7 +6,25 @@ Everything in this chapter is declared in [`oat/array.h`](../../../include/oat/a
 
 ## Array
 
-An `Array<T>` is three fields: `data` points at a block of elements, `len` says how many are in use and `cap` how many the block has room for. This program runs through the calls that change one:
+An `Array<T>` is a list of values of one type, `T`, that grows as you add to it. The values are its **elements**. It is three fields: `data` points at a block of memory that holds the elements, `len` says how many are in use and `cap` how many the block has room for.
+
+The smallest use, a line at a time:
+
+```cpp
+Array<u32> scores;                        // empty: no memory yet
+OAT_DEFER(scores.free(h));                // give the memory back when this scope ends
+
+scores.push(70, h);                       // add at the end; may need memory, so it takes h
+scores.push(90, h);
+
+u32 first = scores[0];                    // by position, counted from 0
+u32 count = scores.len;                   // how many: a field, no brackets
+for (u32 s : scores) printf("%u\n", s);   // every element, in order
+```
+
+`h` is the heap allocator from [Your first project](../1-start/03-first-project.md). `Array` has no constructor and no destructor, which is why the second line is there: nothing frees the block unless you say so.
+
+The next program runs through the calls that change an array, and prints the array after each. `show` is a helper that prints a label and the elements:
 
 <details>
 <summary>The build file for this chapter</summary>
@@ -81,7 +99,9 @@ resize(7)            60 15 30 40 0 0 0
 after clear(): len 0, cap 8
 ```
 
-`show` takes a `Span<const u32>`: a pointer and a length that view someone else's elements. `a.span()` makes one. A function that only reads a list should take a `Span`, because then it works for an `Array`, a `FixedArray`, a plain C array or part of any of them.
+Read the output a line at a time against the call named at its left.
+
+`show` takes a `Span<const u32>`. A **span** is a pointer and a length that view elements stored somewhere else; it owns nothing. `a.span()` makes one over an array's elements. A function that only reads a list should take a `Span`, because then it works for an `Array`, a `FixedArray`, a plain C array or part of any of them.
 
 Calls that can need more room (`push`, `insert`, `resize`) end with the allocator. Calls that cannot (`remove_ordered`, `remove_swap`, `pop`, `clear`) do not take one.
 
@@ -99,7 +119,7 @@ Calls that can need more room (`push`, `insert`, `resize`) end with the allocato
 | `a[i]`, `a.last()` | The element at `i`; the last element. |
 | `a.len`, `a.is_empty()` | How many elements; whether there are none. `len` is a field: no brackets. |
 | `for (T& v : a)` | Walks the elements in order. |
-| `a.span()` | A `Span<T>` over the elements, for functions and for [`sort`](07-algorithms.md). |
+| `a.span()` | A `Span<T>` over the elements, for functions and for [`sort`](08-sorting-and-searching.md). |
 | `a.reserve(n, h)` | Makes room for `n` elements in total, without changing `len`. |
 | `a.resize(n, h)` | Sets `len` to `n`. New elements are zero bytes. |
 | `a.clear()`, `a.free(h)` | Forget the elements but keep the block; give the block back. |

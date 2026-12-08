@@ -73,12 +73,12 @@ In an optimized build `std` is faster here: `std::vector::push_back` is inlined 
 | `deque`, `queue` | `RingBuffer<T>` | Capacity fixed when created |
 | `bitset`, `vector<bool>` | `FixedBitSet<N>`, `BitSet` | |
 | `unordered_map`, `unordered_set` | [`Map<K, V>`, `Set<K>`](../3-core/03-maps-and-sets.md) | No pointer stability; `find` returns a pointer or `nullptr` |
-| `map`, `set` (sorted) | A sorted `Array` and [`lower_bound`](../3-core/07-algorithms.md) | |
+| `map`, `set` (sorted) | A sorted `Array` and [`lower_bound`](../3-core/08-sorting-and-searching.md) | |
 | `string` | [`StrBuf`](../3-core/04-strings.md) | Build with `append` and `appendf` |
 | `string_view` | `Str` | |
 | `optional`, `expected` | `Option`, `Result` | |
 | `unique_ptr<T>` | A value, or a `T*` with an explicit `free` | Ownership is a convention you write down |
-| `shared_ptr`, `weak_ptr` | [`Handle<T>` into a `Pool<T>`](../3-core/06-pools-and-lists.md) | A stale handle resolves to `nullptr` |
+| `shared_ptr`, `weak_ptr` | [`Handle<T>` into a `Pool<T>`](../3-core/06-pools-and-handles.md) | A stale handle resolves to `nullptr` |
 | `list` | `IntrusiveList<T>` | The links live inside the elements |
 | `function<void()>` | A function pointer and a `void* ctx` | No capturing lambdas across an API |
 | `sort`, `lower_bound` | `sort`, `sort_stable`, `radix_sort`, `lower_bound` | Take a `Span` |

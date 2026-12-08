@@ -209,7 +209,7 @@ struct Buffer {
 In an `Array<Buffer>`, growth copies the bytes to a new block, and every `cursor` still points into the old one. No library can detect that. Store an offset (`u32 cursor = 0;`) and the type is plain data again.
 
 > [!WARNING]
-> Never put a type in an oat container that holds a pointer to itself or to one of its own fields. Keep an index or an offset, or keep such objects in a [`Pool`](../3-core/06-pools-and-lists.md), whose elements never move.
+> Never put a type in an oat container that holds a pointer to itself or to one of its own fields. Keep an index or an offset, or keep such objects in a [`Pool`](../3-core/06-pools-and-handles.md), whose elements never move.
 
 ## When this is the wrong tool
 

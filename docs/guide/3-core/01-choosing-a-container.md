@@ -21,8 +21,8 @@ The same chart as a table, with the chapter that covers each:
 | Text you are reading | `Str` | [Strings](04-strings.md) |
 | Text you are building | `StrBuf` | [Strings](04-strings.md) |
 | Names that are compared and used as keys all the time | `StrTable`, `Sym` | [Interned strings](05-interning.md) |
-| Objects that are created and removed while other objects refer to them | `Pool<T>`, `Handle<T>` | [Pools](06-pools-and-lists.md) |
-| Pool objects that also need an order, or membership in a group | `IntrusiveList<T>` | [Pools](06-pools-and-lists.md) |
+| Objects that are created and removed while other objects refer to them | `Pool<T>`, `Handle<T>` | [Pools](06-pools-and-handles.md) |
+| Pool objects that also need an order, or membership in a group | `IntrusiveList<T>` | [Lists](07-lists.md) |
 
 If you are unsure, use an `Array`. Most data in most programs is a list that is filled and then walked, and no other container is walked faster. Move to something else when you can say which row of the table you are in.
 
@@ -166,7 +166,7 @@ oat has no linked list of separately allocated nodes, no sorted tree and no doub
 
 | You wanted | Use |
 | --- | --- |
-| A sorted map you can walk in key order | An `Array` kept sorted with [`lower_bound`](07-algorithms.md), or a `Map` whose keys you sort when you need the order. |
+| A sorted map you can walk in key order | An `Array` kept sorted with [`lower_bound`](08-sorting-and-searching.md), or a `Map` whose keys you sort when you need the order. |
 | A queue with no fixed limit | An `Array` with a read position that you `clear()` when the queue runs empty, or a `RingBuffer` sized for the worst case. |
 | A list with cheap removal from the middle | `Pool` plus `IntrusiveList`, or an `Array` with `remove_swap` if order does not matter. |
 | A container of containers | It works (`Array<Array<u32>>`), but you free the inner ones yourself. An arena that is reset as a whole is usually less code: see [Arenas and lifetimes](../2-thinking/02-arenas.md). |
