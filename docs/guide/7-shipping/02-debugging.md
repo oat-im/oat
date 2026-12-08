@@ -44,8 +44,8 @@ int main() {
   scores.push(55, h);
   scores.push(70, h);
 
-  printf("total: %u\n", scores[0] + scores[1] + scores[2]);
-  printf("fourth: %u\n", scores[3]);
+  print("total: %u\n", scores[0] + scores[1] + scores[2]);
+  print("fourth: %u\n", scores[3]);
   return 0;
 }
 ```
@@ -83,7 +83,7 @@ A game wants the message in a log file, not on a terminal nobody is looking at. 
 using namespace oat;
 
 static void report(const char* expr, const char* file, int line) {
-  fprintf(stderr, "scores stopped: %s\n", expr);
+  eprint("scores stopped: %s\n", expr);
   FILE* log = fopen("crash.txt", "w");
   if (!log) return;
   fprintf(log, "%s:%d: %s\n", file, line, expr);
@@ -100,8 +100,8 @@ int main() {
   scores.push(55, h);
   scores.push(70, h);
 
-  printf("total: %u\n", scores[0] + scores[1] + scores[2]);
-  printf("fourth: %u\n", scores[3]);
+  print("total: %u\n", scores[0] + scores[1] + scores[2]);
+  print("fourth: %u\n", scores[3]);
   return 0;
 }
 ```
@@ -131,7 +131,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(leak src/main.cpp)
 oat_use(leak LINT src)
-target_precompile_headers(leak PRIVATE <stdio.h>)
 ```
 
 ```cpp file=shipping-leak/src/main.cpp
@@ -148,7 +147,7 @@ static void greet_everyone(Allocator& h) {
   OAT_DEFER(lines.free(h));
   lines.push(greeting("ada", h), h);
   lines.push(greeting("grace", h), h);
-  for (StrBuf& line : lines) printf("%s\n", line.c_str());
+  for (StrBuf& line : lines) print("%s\n", line);
 }
 
 int main() {
@@ -156,9 +155,8 @@ int main() {
   greet_everyone(h);
 
   HeapStats stats = heap_stats();
-  u32 blocks = static_cast<u32>(stats.live_count);
-  u32 bytes = static_cast<u32>(stats.live_bytes);
-  printf("still allocated: %u blocks, %u bytes\n", blocks, bytes);
+  print("still allocated: %u blocks, %u bytes\n", stats.live_count,
+        stats.live_bytes);
   return 0;
 }
 ```
@@ -186,7 +184,7 @@ static void greet_everyone(Allocator& h) {
   OAT_DEFER(lines.free(h));
   lines.push(greeting("ada", h), h);
   lines.push(greeting("grace", h), h);
-  for (StrBuf& line : lines) printf("%s\n", line.c_str());
+  for (StrBuf& line : lines) print("%s\n", line);
   for (StrBuf& line : lines) line.free(h);
 }
 
@@ -195,9 +193,8 @@ int main() {
   greet_everyone(h);
 
   HeapStats stats = heap_stats();
-  u32 blocks = static_cast<u32>(stats.live_count);
-  u32 bytes = static_cast<u32>(stats.live_bytes);
-  printf("still allocated: %u blocks, %u bytes\n", blocks, bytes);
+  print("still allocated: %u blocks, %u bytes\n", stats.live_count,
+        stats.live_bytes);
   return 0;
 }
 ```
@@ -231,7 +228,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(stale src/main.cpp)
 oat_use(stale LINT src)
-target_precompile_headers(stale PRIVATE <stdio.h>)
 ```
 
 ```cpp file=shipping-stale/src/main.cpp
@@ -251,10 +247,10 @@ int main() {
   Array<Reading> readings;
   readings.push(Reading{21.5f, 1}, temp);
   Reading* first = &readings[0];
-  printf("before reset: %.1f\n", first->celsius);
+  print("before reset: %.1f\n", first->celsius);
 
   frame.reset(); // everything from `temp` is gone
-  printf("after reset:  %.1f\n", first->celsius);
+  print("after reset:  %.1f\n", first->celsius);
   return 0;
 }
 ```
@@ -287,7 +283,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(stale src/main.cpp)
 oat_use(stale LINT src)
-target_precompile_headers(stale PRIVATE <stdio.h>)
 ```
 
 ```console run=shipping-stale exit=1
@@ -301,12 +296,13 @@ The second line never prints. In its place is a long report, of which these line
 ```console
 ==14529==ERROR: AddressSanitizer: use-after-poison on address ...
 READ of size 4 at 0x531000014810 thread T0
-    #0 0x55a5ea09fa84 in main /home/you/stale/src/main.cpp:20
+    #0 0x55a5ea09fa84 in void oat::print<float>(...) .../include/oat/str.h
+    #1 0x55a5ea09f8c0 in main /home/you/stale/src/main.cpp:20
 ...
-SUMMARY: AddressSanitizer: use-after-poison /home/you/stale/src/main.cpp:20 in main
+SUMMARY: AddressSanitizer: use-after-poison .../include/oat/str.h in void oat::print<float>(...)
 ```
 
-`main.cpp:20` is the second `printf`. "Poison" is ASan's word for bytes a program has declared off limits: when it is compiled with ASan, oat poisons arena memory on `reset`, and when a container in an arena grows and leaves its old storage behind.
+The read is inside `print`, and the frame under it, `main.cpp:20`, is the second `print` in the program. "Poison" is ASan's word for bytes a program has declared off limits: when it is compiled with ASan, oat poisons arena memory on `reset`, and when a container in an arena grows and leaves its old storage behind.
 
 > [!IMPORTANT]
 > The two lines must come before oat is added, so that oat is compiled with them too. With ASan on your program alone, this bug is not reported: the run above prints `21.5` twice. `OAT_SANITIZE` in oat's option list does the same job only when oat is the top-level project.

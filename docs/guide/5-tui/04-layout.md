@@ -58,7 +58,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-layout src/main.cpp)
 oat_use(tui-layout tui LINT src)
-target_precompile_headers(tui-layout PRIVATE <stdio.h>)
 ```
 
 `src/main.cpp` is the five blocks that follow, in order. First the smallest window the program draws in, and a name for each pane:
@@ -163,9 +162,8 @@ void view(const Model& m, Buffer& frame) {
     frame.fill(r, " ", s);
 
     char size[24];
-    int n = snprintf(size, sizeof(size), " %ux%u ", unsigned{r.w}, unsigned{r.h});
     u16 x = frame.put(static_cast<u16>(r.x + 1), r.y, NAMES[i], s, r);
-    x = frame.put(x, r.y, Str(size, static_cast<usize>(n)), s, r);
+    x = frame.put(x, r.y, format_into(size, " %ux%u ", r.w, r.h), s, r);
     if (i == m.picked)
       frame.set_style(Rect{r.x, r.y, static_cast<u16>(x - r.x), 1},
                       Style{.fg = COLORS[i], .bg = s.fg, .attrs = attr::Bold});

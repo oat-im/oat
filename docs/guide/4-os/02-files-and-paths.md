@@ -26,7 +26,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(os-save src/main.cpp)
 oat_use(os-save os LINT src)
-target_precompile_headers(os-save PRIVATE <stdio.h>)
 ```
 
 The program loads a level number from `saves/slot1.sav`, "plays" by adding one, and saves. Before it overwrites a save it writes the old one to `saves/backup/`, under a name with the date and time in it. Run with any argument, it deletes the lot.
@@ -57,12 +56,12 @@ static Result<void> play(Str dir, Allocator& a) {
   if (old) {
     OAT_TRY(n, parse_int(trim(*old)));
     level = static_cast<u32>(n);
-    printf("loaded level %u\n", level);
+    print("loaded level %u\n", level);
     OAT_TRY(name, backup_name(level, a));
     OAT_TRY_VOID(os::create_dirs(os::join(dir, "backup", a)));
     OAT_TRY_VOID(os::write_entire_file(os::join(dir, name, a), *old));
   } else if (old.error() == Error::NotFound) {
-    printf("no save yet: starting at level 1\n");
+    print("no save yet: starting at level 1\n");
   } else {
     return err(old.error());
   }
@@ -72,12 +71,12 @@ static Result<void> play(Str dir, Allocator& a) {
   text.appendf(a, "%u\n", level);
   OAT_TRY_VOID(os::create_dirs(dir));
   OAT_TRY_VOID(os::write_entire_file(save, text.view()));
-  printf("saved level %u; saves/ holds:\n", level);
+  print("saved level %u; saves/ holds:\n", level);
 
   OAT_TRY(entries, os::list_dir(dir, a));
   for (const os::DirEntry& e : entries) {
     bool folder = e.kind == os::PathKind::Directory;
-    printf("  %s%s\n", e.name.data(), folder ? "/" : "");
+    print("  %s%s\n", e.name, folder ? "/" : "");
   }
   return {};
 }
@@ -110,15 +109,14 @@ int main(int argc, char**) {
   Result<void> done;
   if (argc > 1) {
     Result<u32> files = remove_folder(dir, a);
-    if (files) printf("removed saves/ and the %u files in it\n", *files);
+    if (files) print("removed saves/ and the %u files in it\n", *files);
     else done = err(files.error());
   } else {
     done = play(dir, a);
   }
   if (!done) {
     Str why = os::last_error_text();
-    int size = static_cast<int>(why.size());
-    printf("failed: %s (%.*s)\n", error_name(done.error()), size, why.data());
+    print("failed: %s (%s)\n", error_name(done.error()), why);
     return 1;
   }
   return 0;

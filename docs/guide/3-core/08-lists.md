@@ -2,7 +2,7 @@
 
 Put pool elements in an order of your own, or in a group, with an `IntrusiveList` that allocates nothing.
 
-`IntrusiveList` is in [`oat/pool.h`](../../../include/oat/pool.h). It is oat's only linked list. This chapter assumes [Pools and handles](06-pools-and-handles.md).
+`IntrusiveList` is in [`oat/pool.h`](../../../include/oat/pool.h). It is oat's only linked list. This chapter assumes [Pools and handles](07-pools-and-handles.md).
 
 ## What a linked list is
 
@@ -56,7 +56,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(list src/main.cpp)
 oat_use(list LINT src)
-target_precompile_headers(list PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -72,9 +71,9 @@ struct Unit : ListNode<> {
 };
 
 static void show(const char* what, IntrusiveList<Unit>& list) {
-  printf("%s:", what);
-  for (Unit& u : list) printf(" %s", u.name);
-  printf("\n");
+  print("%s:", what);
+  for (Unit& u : list) print(" %s", u.name);
+  print("\n");
 }
 ```
 
@@ -130,7 +129,7 @@ Linking the local `u` would be wrong. It is a different object from the pool's c
   units.remove(handles[1]);
   show("archer gone", turn_order);
 
-  printf("first to act: %s\n", turn_order.front()->name);
+  print("first to act: %s\n", turn_order.front()->name);
   return 0;
 }
 ```
@@ -218,9 +217,9 @@ int main() {
     u.hp -= 5;
     if (u.hp < 10) burning.remove(u);
   }
-  printf("still burning:");
-  for (Unit& u : burning) printf(" %s (hp %d)", u.name, u.hp);
-  printf("\n");
+  print("still burning:");
+  for (Unit& u : burning) print(" %s (hp %d)", u.name, u.hp);
+  print("\n");
 
   // Leaving the game: out of every list first, then out of the pool.
   Unit& archer = *units.get(handles[1]);
@@ -228,9 +227,9 @@ int main() {
   burning.remove(archer);
   units.remove(handles[1]);
 
-  printf("turn order:");
-  for (Unit& u : turn_order) printf(" %s", u.name);
-  printf("\nanything burning: %s\n", burning.is_empty() ? "no" : "yes");
+  print("turn order:");
+  for (Unit& u : turn_order) print(" %s", u.name);
+  print("\nanything burning: %s\n", burning.is_empty() ? "no" : "yes");
   return 0;
 }
 ```
@@ -262,7 +261,7 @@ The list is made of pointers into your elements, and it checks little. These are
 
 | Situation | Use instead |
 | --- | --- |
-| The order is a sort order that changes each frame | An `Array` of handles, [sorted](08-sorting-and-searching.md) when needed. |
+| The order is a sort order that changes each frame | An `Array` of handles, [sorted](09-sorting-and-searching.md) when needed. |
 | The order never changes after it is built | An `Array` of handles. |
 | A queue with a known largest size | A [`RingBuffer`](02-arrays.md#ringbuffer). |
 | You only need "is this one in the group?" | A `bool` field, or a [`BitSet`](02-arrays.md#bitset-and-fixedbitset) indexed by slot. |
@@ -281,4 +280,4 @@ The list is made of pointers into your elements, and it checks little. These are
 
 ---
 
-Next: [Sorting and searching](08-sorting-and-searching.md)
+Next: [Sorting and searching](09-sorting-and-searching.md)

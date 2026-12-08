@@ -271,5 +271,26 @@ def net_queue():
     return f
 
 
+def random_sources():
+    f = Figure("os-random", 960, 400, "Rng::seeded(4) gives the same numbers on every run and can be predicted. "
+               "OsRng takes its bytes from the operating system through a buffer, gives different numbers "
+               "on every run and cannot be predicted")
+    f.add(f.text(40, 54, "Two generators for two jobs", 26, weight=700))
+    f.add(f.text(40, 112, "Rng::seeded(4)", 18, "ink", "mono", 700),
+          f.cells(330, 84, [2, 6, 3, 6, 2, 4], w=64, h=48, states=["matcha"] * 6),
+          f.text(40, 164, "The seed decides every number. The same on every run,", 17, "tx2"),
+          f.text(40, 188, "so a level or a test can be replayed. Can be predicted.", 17, "tx2"))
+    system = f.box(40, 250, 210, 70, "the system", sub="its secure generator")
+    buffer = f.box(330, 250, 210, 70, "OsRng", sub="a buffer at a time")
+    calls = f.box(620, 250, 300, 70, None)
+    f.add(system, buffer, calls,
+          f.text(calls.mx, calls.y + 30, "next_u64()  range(1, 7)", 17, "ink", "mono", anchor="middle"),
+          f.text(calls.mx, calls.y + 54, "UuidGen::next()", 17, "ink", "mono", anchor="middle"),
+          f.arrow(system.right + 5, system.my, buffer.left - 5, buffer.my, "berry"),
+          f.arrow(buffer.right + 5, buffer.my, calls.left - 5, calls.my, "berry"),
+          f.text(40, 362, "Different on every run, and cannot be predicted: for tokens, keys and ids.", 17, "tx2"))
+    return f
+
+
 FIGURES = {"os-backends": backends, "os-atomic-write": atomic_write, "os-jobs": jobs, "os-hot-reload": hot_reload,
-           "os-event-loop": event_loop, "os-net-queue": net_queue}
+           "os-event-loop": event_loop, "os-net-queue": net_queue, "os-random": random_sources}

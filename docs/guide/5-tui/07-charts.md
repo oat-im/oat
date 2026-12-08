@@ -42,7 +42,7 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-charts src/main.cpp)
 oat_use(tui-charts tui LINT src)
-target_precompile_headers(tui-charts PRIVATE <stdio.h> <math.h>)
+target_precompile_headers(tui-charts PRIVATE <math.h>)
 ```
 
 `<math.h>` is in the list of precompiled headers because the program calls `sinf`.

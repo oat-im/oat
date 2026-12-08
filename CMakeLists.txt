@@ -344,8 +344,8 @@ if(OAT_INSTALL)
   set(oat_include_dest "${CMAKE_INSTALL_INCLUDEDIR}/oat")
   install(FILES
     ${oat_include}/algo.h ${oat_include}/array.h ${oat_include}/atomic.h ${oat_include}/base.h
-    ${oat_include}/map.h ${oat_include}/memory.h ${oat_include}/oat.h ${oat_include}/pool.h
-    ${oat_include}/str.h
+    ${oat_include}/int128.h ${oat_include}/map.h ${oat_include}/memory.h ${oat_include}/oat.h ${oat_include}/pool.h
+    ${oat_include}/str.h ${oat_include}/uuid.h
     DESTINATION ${oat_include_dest})
   if(OAT_BUILD_OS OR OAT_BUILD_POSIX)
     install(FILES ${oat_include}/os.h DESTINATION ${oat_include_dest})

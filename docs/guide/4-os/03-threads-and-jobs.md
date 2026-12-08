@@ -24,7 +24,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(os-jobs src/main.cpp)
 oat_use(os-jobs os LINT src)
-target_precompile_headers(os-jobs PRIVATE <stdio.h>)
 ```
 
 ```cpp file=os-jobs/src/main.cpp
@@ -55,7 +54,7 @@ int main() {
   if (a) a->join();
   if (b) b->join();
 
-  printf("two threads counted to %u\n", tally.count);
+  print("two threads counted to %u\n", tally.count);
   return 0;
 }
 ```
@@ -157,7 +156,7 @@ int main(int argc, char**) {
   u64 start = os::now_ns();
   fill(&heights, 0, count);                         // one thread, one batch
   u32 one_ms = static_cast<u32>((os::now_ns() - start) / 1000000);
-  printf("one thread:  checksum %u\n", checksum(heights));
+  print("one thread:  checksum %u\n", checksum(heights));
 
   os::JobSystem jobs;
   jobs.start();                                     // a worker per core, less one
@@ -168,11 +167,11 @@ int main(int argc, char**) {
   start = os::now_ns();
   jobs.parallel_for(count, 4096, fill, &heights);   // batches of 4,096
   u32 all_ms = static_cast<u32>((os::now_ns() - start) / 1000000);
-  printf("all threads: checksum %u\n", checksum(heights));
+  print("all threads: checksum %u\n", checksum(heights));
 
   u32 threads = jobs.workers.len + 1;   // the workers, and this one
   if (argc > 1) {
-    printf("%u ms on one thread, %u ms on %u\n", one_ms, all_ms, threads);
+    print("%u ms on one thread, %u ms on %u\n", one_ms, all_ms, threads);
   }
   return 0;
 }

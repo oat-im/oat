@@ -25,7 +25,7 @@ static_assert(sizeof(Array<u32>) == 16);
 static_assert(sizeof(StrBuf) == 16);
 
 Array<u32> a;     // all zeros: nothing is allocated yet
-printf("%u elements\n", a.len);
+print("%u elements\n", a.len);
 ```
 
 Because it is a plain struct, a container can be a field of another struct or an element of another container, and it can be allocated in an arena, which never calls a destructor.
@@ -89,19 +89,19 @@ int main() {
   Array<u32> b = a;   // copies data, len and cap: 16 bytes
   b[0] = 99;
   b.push(4, h);
-  printf("b = a:      same block: %s\n",
-         a.data == b.data ? "yes" : "no");
-  printf("  a: len %u, first %u\n", a.len, a[0]);
-  printf("  b: len %u, first %u\n", b.len, b[0]);
+  print("b = a:      same block: %s\n",
+        a.data == b.data ? "yes" : "no");
+  print("  a: len %u, first %u\n", a.len, a[0]);
+  print("  b: len %u, first %u\n", b.len, b[0]);
 
   Array<u32> c;       // a real copy has a block of its own
   OAT_DEFER(c.free(h));
   c.push_many(a.span(), h);
   c[0] = 1;
-  printf("push_many:  same block: %s\n",
-         a.data == c.data ? "yes" : "no");
-  printf("  a: len %u, first %u\n", a.len, a[0]);
-  printf("  c: len %u, first %u\n", c.len, c[0]);
+  print("push_many:  same block: %s\n",
+        a.data == c.data ? "yes" : "no");
+  print("  a: len %u, first %u\n", a.len, a[0]);
+  print("  c: len %u, first %u\n", c.len, c[0]);
   return 0;
 }
 ```
@@ -122,7 +122,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(copy src/main.cpp)
 oat_use(copy LINT src)
-target_precompile_headers(copy PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -209,7 +208,7 @@ struct Buffer {
 In an `Array<Buffer>`, growth copies the bytes to a new block, and every `cursor` still points into the old one. No library can detect that. Store an offset (`u32 cursor = 0;`) and the type is plain data again.
 
 > [!WARNING]
-> Never put a type in an oat container that holds a pointer to itself or to one of its own fields. Keep an index or an offset, or keep such objects in a [`Pool`](../3-core/06-pools-and-handles.md), whose elements never move.
+> Never put a type in an oat container that holds a pointer to itself or to one of its own fields. Keep an index or an offset, or keep such objects in a [`Pool`](../3-core/07-pools-and-handles.md), whose elements never move.
 
 ## When this is the wrong tool
 

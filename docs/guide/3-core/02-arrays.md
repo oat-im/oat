@@ -19,7 +19,7 @@ scores.push(90, h);
 
 u32 first = scores[0];                    // by position, counted from 0
 u32 count = scores.len;                   // how many: a field, no brackets
-for (u32 s : scores) printf("%u\n", s);   // every element, in order
+for (u32 s : scores) print("%u\n", s);    // every element, in order
 ```
 
 `h` is the heap allocator from [Your first project](../1-start/03-first-project.md). `Array` has no constructor and no destructor, which is why the second line is there: nothing frees the block unless you say so.
@@ -44,7 +44,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(arrays src/main.cpp)
 oat_use(arrays LINT src)
-target_precompile_headers(arrays PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -53,9 +52,9 @@ target_precompile_headers(arrays PRIVATE <stdio.h>)
 using namespace oat;
 
 static void show(const char* what, Span<const u32> items) {
-  printf("%-20s", what);
-  for (u32 v : items) printf(" %u", v);
-  printf("\n");
+  print("%-20s", what);
+  for (u32 v : items) print(" %u", v);
+  print("\n");
 }
 
 int main() {
@@ -77,13 +76,13 @@ int main() {
   show("remove_swap(0)", a.span());
 
   u32 last = a.pop();
-  printf("%-20s %u\n", "pop() returned", last);
+  print("%-20s %u\n", "pop() returned", last);
 
   a.resize(7, h);
   show("resize(7)", a.span());
 
   a.clear();
-  printf("after clear(): len %u, cap %u\n", a.len, a.cap);
+  print("after clear(): len %u, cap %u\n", a.len, a.cap);
   return 0;
 }
 ```
@@ -119,7 +118,7 @@ Calls that can need more room (`push`, `insert`, `resize`) end with the allocato
 | `a[i]`, `a.last()` | The element at `i`; the last element. |
 | `a.len`, `a.is_empty()` | How many elements; whether there are none. `len` is a field: no brackets. |
 | `for (T& v : a)` | Walks the elements in order. |
-| `a.span()` | A `Span<T>` over the elements, for functions and for [`sort`](08-sorting-and-searching.md). |
+| `a.span()` | A `Span<T>` over the elements, for functions and for [`sort`](09-sorting-and-searching.md). |
 | `a.reserve(n, h)` | Makes room for `n` elements in total, without changing `len`. |
 | `a.resize(n, h)` | Sets `len` to `n`. New elements are zero bytes. |
 | `a.clear()`, `a.free(h)` | Forget the elements but keep the block; give the block back. |
@@ -207,11 +206,11 @@ int main() {
     f32 sum = 0;
     for (f32 v : recent) sum += v;
     f32 average = sum / static_cast<f32>(recent.len);
-    printf("frame %4.1f ms   average of last %u: %5.2f ms\n", ms, recent.len,
-           average);
+    print("frame %4.1f ms   average of last %u: %5.2f ms\n", ms, recent.len,
+          average);
   }
 
-  printf("oldest %.1f, newest %.1f\n", recent.front(), recent.back());
+  print("oldest %.1f, newest %.1f\n", recent.front(), recent.back());
   return 0;
 }
 ```
@@ -252,9 +251,9 @@ seen.set(13);
 seen.set(39);
 seen.unset(12);
 
-printf("%u of %u tiles seen:", seen.count(), seen.len());
+print("%u of %u tiles seen:", seen.count(), seen.len());
 for (u32 i = seen.find_set(); i != U32_MAX; i = seen.find_set(i + 1)) {
-  printf(" %u", i);
+  print(" %u", i);
 }
 ```
 

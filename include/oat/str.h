@@ -238,20 +238,26 @@ struct FmtString {
   }
 };
 
+// The format parameter of a function of your own that passes its arguments on:
+//   template <class... Args>
+//   void warn(Fmt<Args...> fmt, const Args&... args) { eprint(fmt, args...); }
+template <class... Args>
+using Fmt = FmtString<typename detail::FmtSame<Args>::type...>;
+
 // Formats into `sink`. The format is checked when it runs: a directive that
 // does not fit its argument asserts in a debug build and prints nothing.
 void format(FmtSink sink, Str fmt, Span<const FmtArg> args);
 
 // To stdout.
 template <class... Args>
-void print(FmtString<typename detail::FmtSame<Args>::type...> fmt, const Args&... args) {
+void print(Fmt<Args...> fmt, const Args&... args) {
   const FmtArg list[] = {FmtArg(args)..., FmtArg()};
   detail::print_args(false, fmt.text, Span<const FmtArg>(list, sizeof...(Args)));
 }
 
 // To stderr.
 template <class... Args>
-void eprint(FmtString<typename detail::FmtSame<Args>::type...> fmt, const Args&... args) {
+void eprint(Fmt<Args...> fmt, const Args&... args) {
   const FmtArg list[] = {FmtArg(args)..., FmtArg()};
   detail::print_args(true, fmt.text, Span<const FmtArg>(list, sizeof...(Args)));
 }
@@ -260,7 +266,7 @@ void eprint(FmtString<typename detail::FmtSame<Args>::type...> fmt, const Args&.
 // allocator. The text is cut off if it does not fit, and is NUL-terminated.
 // Returns a view of what was written.
 template <class... Args>
-Str format_into(Span<char> out, FmtString<typename detail::FmtSame<Args>::type...> fmt, const Args&... args) {
+Str format_into(Span<char> out, Fmt<Args...> fmt, const Args&... args) {
   const FmtArg list[] = {FmtArg(args)..., FmtArg()};
   return detail::format_into_args(out, fmt.text, Span<const FmtArg>(list, sizeof...(Args)));
 }
@@ -279,7 +285,7 @@ struct StrBuf {
   void append_float(f64 v, Allocator& a);
   // Formatted text: see "Formatting" above.
   template <class... Args>
-  void appendf(Allocator& a, FmtString<typename detail::FmtSame<Args>::type...> fmt, const Args&... args) {
+  void appendf(Allocator& a, Fmt<Args...> fmt, const Args&... args) {
     const FmtArg list[] = {FmtArg(args)..., FmtArg()};
     append_format(a, fmt.text, Span<const FmtArg>(list, sizeof...(Args)));
   }

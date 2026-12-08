@@ -74,6 +74,8 @@ Name projects `<guide>-<what>` (`core-inventory`, `tui-counter`) so they cannot 
 
 Prefer a whole program with a `run=` block over a fragment whenever the output teaches something.
 
+Samples print with `print` and format with `format_into` and `appendf`, never with `printf` or `snprintf`. A project that calls another C function gets its header with `target_precompile_headers(<name> PRIVATE <math.h>)`.
+
 ## Figures
 
 Every chapter has at least one figure, and it is there to explain, not to decorate: memory before and after, the path a value takes, what is on screen. Where the idea is a change over time (an array growing, an arena resetting, a message going round the loop), animate it.

@@ -2,9 +2,6 @@
 
 #include "dashboard.h"
 
-#include <cstdarg>
-#include <cstdio>
-
 namespace dash {
 
 static constexpr u32 LOG_CAP = 200;
@@ -22,19 +19,13 @@ static constexpr Color GOOD = Color::rgb(110, 200, 110);
 // Model
 // ---------------------------------------------------------------------------
 
-static void log_line(Model& m, const char* fmt, ...) OAT_PRINTF_LIKE(2, 3);
-
-static void log_line(Model& m, const char* fmt, ...) {
+template <class... Args>
+static void log_line(Model& m, Fmt<Args...> fmt, const Args&... args) {
   LogLine line;
   u64 tenths = m.ticks * TICK_NS / 100000000ull;
-  int n = std::snprintf(line.text, sizeof(line.text), "%4u.%u  ",
-                        static_cast<unsigned>(tenths / 10), static_cast<unsigned>(tenths % 10));
-  va_list args;
-  va_start(args, fmt);
-  int k = std::vsnprintf(line.text + n, sizeof(line.text) - static_cast<usize>(n), fmt, args);
-  va_end(args);
-  u32 len = static_cast<u32>(n) + static_cast<u32>(k < 0 ? 0 : k);
-  line.len = static_cast<u8>(min<u32>(len, static_cast<u32>(sizeof(line.text) - 1)));
+  Str prefix = format_into(line.text, "%4u.%u  ", tenths / 10, tenths % 10);
+  Str text = format_into(Span<char>(line.text).subspan(prefix.size()), fmt, args...);
+  line.len = static_cast<u8>(prefix.size() + text.size());
   m.log.push_back_overwrite(line);
 }
 
@@ -81,8 +72,7 @@ Model model_create(u16 cols, u16 rows, bool mouse, Allocator& a) {
   m.log = RingBuffer<LogLine>::create(LOG_CAP, a);
   m.rng = Rng::seeded(0x0a7d0a7dull);
   generate_map(m);
-  log_line(m, "started, %ux%u, asking the terminal what it can draw", static_cast<unsigned>(cols),
-           static_cast<unsigned>(rows));
+  log_line(m, "started, %ux%u, asking the terminal what it can draw", cols, rows);
   return m;
 }
 
@@ -200,8 +190,7 @@ static void on_detected(Model& m, u64 p) {
   m.ready = true;
 
   log_line(m, "detected: kitty %s, sixel %s, cell %ux%u px, %s", m.caps.kitty ? "yes" : "no",
-           m.caps.sixel ? "yes" : "no", static_cast<unsigned>(m.caps.cell_w),
-           static_cast<unsigned>(m.caps.cell_h),
+           m.caps.sixel ? "yes" : "no", m.caps.cell_w, m.caps.cell_h,
            m.caps.depth == ColorDepth::TrueColor ? "24-bit" : "256-colour");
   m.graphics = m.caps.graphics;
   if (m.forced) {
@@ -246,30 +235,26 @@ static void cycle_graphics(Model& m) {
   }
 }
 
-static void key_text(const KeyMsg& k, char* out, usize size) {
+static Str key_text(const KeyMsg& k, Span<char> out) {
   static const char* const NAMES[] = {"",     "Enter",  "Tab",      "Backspace", "Esc", "Up",
                                       "Down", "Left",   "Right",    "Home",      "End", "PageUp",
                                       "PageDown", "Insert", "Delete", "F1",       "F2",  "F3",
                                       "F4",   "F5",     "F6",       "F7",        "F8",  "F9",
                                       "F10",  "F11",    "F12"};
-  char mods[24];
-  std::snprintf(mods, sizeof(mods), "%s%s%s", (k.mods & mod::Ctrl) ? "Ctrl+" : "",
-                (k.mods & mod::Alt) ? "Alt+" : "", (k.mods & mod::Shift) ? "Shift+" : "");
-  if (k.key != Key::Char) {
-    std::snprintf(out, size, "%s%s", mods, NAMES[static_cast<u32>(k.key)]);
-  } else if (k.codepoint < 0x20 || k.codepoint == 0x7f) {
-    std::snprintf(out, size, "%sU+%04X", mods, static_cast<unsigned>(k.codepoint));
-  } else {
-    char utf8[5] = {};
-    utf8_encode(k.codepoint, utf8);
-    std::snprintf(out, size, "%s'%s'", mods, utf8);
-  }
+  char buf[24];
+  Str mods = format_into(buf, "%s%s%s", (k.mods & mod::Ctrl) ? "Ctrl+" : "",
+                         (k.mods & mod::Alt) ? "Alt+" : "", (k.mods & mod::Shift) ? "Shift+" : "");
+  if (k.key != Key::Char) return format_into(out, "%s%s", mods, NAMES[static_cast<u32>(k.key)]);
+  if (k.codepoint < 0x20 || k.codepoint == 0x7f)
+    return format_into(out, "%sU+%04X", mods, k.codepoint);
+  char utf8[5] = {};
+  utf8_encode(k.codepoint, utf8);
+  return format_into(out, "%s'%s'", mods, utf8);
 }
 
 static void on_key(Model& m, const KeyMsg& k, Array<Command>& commands, Allocator& a) {
   char name[40];
-  key_text(k, name, sizeof(name));
-  log_line(m, "key %s", name);
+  log_line(m, "key %s", key_text(k, name));
 
   if (k.key == Key::Char) {
     if (k.mods & mod::Ctrl) {
@@ -328,8 +313,7 @@ static void on_mouse(Model& m, const MouseMsg& mm) {
   static const char* const BUTTONS[] = {"left", "middle", "right", ""};
   if (mm.kind == MouseKind::Motion) return; // drags would flood the log
   log_line(m, "mouse %s %s at %u,%u", KINDS[static_cast<u32>(mm.kind)],
-           BUTTONS[static_cast<u32>(mm.button)], static_cast<unsigned>(mm.x),
-           static_cast<unsigned>(mm.y));
+           BUTTONS[static_cast<u32>(mm.button)], mm.x, mm.y);
 
   Layout l = layout(m.cols, m.rows);
   if (!l.fits) return;
@@ -417,9 +401,9 @@ static void on_paste(Model& m, const PasteMsg& p) {
   }
   m.paste_bytes += p.len;
   if (!p.last) return;
-  log_line(m, "paste: %u bytes%s \"%.*s%s\"", static_cast<unsigned>(m.paste_bytes),
-           p.truncated ? " (truncated)" : "", static_cast<int>(m.paste_preview_len),
-           m.paste_preview, m.paste_bytes > m.paste_preview_len ? "..." : "");
+  log_line(m, "paste: %u bytes%s \"%s%s\"", m.paste_bytes, p.truncated ? " (truncated)" : "",
+           Str(m.paste_preview, m.paste_preview_len),
+           m.paste_bytes > m.paste_preview_len ? "..." : "");
   m.paste_bytes = 0;
   m.paste_preview_len = 0;
 }
@@ -431,7 +415,7 @@ void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a) {
   case MsgKind::Resize:
     m.cols = msg.resize.cols;
     m.rows = msg.resize.rows;
-    log_line(m, "resize %ux%u", static_cast<unsigned>(m.cols), static_cast<unsigned>(m.rows));
+    log_line(m, "resize %ux%u", m.cols, m.rows);
     keep_selection_visible(m);
     break;
   case MsgKind::Tick: on_tick(m); break;
@@ -461,16 +445,13 @@ static void view_header(const Model& m, Buffer& f, const Layout& l) {
   f.fill(Rect{0, 0, f.w, 1}, " ", bar);
   draw_tabs(f, l.tabs, header_tabs(m));
 
-  char caps[96];
-  char cell[24] = "cell ?";
-  if (cell_known(m.caps))
-    std::snprintf(cell, sizeof(cell), "cell %ux%u", static_cast<unsigned>(m.caps.cell_w),
-                  static_cast<unsigned>(m.caps.cell_h));
-  int n = std::snprintf(caps, sizeof(caps), "%s%s  %s  %s  %ux%u ", graphics_name(m.graphics),
-                        m.forced == m.graphics ? " (forced)" : "",
-                        m.caps.depth == ColorDepth::TrueColor ? "24-bit" : "256 colours", cell,
-                        static_cast<unsigned>(m.cols), static_cast<unsigned>(m.rows));
-  Str text(caps, static_cast<usize>(clamp(n, 0, static_cast<int>(sizeof(caps)) - 1)));
+  char caps[96], cell_buf[24];
+  Str cell = "cell ?";
+  if (cell_known(m.caps)) cell = format_into(cell_buf, "cell %ux%u", m.caps.cell_w, m.caps.cell_h);
+  Str text = format_into(caps, "%s%s  %s  %s  %ux%u ", graphics_name(m.graphics),
+                         m.forced == m.graphics ? " (forced)" : "",
+                         m.caps.depth == ColorDepth::TrueColor ? "24-bit" : "256 colours", cell,
+                         m.cols, m.rows);
   u32 w = text_width(text);
   u16 x = w < l.caps.w ? static_cast<u16>(l.caps.right() - w) : l.caps.x;
   f.put(x, l.caps.y, text, Style{MUTED, BAR_BG, 0}, l.caps);
@@ -498,16 +479,12 @@ static void view_table(const Model& m, Buffer& f, const Layout& l) {
   Str cells[SERVER_COUNT * 6];
   for (u32 i = 0; i < SERVER_COUNT; ++i) {
     const Server& s = m.servers[i];
-    std::snprintf(text[i][0], 16, "%u/%u", static_cast<unsigned>(s.players),
-                  static_cast<unsigned>(s.cap));
-    std::snprintf(text[i][1], 16, "%ums", static_cast<unsigned>(s.ping_ms));
-    std::snprintf(text[i][2], 16, "%u%%", static_cast<unsigned>(s.cpu));
     Str* row = cells + i * 6;
     row[0] = s.name;
     row[1] = s.region;
-    row[2] = text[i][0];
-    row[3] = text[i][1];
-    row[4] = text[i][2];
+    row[2] = format_into(text[i][0], "%u/%u", s.players, s.cap);
+    row[3] = format_into(text[i][1], "%ums", s.ping_ms);
+    row[4] = format_into(text[i][2], "%u%%", s.cpu);
     row[5] = STATES[static_cast<u32>(s.state)];
   }
   static constexpr Constraint WIDTHS[] = {Constraint::fill(),     Constraint::fixed(6),
@@ -542,10 +519,10 @@ static void view_table(const Model& m, Buffer& f, const Layout& l) {
 static void view_traffic(const Model& m, Buffer& f, const Layout& l) {
   u32 values[TRAFFIC_CAP];
   for (u32 i = 0; i < m.traffic.len; ++i) values[i] = m.traffic[i];
-  char title[48];
-  std::snprintf(title, sizeof(title), " Traffic %u KB/s (b: %s) ",
-                static_cast<unsigned>(m.traffic.is_empty() ? 0 : m.traffic[m.traffic.len - 1]),
-                m.braille ? "braille" : "blocks");
+  char buf[48];
+  Str title = format_into(buf, " Traffic %u KB/s (b: %s) ",
+                          m.traffic.is_empty() ? 0 : m.traffic[m.traffic.len - 1],
+                          m.braille ? "braille" : "blocks");
   Rect inner = draw_block(f, l.spark, block(title));
   SparklineData s;
   s.values = Span<const u32>(values, m.traffic.len);
@@ -577,8 +554,7 @@ static void view_glyph_map(const Model& m, Buffer& f, Rect map) {
 static void view_map(const Model& m, Buffer& f, const Layout& l) {
   const char* how = map_uses_images(m) ? graphics_name(m.graphics) : "glyphs";
   char title[32];
-  std::snprintf(title, sizeof(title), " Map: %s ", how);
-  draw_block(f, l.map_block, block(title));
+  draw_block(f, l.map_block, block(format_into(title, " Map: %s ", how)));
   // With placements the terminal draws the tiles; with Kitty or Sixel it
   // blanks these cells and with half blocks it draws over them.
   if (!map_uses_images(m)) view_glyph_map(m, f, l.map);
@@ -587,24 +563,19 @@ static void view_map(const Model& m, Buffer& f, const Layout& l) {
 static void view_selected(const Model& m, Buffer& f, const Layout& l) {
   const Server& s = m.servers[m.selected];
   char label[32];
-  std::snprintf(label, sizeof(label), "%u/%u players", static_cast<unsigned>(s.players),
-                static_cast<unsigned>(s.cap));
   Rect inner = draw_block(f, l.gauge, block(Str(s.name)));
   GaugeData g;
   g.ratio = s.cap ? static_cast<f64>(s.players) / s.cap : 0;
-  g.label = label;
+  g.label = format_into(label, "%u/%u players", s.players, s.cap);
   g.bar = g.ratio > 0.9 ? BAD : g.ratio > 0.7 ? WARN : GOOD;
   g.style = Style{Color{}, Color::rgb(45, 50, 60), attr::Bold};
   draw_gauge(f, inner, g);
 
   char detail[160];
-  int n =
-      std::snprintf(detail, sizeof(detail),
-                    "region %s\nping %ums, cpu %u%%\nflag at %u,%u\nclick a tile to change it",
-                    s.region, static_cast<unsigned>(s.ping_ms), static_cast<unsigned>(s.cpu),
-                    static_cast<unsigned>(m.flag % MAP_W), static_cast<unsigned>(m.flag / MAP_W));
   ParagraphData p;
-  p.text = Str(detail, static_cast<usize>(clamp(n, 0, static_cast<int>(sizeof(detail)) - 1)));
+  p.text = format_into(detail,
+                       "region %s\nping %ums, cpu %u%%\nflag at %u,%u\nclick a tile to change it",
+                       s.region, s.ping_ms, s.cpu, m.flag % MAP_W, m.flag / MAP_W);
   p.style.fg = MUTED;
   draw_paragraph(f, shrink(l.detail, 1, 0), p);
 }
@@ -621,8 +592,9 @@ static void view_log(const Model& m, Buffer& f, Rect area, bool wrap) {
 
 static void view_help(const Model& m, Buffer& f, Rect area) {
   char text[1400];
-  int n = std::snprintf(
-      text, sizeof(text),
+  ParagraphData p;
+  p.text = format_into(
+      text,
       "Keys\n"
       "  q, Ctrl+C       quit\n"
       "  Tab, 1 2 3      switch tabs (Shift+Tab goes back); clicking a tab works too\n"
@@ -643,13 +615,10 @@ static void view_help(const Model& m, Buffer& f, Rect area) {
       "Kitty and Sixel show the map tiles as images. Without either, placed images are "
       "half blocks, two pixels per cell, which is too coarse for 16x16 tiles: press m to see "
       "the glyph map an application would draw instead.",
-      m.caps.kitty ? "yes" : "no", m.caps.sixel ? "yes" : "no",
-      static_cast<unsigned>(m.caps.cell_w), static_cast<unsigned>(m.caps.cell_h),
+      m.caps.kitty ? "yes" : "no", m.caps.sixel ? "yes" : "no", m.caps.cell_w, m.caps.cell_h,
       m.caps.depth == ColorDepth::TrueColor ? "24-bit" : "256 colours", graphics_name(m.graphics),
       m.forced ? " (--graphics)" : "");
   Rect inner = draw_block(f, area, block(" Help ", true));
-  ParagraphData p;
-  p.text = Str(text, static_cast<usize>(clamp(n, 0, static_cast<int>(sizeof(text)) - 1)));
   draw_paragraph(f, shrink(inner, 1, 0), p);
 }
 
@@ -657,10 +626,8 @@ void view(const Model& m, Buffer& f) {
   Layout l = layout(m.cols, m.rows);
   if (!l.fits) {
     char need[48];
-    int n = std::snprintf(need, sizeof(need), "%ux%u, needs %ux%u", static_cast<unsigned>(m.cols),
-                          static_cast<unsigned>(m.rows), static_cast<unsigned>(MIN_COLS),
-                          static_cast<unsigned>(MIN_ROWS));
-    Str lines[2] = {"Terminal too small", Str(need, static_cast<usize>(clamp(n, 0, 47)))};
+    Str lines[2] = {"Terminal too small",
+                    format_into(need, "%ux%u, needs %ux%u", m.cols, m.rows, MIN_COLS, MIN_ROWS)};
     Rect r = centered(f.area(), static_cast<u16>(text_width(lines[1])), 2);
     for (u16 i = 0; i < 2; ++i) {
       u16 w = static_cast<u16>(text_width(lines[i]));

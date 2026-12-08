@@ -224,4 +224,4 @@ Use `oat::net` in a game, in anything that needs UDP, and in anything for Window
 
 ---
 
-Next: [Terminal UI](../5-tui/README.md)
+Next: [Secure random numbers and ids](07-random-and-ids.md)

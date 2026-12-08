@@ -109,10 +109,10 @@ The names most programs use, for reference. You do not need to learn them now.
 | `Span<T>` | A pointer and a length: a view of elements someone else owns | [The standard library, as oat spells it](../2-thinking/06-oat-names.md) |
 | `Str` | A view of text someone else owns | [Strings and text](../3-core/04-strings.md) |
 | `StrBuf` | A growable string that owns its text | [Strings and text](../3-core/04-strings.md) |
-| `Sym` | A string turned into a number, cheap to compare and to use as a key | [Interned strings](../3-core/05-interning.md) |
-| `StrTable` | The table that turns strings into `Sym`s and back | [Interned strings](../3-core/05-interning.md) |
-| `Pool<T>` | Storage whose elements never move | [Pools and handles](../3-core/06-pools-and-handles.md) |
-| `Handle<T>` | A reference into a `Pool` that knows when its element is gone | [Pools and handles](../3-core/06-pools-and-handles.md) |
+| `Sym` | A string turned into a number, cheap to compare and to use as a key | [Interned strings](../3-core/06-interning.md) |
+| `StrTable` | The table that turns strings into `Sym`s and back | [Interned strings](../3-core/06-interning.md) |
+| `Pool<T>` | Storage whose elements never move | [Pools and handles](../3-core/07-pools-and-handles.md) |
+| `Handle<T>` | A reference into a `Pool` that knows when its element is gone | [Pools and handles](../3-core/07-pools-and-handles.md) |
 | `Result<T>` | A `T`, or the reason there is none | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
 | `err(...)` | Returns an error from a function that returns a `Result` | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
 | `OAT_TRY` | Unwraps a `Result`, or returns its error to the caller | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |

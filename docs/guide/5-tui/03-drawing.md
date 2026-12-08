@@ -39,7 +39,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-drawing src/main.cpp)
 oat_use(tui-drawing tui LINT src)
-target_precompile_headers(tui-drawing PRIVATE <stdio.h>)
 ```
 
 `src/main.cpp` is the three blocks that follow, in order. First the colours the program uses, the model and `update`, none of which is new:

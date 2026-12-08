@@ -46,7 +46,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(pool src/main.cpp)
 oat_use(pool LINT src)
-target_precompile_headers(pool PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -75,14 +74,14 @@ The missile keeps a `Handle<Enemy>`, not an `Enemy*`. A handle is 8 bytes of pla
 
 static void fly(const Missile& m, Pool<Enemy>& enemies) {
   Handle<Enemy> t = m.target;
-  printf("  missile -> slot %u, generation %u: ", t.index, t.generation);
+  print("  missile -> slot %u, generation %u: ", t.index, t.generation);
   Enemy* e = enemies.get(t);
   if (!e) {
-    printf("target is gone\n");
+    print("target is gone\n");
     return;
   }
   e->hp -= m.damage;
-  printf("hits %s, hp %d\n", e->name, e->hp);
+  print("hits %s, hp %d\n", e->name, e->hp);
 }
 ```
 
@@ -102,14 +101,14 @@ int main() {
   Handle<Enemy> slime = enemies.add(Enemy{"slime", 30}, h);
   Missile m{slime, 20};
 
-  printf("two enemies, missile locked on the slime\n");
+  print("two enemies, missile locked on the slime\n");
   fly(m, enemies);
   fly(m, enemies);
 
   // Dead enemies leave the pool.
   for (auto it = enemies.begin(); it != enemies.end(); ++it) {
     if ((*it).hp <= 0) {
-      printf("  %s removed\n", (*it).name);
+      print("  %s removed\n", (*it).name);
       enemies.remove(it.handle());
     }
   }
@@ -130,12 +129,12 @@ After the loop the slime is gone, and the third `fly` finds that out from `get`.
 ```cpp file=core-pool/src/main.cpp append
 
   Handle<Enemy> ghost = enemies.add(Enemy{"ghost", 50}, h);
-  printf("ghost takes slot %u, generation %u\n", ghost.index, ghost.generation);
+  print("ghost takes slot %u, generation %u\n", ghost.index, ghost.generation);
   fly(m, enemies);
 
-  printf("%u live:", enemies.len());
-  for (Enemy& e : enemies) printf(" %s", e.name);
-  printf("\nbat is still at slot %u, hp %d\n", bat.index, enemies.get(bat)->hp);
+  print("%u live:", enemies.len());
+  for (Enemy& e : enemies) print(" %s", e.name);
+  print("\nbat is still at slot %u, hp %d\n", bat.index, enemies.get(bat)->hp);
   return 0;
 }
 ```
@@ -170,7 +169,7 @@ Read the last `fly`. The ghost is in slot 1, exactly where the slime was, and th
 
 ## Elements never move
 
-The pool keeps its slots in chunks, each chunk a separate block of memory. When every chunk is full, adding an element allocates another chunk and leaves the others where they were. So an element's address does not change while it is live. A pointer from `get` stays good until that element is removed, and a pool can hold things that an [`IntrusiveList`](07-lists.md) links together.
+The pool keeps its slots in chunks, each chunk a separate block of memory. When every chunk is full, adding an element allocates another chunk and leaves the others where they were. So an element's address does not change while it is live. A pointer from `get` stays good until that element is removed, and a pool can hold things that an [`IntrusiveList`](08-lists.md) links together.
 
 A slot would have to be emptied four billion times before one of its generation numbers came round again.
 
@@ -210,4 +209,4 @@ A slot would have to be emptied four billion times before one of its generation 
 
 ---
 
-Next: [Lists](07-lists.md)
+Next: [Lists](08-lists.md)

@@ -22,92 +22,32 @@ Str name = "Bubble Run";
 Str first = name.substr(0, 6);      // "Bubble": the same bytes, a shorter view
 bool same = first == "Bubble";      // == compares the characters: true
 
-printf("%.*s\n", static_cast<int>(first.size()), first.data());
+print("%s\n", first);
 ```
 
 `Str` is oat's name for the standard `string_view`, so it has that type's members: `size()`, `empty()`, `s[i]`, `substr(pos, count)`, `starts_with`, `ends_with`, and `==` and `<` between two of them.
 
-The `printf` line shows the one awkward part. `first` views six bytes in the middle of a longer literal, so there is no zero byte after them, and `%s` would print on until it found one. `%.*s` takes a length and then a pointer and prints exactly that many bytes.
+The `print` line passes `first` itself to `%s`. That matters: `first` views six bytes in the middle of a longer literal, so there is no zero byte after them, and a `%s` given only `first.data()` would print on until it found one. Given the `Str`, `print` writes exactly `first.size()` bytes.
 
 A view is only good while the characters it points at are. A `Str` into a file's contents dies when the file's memory is freed; a `Str` from `StrBuf::view()` dies at the buffer's next append. This is the same rule as [indices, not pointers](../2-thinking/04-indices-and-handles.md), for text.
 
 ## Printing a `Str`
 
-`printf` and `%s` expect text that ends with a zero byte. A `Str` does not promise one, and `data()` is only a pointer to its first byte. This program cuts a key out of a line and prints it three ways:
+Pass the `Str` itself to `%s` in `print`, `appendf` and `format_into`. They write exactly `size()` bytes of it:
 
-<details>
-<summary>The build file for this program</summary>
-
-```cmake file=core-print/CMakeLists.txt
-cmake_minimum_required(VERSION 3.29)
-project(core_print LANGUAGES CXX)
-
-include(FetchContent)
-set(OAT_BUILD_OS OFF)
-FetchContent_Declare(oat
-  GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.6)
-FetchContent_MakeAvailable(oat)
-
-add_executable(print src/main.cpp)
-oat_use(print LINT src)
-target_precompile_headers(print PRIVATE <stdio.h>)
+```cpp
+Str line = "title = Bubble Run";
+Str key = line.substr(0, 5);
+print("[%s]\n", key);   // [title]
 ```
 
-</details>
+`key.data()` is only a pointer to the first byte, with no length. Given that, a `%s` reads on to the next zero byte and prints `title = Bubble Run`, or runs off the end of a buffer that has no zero byte. [Printing and formatting](05-printing.md) shows it happen, and has the rest of the directives.
 
-```cpp file=core-print/src/main.cpp
-using namespace oat;
-
-int main() {
-  Allocator h = heap();
-
-  Str line = "title = Bubble Run";
-  Str key, value;
-  split_once(line, '=', &key, &value);
-  key = trim(key);     // "title": five bytes at the start of the line
-  value = trim(value); // "Bubble Run"
-
-  // Wrong: %s does not know where the view ends.
-  printf("wrong: key is [%s]\n", key.data());
-
-  // Right: give printf the length.
-  printf("right: key is [%.*s]\n", static_cast<int>(key.size()), key.data());
-
-  // Right: build the text in a StrBuf, which copies exactly the view's bytes
-  // and always ends with a zero byte.
-  StrBuf out;
-  OAT_DEFER(out.free(h));
-  out.append("right: ", h);
-  out.append(key, h);
-  out.append(" is set to ", h);
-  out.append(value, h);
-  printf("%s\n", out.c_str());
-  return 0;
-}
-```
-
-```console run=core-print
-$ ./build/print
-wrong: key is [title = Bubble Run]
-right: key is [title]
-right: title is set to Bubble Run
-```
-
-The first `printf` compiles without a warning and prints the rest of the line, because `%s` reads on from `key.data()` until it meets a zero byte. Here that byte is the end of the string literal. When the text came from a file or a socket, there may be no zero byte at all, and `%s` reads past the end of the buffer: garbage on screen, or a crash, or a leak of whatever is in memory after it.
-
-`%s` with `data()` looks right in a test whenever the `Str` is a whole literal, since a literal does end with a zero byte. It goes wrong later, when the same code is given a `Str` from `substr`, `trim`, `split_once` or a file. So treat it as wrong for every `Str`.
-
-| To print or format a `Str` | Use |
+| To hand a `Str` to | Use |
 | --- | --- |
-| In a `printf` | `%.*s` with `static_cast<int>(s.size()), s.data()`. |
-| Into text you are building | `buf.append(s, h)`. It copies `s.size()` bytes and needs no terminator. |
-| With a function that needs zero-terminated text | `to_cstr(s, a)`, which makes a terminated copy in memory from `a`. Hand it an arena's allocator and there is nothing to free. |
-
-> [!WARNING]
-> Passing a `Str` itself to `%s` compiles with a warning, `format '%s' expects argument of type 'char*', but argument 2 has type 'oat::Str'`, and at run time prints garbage or crashes. Treat format warnings as errors.
-
-`StrBuf::appendf` is `printf` formatting, so `appendf(h, "%s", s.data())` has the same fault. Inside `appendf` use `%.*s` too, or `append` the `Str` as its own call.
+| `print`, `appendf`, `format_into` | `%s` with the `Str` itself. |
+| Text you are building | `buf.append(s, h)`. It copies `s.size()` bytes. |
+| A C function that needs zero-terminated text | `to_cstr(s, a)`, which makes a terminated copy in memory from `a`. Hand it an arena's allocator and there is nothing to free. |
 
 ## Taking a line apart
 
@@ -122,7 +62,7 @@ Str text = "first\nsecond\nthird";
 for (bool more = true; more;) {
   Str line;
   more = split_once(text, '\n', &line, &text);   // one line off the front of text
-  printf("[%.*s]\n", static_cast<int>(line.size()), line.data());
+  print("[%s]\n", line);
 }
 ```
 
@@ -163,7 +103,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(config src/main.cpp)
 oat_use(config LINT src)
-target_precompile_headers(config PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -215,8 +154,7 @@ static Result<u32> parse_settings(Str text, Settings* out, StrBuf* problem,
     Result<void> r = err(Error::InvalidArgument);
     if (split_once(line, '=', &key, &value)) r = apply(trim(key), trim(value), out);
     if (!r) {
-      problem->appendf(a, "line %u: %s: ", line_no, error_name(r.error()));
-      problem->append(line, a);
+      problem->appendf(a, "line %u: %s: %s", line_no, error_name(r.error()), line);
       return err(r.error());
     }
     ++count;
@@ -231,13 +169,11 @@ static void load(Str text, Allocator& a) {
 
   Result<u32> n = parse_settings(text, &s, &problem, a);
   if (!n) {
-    printf("error on %s\n", problem.c_str());
+    print("error on %s\n", problem);
     return;
   }
-  printf("%u settings: \"%.*s\", %lld x %lld, volume %.2f\n", *n,
-         static_cast<int>(s.title.size()), s.title.data(),
-         static_cast<long long>(s.width), static_cast<long long>(s.height),
-         s.volume);
+  print("%u settings: \"%s\", %d x %d, volume %.2f\n", *n, s.title, s.width,
+        s.height, s.volume);
 }
 
 int main() {
@@ -269,15 +205,15 @@ error on line 1: InvalidArgument: fullscreen
 ```
 
 - The parser allocates nothing while the file is good. Every `Str` it handles is a view into `text`. The only allocation is the error message.
-- `Settings::title` is such a view. It is valid for as long as the text it was parsed from is, and no longer. A program that frees the file's contents after loading must copy the title somewhere first, or [intern it](05-interning.md).
+- `Settings::title` is such a view. It is valid for as long as the text it was parsed from is, and no longer. A program that frees the file's contents after loading must copy the title somewhere first, or [intern it](06-interning.md).
 - `OAT_TRY(n, parse_int(value))` returns the error from `apply` if the parse failed, and otherwise names the number `n`. [Errors and asserts](../2-thinking/05-errors-and-asserts.md) covers it.
-- The message is built in two calls. `appendf` formats the number and the error's name; `append(line, a)` adds the offending line, which as a `Str` has no zero byte for `%s` to stop at.
+- The message is one `appendf`. Its first `%s` takes the error's name, a `const char*`; the second takes the offending line, a `Str`, and copies exactly its bytes.
 
 In a real program `text` comes from [`os::read_entire_file`](../4-os/02-files-and-paths.md) and the rest is the same.
 
 ## StrBuf: building text
 
-A `StrBuf` is `data`, `len` and `cap`, like an `Array<char>`, and there is always a zero byte after the text, so `c_str()` can go straight to `printf` or any C function.
+A `StrBuf` is `data`, `len` and `cap`, like an `Array<char>`, and there is always a zero byte after the text, so `c_str()` can go straight to any C function that wants zero-terminated text.
 
 ```cpp
 StrBuf b;
@@ -287,16 +223,16 @@ b.append("score ", h);              // a Str or a literal
 b.append_int(-12, h);
 b.append_char(' ', h);
 b.append_float(0.1, h);             // the shortest text that parses back to 0.1
-b.appendf(h, " (%5.1f%%)", 99.5);   // printf formats; the allocator comes first
+b.appendf(h, " (%5.1f%%)", 99.5);   // printf's directives; the allocator comes first
 
-printf("%s\n", b.c_str());          // score -12 0.1 ( 99.5%)
+print("%s\n", b);                  // score -12 0.1 ( 99.5%)
 ```
 
 | Call | What it does |
 | --- | --- |
 | `b.append(s, h)`, `b.append_char(c, h)` | Add a `Str`, a literal or one character. |
 | `b.append_int(v, h)`, `append_uint`, `append_float` | Add a number as text, without a format string. |
-| `b.appendf(h, "fmt", ...)` | Add formatted text. The compiler checks the arguments against the format, as it does for `printf`. |
+| `b.appendf(h, "fmt", ...)` | Add formatted text. The format is a string literal, and the compiler checks the arguments against it. |
 | `b.view()` | A `Str` of the text so far. Dies at the next append. |
 | `b.c_str()` | The text as a zero-terminated `const char*`. Safe on an empty buffer. |
 | `b.len`, `b.is_empty()` | The length in bytes, not counting the terminator. |
@@ -326,7 +262,7 @@ What a user thinks of as one character can still be several code points, and how
 
 | Situation | Use instead |
 | --- | --- |
-| The same names compared or used as map keys over and over | [`Sym`](05-interning.md): a number that stands for the string. |
+| The same names compared or used as map keys over and over | [`Sym`](06-interning.md): a number that stands for the string. |
 | File paths | The path functions of the [OS library](../4-os/02-files-and-paths.md), which know about separators. |
 | A fixed set of choices read from text | Parse to an `enum` once at the edge; do not carry the `Str` around. |
 | Text that must outlive the buffer it was read from | Copy it into an arena, or intern it. A `Str` alone keeps nothing alive. |
@@ -336,7 +272,7 @@ What a user thinks of as one character can still be several code points, and how
 | Remember | Because |
 | --- | --- |
 | Take `Str`, return into a `StrBuf` or an arena | It is always clear who owns the characters. |
-| Print a `Str` with `%.*s`, length first, or `append` it to a `StrBuf` | A view has no zero byte at its end, so `%s` with `data()` reads too far. |
+| Print a `Str` by passing it to `%s` itself, or `append` it to a `StrBuf` | A view has no zero byte at its end, so `%s` with `data()` reads too far. |
 | `split_once` in a `for (bool more = true; more;)` loop | Handles the last line with no newline. |
 | `trim`, then `parse_int` or `parse_float` | The parsers reject spaces and trailing characters. |
 | `appendf(h, ...)` puts the allocator first | The format's arguments follow it. |
@@ -345,4 +281,4 @@ What a user thinks of as one character can still be several code points, and how
 
 ---
 
-Next: [Interned strings](05-interning.md)
+Next: [Printing and formatting](05-printing.md)

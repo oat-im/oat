@@ -51,7 +51,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(names src/main.cpp)
 oat_use(names LINT src)
-target_precompile_headers(names PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -70,8 +69,8 @@ int main() {
   Sym potion = names.intern("potion");
   Sym arrow = names.intern("arrow");
   Sym again = names.intern("potion");
-  printf("potion %u, arrow %u, potion again %u\n", potion.id, arrow.id, again.id);
-  printf("same name, same Sym: %s\n", potion == again ? "yes" : "no");
+  print("potion %u, arrow %u, potion again %u\n", potion.id, arrow.id, again.id);
+  print("same name, same Sym: %s\n", potion == again ? "yes" : "no");
 ```
 
 | Call | What it does |
@@ -88,8 +87,7 @@ int main() {
 ```cpp file=core-names/src/main.cpp append
 
   Str text = names.str(arrow);
-  printf("Sym %u is \"%.*s\", %u names in the table\n", arrow.id,
-         static_cast<int>(text.size()), text.data(), names.len());
+  print("Sym %u is \"%s\", %u names in the table\n", arrow.id, text, names.len());
 ```
 
 `names.str(sym)` returns the text for a `Sym` as a `Str`. The `Str` is a view of the table's copy. That copy never moves, so the view is good until `destroy()`, however many strings are interned after it.
@@ -107,8 +105,7 @@ int main() {
 
   for (auto& entry : stock) {
     Str name = names.str(entry.key);
-    printf("  %-7.*s x%u\n", static_cast<int>(name.size()), name.data(),
-           entry.value);
+    print("  %-7s x%u\n", name, entry.value);
   }
 ```
 
@@ -121,11 +118,11 @@ To print a name, the loop asks the table for the text. The map holds only number
 ```cpp file=core-names/src/main.cpp append
 
   Option<Sym> shield = names.find("shield");
-  printf("shield is %s; ", shield ? "known" : "unknown");
-  printf("the table still holds %u names\n", names.len());
+  print("shield is %s; ", shield ? "known" : "unknown");
+  print("the table still holds %u names\n", names.len());
 
   Sym nothing = names.intern("");
-  printf("the empty string is Sym %u\n", nothing.id);
+  print("the empty string is Sym %u\n", nothing.id);
   return 0;
 }
 ```
@@ -237,4 +234,4 @@ Nothing catches this. One table for the program avoids it.
 
 ---
 
-Next: [Pools and handles](06-pools-and-handles.md)
+Next: [Pools and handles](07-pools-and-handles.md)

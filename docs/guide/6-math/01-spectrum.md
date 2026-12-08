@@ -32,7 +32,7 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tones src/main.cpp)
 oat_use(tones math LINT src)
-target_precompile_headers(tones PRIVATE <stdio.h> <math.h>)
+target_precompile_headers(tones PRIVATE <math.h>)
 ```
 
 `set(OAT_BUILD_MATH ON)` builds the library and the word `math` in `oat_use` links it and puts `<oat/math.h>` in front of your sources. `<math.h>` is C's header, added for `sinf`: the program has to make a sound to analyse.
@@ -67,7 +67,7 @@ int main() {
   for (u32 k = 1; k + 1 < N / 2; ++k) {
     bool peak = mags[k] > 0.05f && mags[k] > mags[k - 1] && mags[k] >= mags[k + 1];
     if (!peak) continue;
-    printf("bin %3u  %6.1f Hz  amplitude %.2f\n", k, k * RATE / N, mags[k]);
+    print("bin %3u  %6.1f Hz  amplitude %.2f\n", k, k * RATE / N, mags[k]);
   }
   return 0;
 }
@@ -132,11 +132,11 @@ int main() {
   const Window windows[] = {Window::None, Window::Hann, Window::Hamming,
                             Window::Blackman};
   const char* names[] = {"None", "Hann", "Hamming", "Blackman"};
-  printf("window    loud tone reads  quiet tone reads\n");
+  print("window    loud tone reads  quiet tone reads\n");
   for (u32 w = 0; w < 4; ++w) {
     spectrum(fft, samples, windows[w], work, mags);
     // Bin 65 is 508 Hz, the nearest to the loud tone; bin 84 is 656.25 Hz exactly.
-    printf("%-9s %10.2f %17.4f\n", names[w], mags[65], mags[84]);
+    print("%-9s %10.2f %17.4f\n", names[w], mags[65], mags[84]);
   }
   return 0;
 }

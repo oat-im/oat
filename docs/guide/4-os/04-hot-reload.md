@@ -41,7 +41,6 @@ oat_use(game)
 # The part that keeps running.
 add_executable(os-reload src/main.cpp)
 oat_use(os-reload os LINT src)
-target_precompile_headers(os-reload PRIVATE <stdio.h>)
 add_dependencies(os-reload game)
 target_compile_definitions(os-reload PRIVATE
   GAME_LIBRARY="$<TARGET_FILE_NAME:game>")
@@ -104,12 +103,12 @@ int main(int argc, char** argv) {
   Str path = os::join(os::exe_dir(), GAME_LIBRARY, a);
   Result<os::Library> loaded = os::Library::load_copy(path);
   if (!loaded) {
-    printf("cannot load %s: %s\n", GAME_LIBRARY, error_name(loaded.error()));
+    print("cannot load %s: %s\n", GAME_LIBRARY, error_name(loaded.error()));
     return 1;
   }
   os::Library game = *loaded;
   GameUpdate update = game.symbol_as<GameUpdate>("game_update");
-  printf("loaded the game\n");
+  print("loaded the game\n");
 
   os::FileChange changed;
   GameState state;   // lives here, in the host
@@ -120,14 +119,14 @@ int main(int argc, char** argv) {
         game.unload();          // `update` is dead from here
         game = *fresh;
         update = game.symbol_as<GameUpdate>("game_update");
-        printf("reloaded the game\n");
+        print("reloaded the game\n");
       } else {
         changed.retry();        // not loadable yet: ask again shortly
       }
     }
     line.clear();
     if (update) update(state, line, a);
-    printf("%s\n", line.c_str());
+    print("%s\n", line);
     os::sleep_ns(500ull * 1000 * 1000);   // two frames a second
     if (frames > 0) frames -= 1;
   }

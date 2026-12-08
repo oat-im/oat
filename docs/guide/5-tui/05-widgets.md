@@ -45,7 +45,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-widgets src/main.cpp)
 oat_use(tui-widgets tui LINT src)
-target_precompile_headers(tui-widgets PRIVATE <stdio.h>)
 ```
 
 `src/main.cpp` is the five blocks that follow, in order. First the menu, which is constant data:
@@ -163,10 +162,9 @@ void view(const Model& m, Buffer& frame) {
   char counts[DRINKS][12];
   Str cells[DRINKS * 3];
   for (u32 i = 0; i < DRINKS; ++i) {
-    int n = snprintf(counts[i], sizeof(counts[i]), "%u", m.sold[i]);
     cells[i * 3] = NAMES[i];
     cells[i * 3 + 1] = PRICES[i];
-    cells[i * 3 + 2] = Str(counts[i], static_cast<usize>(n));
+    cells[i * 3 + 2] = format_into(counts[i], "%u", m.sold[i]);
   }
   static constexpr Str HEADER[] = {"Drink", "Price", "Sold"};
   const Constraint widths[] = {Constraint::fill(), Constraint::fixed(6),

@@ -32,7 +32,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(hello src/main.cpp)
 oat_use(hello LINT src)
-target_precompile_headers(hello PRIVATE <stdio.h>)
 ```
 
 Line by line:
@@ -44,7 +43,6 @@ Line by line:
 | `FetchContent_...` | Downloads the oat release named by `GIT_TAG` into the build folder and adds it to this build. |
 | `add_executable` | The program is called `hello` and is made from `src/main.cpp`. |
 | `oat_use(hello LINT src)` | Sets `hello` up to use oat. [The next chapter](04-how-the-build-works.md) takes this line apart. |
-| `target_precompile_headers` | Makes `printf` available to the program. Also explained in the next chapter. |
 
 > [!IMPORTANT]
 > Leave out `set(OAT_BUILD_OS OFF)` and the first command below stops with `Could not find a package configuration file provided by "SDL3"`. That is the most common first error with oat, and [the troubleshooting chapter](05-when-it-does-not-build.md) starts with it.
@@ -67,7 +65,7 @@ int main() {
   OAT_DEFER(line.free(h));
   for (u32 n : squares) line.appendf(h, "%u ", n);
 
-  printf("hello from oat: %s\n", line.c_str());
+  print("hello from oat: %s\n", line);
   return 0;
 }
 ```
@@ -143,7 +141,7 @@ The program uses four of oat's conventions.
 
 **`OAT_DEFER(squares.free(h));`** oat's containers have no destructor: nothing is freed when a variable goes out of scope. You free a container with a call, and `OAT_DEFER` schedules that call for the end of the enclosing `{ }`, however the function leaves it. Writing the `OAT_DEFER` on the line after the declaration is the habit to form.
 
-**`line.appendf(h, "%u ", n);`** A `StrBuf` is a growable string, and `appendf` adds to it with the same `%` formats as `printf`. Here the allocator comes first, because the values to format have to come last. The text is read back with `c_str()`.
+**`line.appendf(h, "%u ", n);`** A `StrBuf` is a growable string, and `appendf` adds to it with the same `%` formats as `printf`. Here the allocator comes first, because the values to format have to come last. `print` writes to the terminal with the same formats and takes the `StrBuf` itself for `%s`.
 
 [Thinking in oat](../2-thinking/README.md) explains why the library is built this way.
 
@@ -158,7 +156,7 @@ Change one thing at a time, then run `cmake --build build` and `./build/hello` a
 **1. Watch the array grow.** Print the array's `len` (how many elements it holds) and `cap` (how many it has room for) after the loop, then change the `5` in the loop to `9`:
 
 ```cpp
-printf("len %u, cap %u\n", squares.len, squares.cap);
+print("len %u, cap %u\n", squares.len, squares.cap);
 ```
 
 With five elements you will see something like `len 5, cap 8`. With nine, `cap` is larger again: the array asked `h` for a bigger block when an element did not fit.

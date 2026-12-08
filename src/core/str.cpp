@@ -240,7 +240,7 @@ void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
       u128 bits = u128::from_halves(v->w.hi, v->w.lo);
       bool decimal = s.conv == 'd' || s.conv == 'i' || s.conv == 'u';
       bool negative = decimal && v->kind == FmtKind::Int128 && i128(bits).is_negative();
-      fmt_wide(sink, s, decimal ? 'd' : s.conv, negative ? -bits : bits, negative, v->kind == FmtKind::Int128);
+      fmt_wide(sink, s, decimal ? 'd' : s.conv, negative ? -bits : bits, negative, true);
       continue;
     }
     switch (s.conv) {
@@ -273,7 +273,12 @@ void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
     }
     case 'd':
     case 'i':
-    case 'u': fmt_number(sink, s, "ll", v->kind == FmtKind::Int || v->kind == FmtKind::Char ? 'd' : 'u', *v); break;
+    case 'u':
+      // C ignores + and space for an unsigned value; here they show for any number.
+      if (v->kind == FmtKind::Int || v->kind == FmtKind::Char) fmt_number(sink, s, "ll", 'd', *v);
+      else if (s.plus || s.space) fmt_wide(sink, s, 'd', u128(v->u), false, true);
+      else fmt_number(sink, s, "ll", 'u', *v);
+      break;
     case 'x':
     case 'X':
     case 'o': {
@@ -290,11 +295,6 @@ void format(FmtSink sink, Str fmt, Span<const FmtArg> args) {
 }
 
 namespace {
-
-struct StrBufSink {
-  StrBuf* buf;
-  Allocator* a;
-};
 
 // Collects a line's worth before it reaches the stream, so that one print is
 // one write in the common case.
@@ -318,13 +318,19 @@ struct ArraySink {
 } // namespace
 
 void StrBuf::append_format(Allocator& a, Str fmt, Span<const FmtArg> args) {
-  StrBufSink ctx{this, &a};
+  // Measure, grow once to the size needed, then write.
+  u64 size = 0;
+  format(FmtSink{[](void* c, Str text) { *static_cast<u64*>(c) += text.size(); }, &size}, fmt, args);
+  char* at = strbuf_grow(this, size, a);
   format(FmtSink{[](void* c, Str text) {
-                   StrBufSink* s = static_cast<StrBufSink*>(c);
-                   s->buf->append(text, *s->a);
+                   char** to = static_cast<char**>(c);
+                   if (!text.empty()) std::memcpy(*to, text.data(), text.size());
+                   *to += text.size();
                  },
-                 &ctx},
+                 &at},
          fmt, args);
+  len += static_cast<u32>(size);
+  data[len] = '\0';
 }
 
 void detail::print_args(bool to_stderr, Str fmt, Span<const FmtArg> args) {

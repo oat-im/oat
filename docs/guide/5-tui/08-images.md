@@ -46,7 +46,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-images src/main.cpp)
 oat_use(tui-images tui LINT src)
-target_precompile_headers(tui-images PRIVATE <stdio.h>)
 ```
 
 `src/main.cpp` is the five blocks that follow, in order. First the picture, written as text with one character per pixel:
@@ -144,17 +143,18 @@ void view(const Model& m, const Caps& caps, Buffer& frame) {
   static constexpr const char* MODES[] = {"half blocks", "Sixel",
                                           "Kitty graphics"};
   char text[96];
-  char cell[24] = "unknown";
+  char size[24];
+  Str cell = "unknown";
   if (caps.cell_w)
-    snprintf(cell, sizeof(cell), "%u x %u pixels", unsigned{caps.cell_w},
-             unsigned{caps.cell_h});
-  int n = snprintf(text, sizeof(text), " images: %s   colour: %s   cell: %s",
-                   MODES[static_cast<u32>(caps.graphics)],
-                   caps.depth == ColorDepth::TrueColor ? "24-bit" : "256", cell);
+    cell = format_into(size, "%u x %u pixels", caps.cell_w, caps.cell_h);
+  Str status = format_into(text, " images: %s   colour: %s   cell: %s",
+                           MODES[static_cast<u32>(caps.graphics)],
+                           caps.depth == ColorDepth::TrueColor ? "24-bit" : "256",
+                           cell);
   // A pattern behind the picture: it shows through the transparent pixels.
   frame.fill(Rect{0, 1, frame.w, static_cast<u16>(frame.h - 2)}, "\xc2\xb7",
              Style{.fg = Color::indexed(240)});
-  frame.put(0, 0, Str(text, static_cast<usize>(n)), Style{.attrs = attr::Bold});
+  frame.put(0, 0, status, Style{.attrs = attr::Bold});
   frame.put(1, static_cast<u16>(frame.h - 1), "arrows move   f flavour   q quit",
             Style{.attrs = attr::Dim});
 }

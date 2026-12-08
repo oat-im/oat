@@ -44,7 +44,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-input src/main.cpp)
 oat_use(tui-input tui LINT src)
-target_precompile_headers(tui-input PRIVATE <stdio.h>)
 ```
 
 `src/main.cpp` is the six blocks that follow, in order. First two lists of names: what `update` can ask the loop to do, which a later section explains, and the messages the loop makes itself:
@@ -105,7 +104,7 @@ void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a) {
 
 ```cpp file=tui-input/src/main.cpp append
 // One message as a line of text.
-static Str describe(const Msg& msg, char* out, usize size) {
+static Str describe(const Msg& msg, Span<char> out) {
   static constexpr const char* KEYS[] = {
       "",       "Enter", "Tab",  "Backspace", "Esc",    "Up",       "Down",
       "Left",   "Right", "Home", "End",       "PageUp", "PageDown", "Insert",
@@ -114,36 +113,29 @@ static Str describe(const Msg& msg, char* out, usize size) {
   static constexpr const char* MOUSE[] = {"press", "release", "motion", "wheel up",
                                           "wheel down"};
   static constexpr const char* BUTTONS[] = {"left ", "middle ", "right ", ""};
-  int n = 0;
   switch (msg.kind) {
   case MsgKind::Key: {
     const KeyMsg& k = msg.key;
     char name[8] = {};
     if (k.key == Key::Char) utf8_encode(k.codepoint, name);
-    n = snprintf(
-        out, size, "Key    %s%s%s%s%s", (k.mods & mod::Ctrl) ? "Ctrl+" : "",
-        (k.mods & mod::Alt) ? "Alt+" : "", (k.mods & mod::Shift) ? "Shift+" : "",
-        KEYS[static_cast<u32>(k.key)], name);
-    break;
+    return format_into(out, "Key    %s%s%s%s%s", (k.mods & mod::Ctrl) ? "Ctrl+" : "",
+                       (k.mods & mod::Alt) ? "Alt+" : "",
+                       (k.mods & mod::Shift) ? "Shift+" : "",
+                       KEYS[static_cast<u32>(k.key)], name);
   }
   case MsgKind::Mouse:
-    n = snprintf(out, size, "Mouse  %s%s at %u,%u",
-                 BUTTONS[static_cast<u32>(msg.mouse.button)],
-                 MOUSE[static_cast<u32>(msg.mouse.kind)], unsigned{msg.mouse.x},
-                 unsigned{msg.mouse.y});
-    break;
+    return format_into(out, "Mouse  %s%s at %u,%u",
+                       BUTTONS[static_cast<u32>(msg.mouse.button)],
+                       MOUSE[static_cast<u32>(msg.mouse.kind)], msg.mouse.x,
+                       msg.mouse.y);
   case MsgKind::Paste:
-    n = snprintf(out, size, "Paste  %u bytes%s", msg.paste.len,
-                 msg.paste.last ? ", the end" : "");
-    break;
+    return format_into(out, "Paste  %u bytes%s", msg.paste.len,
+                       msg.paste.last ? ", the end" : "");
   case MsgKind::Resize:
-    n = snprintf(out, size, "Resize %u x %u", unsigned{msg.resize.cols},
-                 unsigned{msg.resize.rows});
-    break;
-  case MsgKind::User: n = snprintf(out, size, "User   id %u", msg.user.id); break;
-  default: n = snprintf(out, size, "Tick"); break;
+    return format_into(out, "Resize %u x %u", msg.resize.cols, msg.resize.rows);
+  case MsgKind::User: return format_into(out, "User   id %u", msg.user.id);
+  default: return "Tick";
   }
-  return Str(out, static_cast<usize>(n));
 }
 ```
 
@@ -163,16 +155,16 @@ void view(const Model& m, Buffer& frame) {
     char text[80];
     u16 y = static_cast<u16>(inner.y + i - first);
     frame.put(static_cast<u16>(inner.x + 1), y,
-              describe(m.seen[i], text, sizeof(text)), Style{}, inner);
+              describe(m.seen[i], text), Style{}, inner);
   }
   if (m.clicked)
     frame.put(m.click_x, m.click_y, "\xe2\x97\x86",
               Style{.fg = Color::rgb(240, 106, 203)});
 
   char status[80];
-  int n = snprintf(status, sizeof(status),
-                   " %u bytes pasted   Ctrl+L redraws   Esc quits", m.pasted);
-  frame.put(0, band[1].y, Str(status, static_cast<usize>(n)),
+  frame.put(0, band[1].y,
+            format_into(status, " %u bytes pasted   Ctrl+L redraws   Esc quits",
+                        m.pasted),
             Style{.attrs = attr::Dim});
 }
 ```

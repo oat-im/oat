@@ -67,7 +67,7 @@ static void report(Allocator& h) {
   StrBuf line;
   line.appendf(h, "%u scores, the best is %u", scores.len,
                scores.last());
-  printf("%s\n", line.c_str());
+  print("%s\n", line);
 
   scores.free(h);
 }
@@ -77,8 +77,8 @@ int main() {
   report(h);
 
   HeapStats stats = heap_stats();
-  printf("still allocated: %u block(s), %u bytes\n",
-         u32(stats.live_count), u32(stats.live_bytes));
+  print("still allocated: %u block(s), %u bytes\n",
+        stats.live_count, stats.live_bytes);
   return 0;
 }
 ```
@@ -101,7 +101,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(leak src/main.cpp)
 oat_use(leak LINT src)
-target_precompile_headers(leak PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -132,7 +131,7 @@ static void report(Allocator& h) {
   OAT_DEFER(line.free(h));
   line.appendf(h, "%u scores, the best is %u", scores.len,
                scores.last());
-  printf("%s\n", line.c_str());
+  print("%s\n", line);
 }
 
 int main() {
@@ -140,8 +139,8 @@ int main() {
   report(h);
 
   HeapStats stats = heap_stats();
-  printf("still allocated: %u block(s), %u bytes\n",
-         u32(stats.live_count), u32(stats.live_bytes));
+  print("still allocated: %u block(s), %u bytes\n",
+        stats.live_count, stats.live_bytes);
   return 0;
 }
 ```

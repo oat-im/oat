@@ -58,7 +58,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-counter src/main.cpp)
 oat_use(tui-counter tui LINT src)
-target_precompile_headers(tui-counter PRIVATE <stdio.h>)
 ```
 
 | Line | What it does |
@@ -130,10 +129,9 @@ void update(Model& m, const Msg& msg) {
 ```cpp file=tui-counter/src/main.cpp append
 void view(const Model& m, Buffer& frame) {
   char count[16];
-  int n = snprintf(count, sizeof(count), "%d", m.cups);
 
   frame.put(2, 1, "Cups sold today", Style{});
-  frame.put(2, 3, Str(count, static_cast<usize>(n)), Style{.attrs = attr::Bold});
+  frame.put(2, 3, format_into(count, "%d", m.cups), Style{.attrs = attr::Bold});
   frame.put(2, 5, m.pouring ? "pouring: one more every half second" : "", Style{});
   frame.put(2, 7, "+ / -  count     space  pour     q  quit",
             Style{.attrs = attr::Dim});
@@ -147,7 +145,7 @@ void view(const Model& m, Buffer& frame) {
 | `frame.put(x, y, text, style)` | Writes `text` into the cells of row `y`, starting at column `x`. `put(2, 1, ...)` starts in the third column of the second row. |
 | `Style{}` | How the cells look. Empty braces are the terminal's own colours with no attributes. |
 | `Style{.attrs = attr::Bold}` | The same colours, in bold. `attr::Dim` is fainter text. |
-| `Str(count, n)` | `put` takes text, so the number is first formatted into the array `count` with `snprintf`. `Str` is a view of the `n` characters it wrote. |
+| `format_into(count, "%d", m.cups)` | `put` takes text, so the number is first formatted into the array `count`. `format_into` returns a `Str`, a view of the characters it wrote. |
 
 Row 5 shows a line while the stall is pouring and nothing otherwise. When `pouring` goes back to `false`, `view` writes an empty string there, and the line disappears because this frame's buffer started blank. Nothing has to erase the old text.
 
@@ -231,12 +229,12 @@ A program that dies in raw mode on the alternate screen leaves a terminal that s
 
 Two things follow from that:
 
-- Do not print with `printf` between `open` and `close`. The text lands in the middle of the frame and the renderer does not know it is there. Print before `open` or after `close`, or draw the text in `view`.
+- Do not call `print` between `open` and `close`. The text lands in the middle of the frame and the renderer does not know it is there. Print before `open` or after `close`, or draw the text in `view`.
 - `close` may not return. If a signal ended the loop, `close` restores the terminal and then ends the process the way that signal would have. Save what must be saved before you call it.
 
 ## When not to use it
 
-`Application` is for a program that owns the terminal it was started in. A program that prints lines and exits needs none of this: use `printf`. A program whose user is on the other end of a socket, or a test with no terminal at all, uses the same model, update and view with different plumbing, which is the subject of [the last chapter](09-beyond-the-console.md).
+`Application` is for a program that owns the terminal it was started in. A program that prints lines and exits needs none of this: use `print`. A program whose user is on the other end of a socket, or a test with no terminal at all, uses the same model, update and view with different plumbing, which is the subject of [the last chapter](09-beyond-the-console.md).
 
 ## In short
 

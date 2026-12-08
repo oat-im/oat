@@ -59,15 +59,6 @@ cmake --build build --config Debug
 
 **Paths are UTF-8 with `/`, here too.** Write `"saves/slot1.txt"`; the backend converts. Paths longer than 260 characters fail unless long paths are enabled for the machine and in your application's manifest.
 
-**Format strings are not checked.** This line passes a number where the format asks for a string:
-
-```cpp
-StrBuf line;
-line.appendf(h, "%s points", 42);
-```
-
-GCC and Clang warn about it when you compile; GCC's words are `format '%s' expects argument of type 'char*', but argument 4 has type 'int'`. oat cannot ask Visual Studio's compiler for this check, so there the same line compiles silently and goes wrong when it runs. If Windows is your main platform, build on Linux or macOS in CI as well.
-
 **Hot reload needs two extra steps.** Windows locks a loaded DLL, which `os::Library::load_copy` already works around by loading a copy. The steps that are yours: with a debugger attached the `.pdb` file is locked too, and the next build fails on that, so give each build its own name with `/PDB:game_%RANDOM%.pdb` on the link line. And call `SetErrorMode(SEM_FAILCRITICALERRORS)` once at start-up, because loading a half-written library can otherwise open a system dialog. Both are from the comments in [`<oat/os/dylib.h>`](../../../include/oat/os/dylib.h); [Hot reload](../4-os/04-hot-reload.md) has the whole recipe.
 
 **Debug builds of oat are not optimized.** `OAT_OPTIMIZE_IN_DEBUG` does nothing with Visual Studio's compiler.
@@ -81,9 +72,9 @@ oat's flags are attached to its targets as `PUBLIC`, so every target that links 
 
 ```cpp fails
 try {
-  printf("risky\n");
+  print("risky\n");
 } catch (...) {
-  printf("caught\n");
+  print("caught\n");
 }
 ```
 
@@ -107,7 +98,6 @@ target_include_directories(legacy PUBLIC legacy)
 add_executable(wrap src/main.cpp)
 oat_use(wrap LINT src)
 target_link_libraries(wrap PRIVATE legacy)
-target_precompile_headers(wrap PRIVATE <stdio.h>)
 ```
 
 ```cpp file=shipping-wrap/legacy/legacy.h
@@ -154,9 +144,9 @@ int main() {
   for (const char* text : inputs) {
     Result<u32> port = parse_port(text);
     if (port) {
-      printf("%-5s is port %u\n", text, *port);
+      print("%-5s is port %u\n", text, *port);
     } else {
-      printf("%-5s is not a port: %s\n", text, error_name(port.error()));
+      print("%-5s is not a port: %s\n", text, error_name(port.error()));
     }
   }
   return 0;

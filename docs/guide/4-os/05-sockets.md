@@ -2,7 +2,7 @@
 
 Write a server that talks to many clients on one thread, with non-blocking sockets and a poll loop.
 
-The `posix` backend has two things the `sdl3` backend does not: TCP sockets and a `Poller` that waits on them. TCP is the internet's way of making a connection between two programs: bytes arrive in the order they were sent, or the connection breaks. This chapter builds an echo server: whatever a client sends comes straight back. It runs on Linux and macOS only, and assumes [Pools and handles](../3-core/06-pools-and-handles.md).
+The `posix` backend has two things the `sdl3` backend does not: TCP sockets and a `Poller` that waits on them. TCP is the internet's way of making a connection between two programs: bytes arrive in the order they were sent, or the connection breaks. This chapter builds an echo server: whatever a client sends comes straight back. It runs on Linux and macOS only, and assumes [Pools and handles](../3-core/07-pools-and-handles.md).
 
 ## Sockets that never wait
 
@@ -30,7 +30,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(os-echo src/main.cpp)
 oat_use(os-echo posix LINT src)
-target_precompile_headers(os-echo PRIVATE <stdio.h>)
 ```
 
 `oat_use(... posix ...)` adds `<oat/posix.h>` and the namespace `oat::posix` on top of `<oat/os.h>`. The server is two files. The first holds its state and what it does with one connection:
@@ -73,7 +72,7 @@ inline oat::Result<void> accept_waiting(Server& s, oat::Allocator& a) {
     if (!in) return err(in.error());
     Handle<Conn> c = s.conns.add(Conn{in->fd, {}, 0, 0}, a);
     OAT_TRY_VOID(s.poller.watch(in->fd, posix::Interest::Read, tag_of(c), a));
-    printf("server: %s connected\n", in->peer_address);
+    print("server: %s connected\n", in->peer_address);
   }
 }
 
@@ -110,7 +109,7 @@ inline oat::Result<void> receive(Server& s, Conn& c, oat::Allocator& a) {
 
 inline void drop(Server& s, oat::Handle<Conn> handle, oat::Allocator& a) {
   Conn& c = *s.conns.get(handle);
-  printf("server: connection closed after %u bytes\n", c.total);
+  oat::print("server: connection closed after %u bytes\n", c.total);
   (void)s.poller.unwatch(c.fd);   // 1. stop watching
   oat::posix::close(c.fd);        // 2. close
   c.out.free(a);
@@ -160,7 +159,7 @@ static Result<void> test_event(Server& s, TestClient& t, const posix::Event& e) 
     t.got += static_cast<u32>(*n);
   }
   if (t.got == TEST_LINE.size()) {
-    printf("client: sent %u bytes and got them back\n", t.got);
+    print("client: sent %u bytes and got them back\n", t.got);
     OAT_TRY_VOID(s.poller.unwatch(t.fd));
     posix::close(t.fd);
     t.fd = -1;
@@ -183,7 +182,7 @@ static Result<void> serve(u16 port, Allocator& a) {
     test.fd = fd;
     OAT_TRY_VOID(s.poller.watch(fd, posix::Interest::Write, TEST_CLIENT, a));
   } else {
-    printf("listening on 127.0.0.1:%u\n", bound);
+    print("listening on 127.0.0.1:%u\n", bound);
   }
 
   posix::Event events[64];
@@ -215,8 +214,7 @@ int main(int argc, char** argv) {
   Result<void> done = serve(port, h);
   if (!done) {
     Str why = os::last_error_text();
-    int size = static_cast<int>(why.size());
-    printf("failed: %s (%.*s)\n", error_name(done.error()), size, why.data());
+    print("failed: %s (%s)\n", error_name(done.error()), why);
     return 1;
   }
   return 0;

@@ -38,11 +38,13 @@ A tour of `<oat/oat.h>`: arrays, maps, strings, pools, sorting, hashing and rand
 2. [Arrays, rings and bit sets](3-core/02-arrays.md): Use `Array` for lists, `FixedArray` when the size has a known limit, `RingBuffer` for queues and histories, and `BitSet` for flags.
 3. [Maps and sets](3-core/03-maps-and-sets.md): Find values by key with `Map`, remember keys with `Set`, and know which types can be keys and what a lookup hands back.
 4. [Strings and text](3-core/04-strings.md): Read text through `Str` views, build it in a `StrBuf`, and turn lines of `key = value` into numbers with `split_once`, `trim` and `parse_int`.
-5. [Interned strings](3-core/05-interning.md): Store each name once in a `StrTable` and pass a number, a `Sym`, in its place, so that comparing two names compares two integers.
-6. [Pools and handles](3-core/06-pools-and-handles.md): Keep objects that come and go in a `Pool`, and refer to them with `Handle`s that stop working when their object is removed.
-7. [Lists](3-core/07-lists.md): Put pool elements in an order of your own, or in a group, with an `IntrusiveList` that allocates nothing.
-8. [Sorting and searching](3-core/08-sorting-and-searching.md): Sort an array of structs by any field, break ties by a second field, and find things in sorted data.
-9. [Hashing and random numbers](3-core/09-hashing-and-random.md): Hash your own key types for a `Map`, and draw random numbers that repeat from a seed.
+5. [Printing and formatting](3-core/05-printing.md): Print values with `print`, build text with `appendf` and `format_into`, and see why a `Str` must not go to C's `printf`.
+6. [Interned strings](3-core/06-interning.md): Store each name once in a `StrTable` and pass a number, a `Sym`, in its place, so that comparing two names compares two integers.
+7. [Pools and handles](3-core/07-pools-and-handles.md): Keep objects that come and go in a `Pool`, and refer to them with `Handle`s that stop working when their object is removed.
+8. [Lists](3-core/08-lists.md): Put pool elements in an order of your own, or in a group, with an `IntrusiveList` that allocates nothing.
+9. [Sorting and searching](3-core/09-sorting-and-searching.md): Sort an array of structs by any field, break ties by a second field, and find things in sorted data.
+10. [Hashing and random numbers](3-core/10-hashing-and-random.md): Hash your own key types for a `Map`, and draw random numbers that repeat from a seed.
+11. [128-bit integers and ids](3-core/11-wide-integers-and-ids.md): Do arithmetic that does not fit 64 bits with `u128` and `i128`, and keep, compare, print and parse ids with `Uuid`.
 
 ### [The operating system](4-os/README.md)
 
@@ -54,6 +56,7 @@ Files, paths, clocks, threads, jobs, hot reload and sockets through `<oat/os.h>`
 4. [Hot reload](4-os/04-hot-reload.md): Put the code you are working on in a shared library, and see a change take effect while the program is still running.
 5. [A TCP server with the posix backend](4-os/05-sockets.md): Write a server that talks to many clients on one thread, with non-blocking sockets and a poll loop.
 6. [Networking with SDL3_net](4-os/06-net.md): Connect, listen and send datagrams from a program on the `sdl3` backend, without a call that stalls the frame.
+7. [Secure random numbers and ids](4-os/07-random-and-ids.md): Get random numbers nobody can predict from `os::OsRng`, and make version 7 UUIDs with `os::UuidGen`.
 
 ### [Terminal UI](5-tui/README.md)
 

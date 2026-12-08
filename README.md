@@ -69,8 +69,8 @@ oat uses a few standard types under its own names: `Result<T>` is `std::expected
 
 | Library | Target | Needs | What it is |
 | --- | --- | --- | --- |
-| core | `oat::core` | nothing | `Array`, `Map`, `Set`, `Pool`, `Arena`, `StrBuf`, interning, sorting, hashing, `Rng` |
-| OS, for games | `oat::sdl3` | SDL3 | threads, jobs, files, paths, time and library loading behind `<oat/os.h>` |
+| core | `oat::core` | nothing | `Array`, `Map`, `Set`, `Pool`, `Arena`, `StrBuf`, typed `print`, interning, sorting, hashing, `Rng`, `u128`, `Uuid` |
+| OS, for games | `oat::sdl3` | SDL3 | threads, jobs, files, paths, time, secure random numbers and library loading behind `<oat/os.h>` |
 | OS, for servers | `oat::posix` | nothing | the same `<oat/os.h>` on Linux and macOS, plus non-blocking sockets and a `poll` loop |
 | terminal UI | `oat::tui` | core | a diffing renderer, layout, widgets, charts, an input parser, images, and `Application` to run them on a console |
 | signal math | `oat::math` | core | a Fourier transform on NEON, SSE2, AVX2 or AVX-512, windows, spectra and bands |

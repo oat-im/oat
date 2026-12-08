@@ -135,12 +135,10 @@ The compiler or its standard library predates C++23's `std::expected`: this is C
 ### A C function is not declared
 
 ```console
-src/main.cpp:4:3: error: 'printf' was not declared in this scope
-src/main.cpp:1:1: note: 'printf' is defined in header '<cstdio>'; this
-is probably fixable by adding '#include <cstdio>'
+src/main.cpp:4:13: error: 'sqrtf' was not declared in this scope
 ```
 
-Do not follow the compiler's advice: the lint would reject the include. Add the header to the precompiled ones in `CMakeLists.txt`, with `target_precompile_headers(hello PRIVATE <stdio.h>)`.
+oat's headers do not bring in the C library's. Add the header to the precompiled ones in `CMakeLists.txt`, with `target_precompile_headers(hello PRIVATE <math.h>)`. Do not add an `#include` to the source file: the lint would reject it.
 
 ### The allocator is not a variable
 
@@ -230,7 +228,7 @@ error: cannot convert 'std::unexpected<oat::Error>' to 'int' in return
 
 ```cpp
 Result<i64> n = parse_int("42");
-if (n) printf("%lld\n", (long long)*n);
+if (n) print("%d\n", *n);
 ```
 
 ### A `Result` was dropped

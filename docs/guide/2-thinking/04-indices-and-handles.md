@@ -39,7 +39,7 @@ int main() {
   enemies.push({8, 100}, h);   // no room: the block moves
   boss->hp -= 25;              // writes into the block it left
 
-  printf("boss hp: %u\n", enemies[3].hp);
+  print("boss hp: %u\n", enemies[3].hp);
   return 0;
 }
 ```
@@ -60,7 +60,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(dangle src/main.cpp)
 oat_use(dangle LINT src)
-target_precompile_headers(dangle PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -127,7 +126,7 @@ int main() {
   enemies.push({8, 100}, h);
   enemies[boss].hp -= 25;    // looked up in the block as it is
 
-  printf("boss hp: %u\n", enemies[boss].hp);
+  print("boss hp: %u\n", enemies[boss].hp);
   return 0;
 }
 ```
@@ -174,7 +173,7 @@ if (Enemy* e = pool.get(boss)) e->hp -= 25;
 pool.free(h);
 ```
 
-[Pools and handles](../3-core/06-pools-and-handles.md) covers them. A `Map` is stricter than an `Array`: any insert *or remove* can move its entries, so a pointer from `find` is good only until the next one.
+[Pools and handles](../3-core/07-pools-and-handles.md) covers them. A `Map` is stricter than an `Array`: any insert *or remove* can move its entries, so a pointer from `find` is good only until the next one.
 
 ```cpp
 Map<u32, Enemy> by_id;

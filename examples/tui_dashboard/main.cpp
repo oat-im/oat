@@ -3,8 +3,6 @@
 
 #include "dashboard.h"
 
-#include <cstdio>
-
 using namespace oat;
 using namespace oat::tui;
 using namespace dash;
@@ -29,7 +27,7 @@ static int parse_args(int argc, char** argv, Options& o) {
   for (int i = 1; i < argc; ++i) {
     Str arg = argv[i];
     if (arg == "--help" || arg == "-h") {
-      std::fputs(USAGE, stdout);
+      print("%s", USAGE);
       return 0;
     } else if (arg == "--mouse") {
       o.mouse = true;
@@ -44,7 +42,7 @@ static int parse_args(int argc, char** argv, Options& o) {
     } else if (arg == "--graphics=none") {
       o.graphics = Graphics::None;
     } else {
-      std::fprintf(stderr, "oat_tui_dashboard: unknown argument '%s'\n\n%s", argv[i], USAGE);
+      eprint("oat_tui_dashboard: unknown argument '%s'\n\n%s", arg, USAGE);
       return 2;
     }
   }

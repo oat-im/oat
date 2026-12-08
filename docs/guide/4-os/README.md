@@ -13,4 +13,5 @@ oat talks to the operating system through one set of declarations with two imple
 4. [Hot reload](04-hot-reload.md): Put the code you are working on in a shared library, and see a change take effect while the program is still running.
 5. [A TCP server with the posix backend](05-sockets.md): Write a server that talks to many clients on one thread, with non-blocking sockets and a poll loop.
 6. [Networking with SDL3_net](06-net.md): Connect, listen and send datagrams from a program on the `sdl3` backend, without a call that stalls the frame.
+7. [Secure random numbers and ids](07-random-and-ids.md): Get random numbers nobody can predict from `os::OsRng`, and make version 7 UUIDs with `os::UuidGen`.
 <!-- /chapters -->

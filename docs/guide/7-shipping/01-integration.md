@@ -19,9 +19,8 @@ int main() {
   OAT_DEFER(name.free(h));
   name.append("oat", h);
 
-  u32 blocks = static_cast<u32>(heap_stats().live_count);
-  printf("%s is linked; asserts are %s; heap blocks in use: %u\n",
-         name.c_str(), OAT_DEBUG ? "on" : "off", blocks);
+  print("%s is linked; asserts are %s; heap blocks in use: %u\n", name,
+        OAT_DEBUG ? "on" : "off", heap_stats().live_count);
   return 0;
 }
 ```
@@ -45,7 +44,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(about src/main.cpp)
 oat_use(about LINT src)
-target_precompile_headers(about PRIVATE <stdio.h>)
 ```
 
 ```console run=shipping-about
@@ -83,7 +81,6 @@ add_subdirectory(third_party/oat)
 
 add_executable(about src/main.cpp)
 oat_use(about LINT src)
-target_precompile_headers(about PRIVATE <stdio.h>)
 ```
 
 ```console run=shipping-about
@@ -118,7 +115,6 @@ find_package(oat 0.2 CONFIG REQUIRED)
 
 add_executable(about src/main.cpp)
 oat_use(about LINT src)
-target_precompile_headers(about PRIVATE <stdio.h>)
 ```
 
 Tell CMake where to look when you configure:
@@ -230,14 +226,13 @@ set_target_properties(plain PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
 ```cpp file=shipping-plain/src/main.cpp
 #include <oat/oat.h>
-#include <stdio.h>
 
 int main() {
   oat::Allocator h = oat::heap();
   oat::Array<int> numbers;
   OAT_DEFER(numbers.free(h));
   numbers.push(7, h);
-  printf("%d\n", numbers[0]);
+  oat::print("%d\n", numbers[0]);
   return 0;
 }
 ```

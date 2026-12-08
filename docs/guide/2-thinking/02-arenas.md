@@ -46,14 +46,12 @@ int main() {
     StrBuf label;
     label.appendf(temp, "frame %u: %u visible", n, visible.len);
 
-    printf("%s | arena holds %u bytes | heap blocks: %u\n",
-           label.c_str(), u32(frame.used),
-           u32(heap_stats().live_count));
+    print("%s | arena holds %u bytes | heap blocks: %u\n",
+          label, frame.used, heap_stats().live_count);
     frame.reset();
   }
 
-  printf("after the loop: arena holds %u bytes\n",
-         u32(frame.used));
+  print("after the loop: arena holds %u bytes\n", frame.used);
   return 0;
 }
 ```
@@ -74,7 +72,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(frames src/main.cpp)
 oat_use(frames LINT src)
-target_precompile_headers(frames PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -113,7 +110,7 @@ A function that returns something it allocated should not make this choice. It t
   ArenaScope scope(frame);      // remembers where the arena is
   StrBuf path;
   path.appendf(temp, "saves/slot%u.sav", 3u);
-  printf("writing %s\n", path.c_str());
+  print("writing %s\n", path);
 }                               // back to there: path is gone
 
 ArenaMark before = frame.mark();    // the same thing by hand
@@ -142,7 +139,7 @@ int main() {
   Array<u32> a, b;
   for (u32 i = 0; i < 1000; ++i) a.push(i, temp);
   for (u32 i = 0; i < 1000; ++i) b.push(i, temp);
-  printf("one after the other: %5u bytes\n", u32(frame.used));
+  print("one after the other: %5u bytes\n", frame.used);
 
   frame.reset();
   a = {};
@@ -151,7 +148,7 @@ int main() {
     a.push(i, temp);
     b.push(i, temp);
   }
-  printf("taking turns:        %5u bytes\n", u32(frame.used));
+  print("taking turns:        %5u bytes\n", frame.used);
 
   frame.reset();
   a = {};
@@ -162,7 +159,7 @@ int main() {
     a.push(i, temp);
     b.push(i, temp);
   }
-  printf("reserved first:      %5u bytes\n", u32(frame.used));
+  print("reserved first:      %5u bytes\n", frame.used);
   return 0;
 }
 ```
@@ -180,7 +177,7 @@ Note the `a = {};` lines. After `reset()` the arrays still hold pointers into me
 
 ## What an arena cannot do
 
-**Free one thing in the middle.** Calling `free` on a container whose allocator is an arena is allowed, and unless that container was the last allocation it does nothing. If objects must come and go one at a time for as long as the program runs, an arena only ever fills up: use the heap, or a [`Pool`](../3-core/06-pools-and-handles.md).
+**Free one thing in the middle.** Calling `free` on a container whose allocator is an arena is allowed, and unless that container was the last allocation it does nothing. If objects must come and go one at a time for as long as the program runs, an arena only ever fills up: use the heap, or a [`Pool`](../3-core/07-pools-and-handles.md).
 
 **Keep things past a reset.** A pointer, a `Str` or a container that was allocated from the arena is invalid after `reset()`, and no compiler will tell you. Copy what has to survive into memory that lives longer, before the reset.
 

@@ -23,7 +23,7 @@ price.insert("potion", 50, h);            // add a pair; may need memory, so it 
 price.insert("arrow", 2, h);
 
 if (u32* p = price.find("potion")) {      // a pointer to the value, or nullptr
-  printf("a potion costs %u\n", *p);
+  print("a potion costs %u\n", *p);
 }
 bool sells_shields = price.contains("shield");   // false
 u32 kinds = price.len();                  // 2: a function here, with brackets
@@ -33,7 +33,7 @@ u32 kinds = price.len();                  // 2: a function here, with brackets
 
 ## Counting with a map
 
-The next program counts how many of each item a party picked up, then changes and removes entries. Each `printf` shows the result of the call before it.
+The next program counts how many of each item a party picked up, then changes and removes entries. Each `print` shows the result of the call before it.
 
 <details>
 <summary>The build file for this chapter</summary>
@@ -53,7 +53,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(maps src/main.cpp)
 oat_use(maps LINT src)
-target_precompile_headers(maps PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -72,24 +71,23 @@ int main() {
   OAT_DEFER(counts.free(h));
   for (Str item : loot) counts.get_or_insert(item, h) += 1;
 
-  printf("%u different items\n", counts.len());
+  print("%u different items\n", counts.len());
   for (auto& entry : counts) {
     Str name = entry.key;
-    printf("  %-7.*s x%u\n", static_cast<int>(name.size()), name.data(),
-           entry.value);
+    print("  %-7s x%u\n", name, entry.value);
   }
 
   if (u32* arrows = counts.find("arrow")) *arrows -= 2;
-  printf("arrows left: %u\n", *counts.find("arrow"));
-  printf("shields: %s\n", counts.find("shield") ? "some" : "none");
+  print("arrows left: %u\n", *counts.find("arrow"));
+  print("shields: %s\n", counts.find("shield") ? "some" : "none");
 
   bool was_new = counts.insert("gem", 10, h);
-  printf("insert(gem, 10): %s key, now %u\n", was_new ? "new" : "old",
-         *counts.find("gem"));
+  print("insert(gem, 10): %s key, now %u\n", was_new ? "new" : "old",
+        *counts.find("gem"));
 
   bool removed = counts.remove("key");
   bool again = counts.remove("key");
-  printf("remove(key): %d, and again: %d\n", removed, again);
+  print("remove(key): %d, and again: %d\n", removed, again);
   return 0;
 }
 ```
@@ -143,7 +141,7 @@ That pointer, and the reference from `get_or_insert`, point into the map's own s
 
 ## Walking a map
 
-The program printed `key`, `arrow`, `potion`, `gem`, which is neither the order they went in nor alphabetical. A map keeps pairs wherever their keys' hashes put them, and that order changes when the map grows. If you need an order, copy the keys into an [`Array` and sort it](08-sorting-and-searching.md), or keep an `Array` beside the map as [`Inventory` does](01-choosing-a-container.md#two-together).
+The program printed `key`, `arrow`, `potion`, `gem`, which is neither the order they went in nor alphabetical. A map keeps pairs wherever their keys' hashes put them, and that order changes when the map grows. If you need an order, copy the keys into an [`Array` and sort it](09-sorting-and-searching.md), or keep an `Array` beside the map as [`Inventory` does](01-choosing-a-container.md#two-together).
 
 Changing `e.value` during the walk is fine. Adding or removing pairs during it is not: collect the keys first, then remove them.
 
@@ -228,7 +226,7 @@ int main() {
   OAT_DEFER(item_at.free(h));
   item_at.insert(Slot{0, 3}, 501, h);
   item_at.insert(Slot{1, 3}, 502, h);
-  printf("bag 1, slot 3 holds item %u\n", *item_at.find(Slot{1, 3}));
+  print("bag 1, slot 3 holds item %u\n", *item_at.find(Slot{1, 3}));
 
   // Every tile visited so far.
   Set<Tile> visited;
@@ -238,11 +236,11 @@ int main() {
   for (Tile t : path) {
     ++steps;
     if (!visited.insert(t, h)) {
-      printf("step %u returns to (%d, %d)\n", steps, t.x, t.y);
+      print("step %u returns to (%d, %d)\n", steps, t.x, t.y);
       break;
     }
   }
-  printf("%u tiles visited\n", visited.len());
+  print("%u tiles visited\n", visited.len());
   return 0;
 }
 ```
@@ -254,7 +252,7 @@ step 5 returns to (0, 0)
 4 tiles visited
 ```
 
-`hash` must give equal keys the same number, and `eq` says when two keys are the same. [`hash_u64` and `hash_combine`](09-hashing-and-random.md) are the building blocks for both.
+`hash` must give equal keys the same number, and `eq` says when two keys are the same. [`hash_u64` and `hash_combine`](10-hashing-and-random.md) are the building blocks for both.
 
 ### Text keys
 
@@ -263,7 +261,7 @@ step 5 returns to (0, 0)
 > [!WARNING]
 > A `Map<Str, V>` stores the `Str`, which is a pointer and a length, not the characters. The characters must stay alive and unchanged for as long as the key is in the map. String literals do, which is why the first program is correct. A line read from a file into a buffer that is reused for the next line does not.
 
-For keys that come from outside the program, copy the characters into an arena that lives as long as the map, or better, [intern them](05-interning.md) and use `Map<Sym, V>`.
+For keys that come from outside the program, copy the characters into an arena that lives as long as the map, or better, [intern them](06-interning.md) and use `Map<Sym, V>`.
 
 The second trap is `Map<const char*, V>`. It compiles, and it compares the pointers, not the text: two equal strings at different addresses are two keys. Use `Str`.
 
@@ -277,8 +275,8 @@ A `Set<K>` has `insert(key, h)`, which returns `true` if the key was new, and `c
 | --- | --- |
 | A handful of pairs, say fewer than twenty | An `Array` of pairs and a loop. It is less code, needs no hash and keeps its order. |
 | Keys are small numbers that are mostly all present: 0 to N | An `Array` indexed by the key, or a `BitSet` for a `Set`. |
-| You need the pairs in key order | A sorted `Array` and [`lower_bound`](08-sorting-and-searching.md). |
-| The values are objects that other things point at | A [`Pool`](06-pools-and-handles.md), and a `Map` from key to `Handle` if you need the lookup. |
+| You need the pairs in key order | A sorted `Array` and [`lower_bound`](09-sorting-and-searching.md). |
+| The values are objects that other things point at | A [`Pool`](07-pools-and-handles.md), and a `Map` from key to `Handle` if you need the lookup. |
 
 ## In short
 

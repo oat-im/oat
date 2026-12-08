@@ -1,5 +1,5 @@
 """Figures for guide 3, The core library."""
-from .lib import Figure
+from .lib import Figure, text_w
 
 
 def caption(f, y, number, sentence):
@@ -394,6 +394,40 @@ def seed():
     return f
 
 
+def print_types():
+    f = Figure("core-print", 960, 360, "print with the format %s scored %u in %.1f s and the arguments name, score, "
+               "seconds: each directive takes the next argument, and the argument's type decides how much is read")
+    f.add(f.text(40, 54, "Each directive takes the next argument", 26, weight=700))
+    f.add(f.code(40, 104, ['print("%s scored %u in %.1f s\\n", name, score, seconds);'], size=20))
+    rows = [("%s", "name", "Str", "exactly size() bytes, no zero byte needed", "matcha"),
+            ("%u", "score", "u64", "an integer of any width, no ll or z", "honey"),
+            ("%.1f", "seconds", "f32", "one digit after the point, as in printf", "berry")]
+    for i, (directive, arg, kind, what, colour) in enumerate(rows):
+        y = 150 + i * 62
+        f.add(f.chip(40, y, directive, colour, size=18, filled=True),
+              f.arrow(128, y + 16, 190, y + 16, colour),
+              f.text(206, y + 22, arg, 18, "ink", "mono", 700),
+              f.text(330, y + 22, kind, 18, "tx2", "mono"),
+              f.text(430, y + 22, what, 18, "ink"))
+    return f
+
+
+def uuid_layout():
+    f = Figure("core-uuid", 960, 380, "A version 7 Uuid as one 128-bit number: 48 bits of time in milliseconds, "
+               "4 bits holding the version 7, 12 random bits, 2 variant bits and 62 random bits. "
+               "Written out it is 0190a5c8-7b1e-7c3a-9d2f-4b6a8c0e1f23")
+    f.add(f.text(40, 54, "A version 7 id starts with the time", 26, weight=700))
+    widths = [330, 70, 130, 70, 280]
+    c = f.cells(40, 110, ["time, 48 bits", "7", "random, 12", "10", "random, 62 bits"], h=56, widths=widths,
+                states=["matcha", "honey", "berry", "honey", "berry"])
+    f.add(c, f.brace(40, 570, 184, "value.hi", color="tx2"), f.brace(570, 920, 184, "value.lo", color="tx2"))
+    f.add(f.text(40, 262, "0190a5c8-7b1e", 24, "matcha", "mono", 700),
+          f.text(40 + text_w("0190a5c8-7b1e", 24, "mono"), 262, "-7c3a-9d2f-4b6a8c0e1f23", 24, "ink", "mono"),
+          f.text(40, 304, "The time comes first, so a later id is a larger number,", 18, "ink"),
+          f.text(40, 330, "and sorting ids sorts them by when they were made.", 18, "ink"))
+    return f
+
+
 FIGURES = {
     "core-choose": choose,
     "core-remove": remove,
@@ -406,4 +440,6 @@ FIGURES = {
     "core-bounds": bounds,
     "core-list": linked_list,
     "core-seed": seed,
+    "core-print": print_types,
+    "core-uuid": uuid_layout,
 }

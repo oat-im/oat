@@ -98,7 +98,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(random src/main.cpp)
 oat_use(random LINT src)
-target_precompile_headers(random PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -109,9 +108,9 @@ The program rolls six dice from each of three generators. Two have the same seed
 using namespace oat;
 
 static void show(const char* what, Span<const u32> items) {
-  printf("%-13s", what);
-  for (u32 v : items) printf(" %u", v);
-  printf("\n");
+  print("%-13s", what);
+  for (u32 v : items) print(" %u", v);
+  print("\n");
 }
 
 int main() {
@@ -164,7 +163,7 @@ u32 roll(Rng& rng) { return rng.range(1, 7); }        // the caller's Rng: each 
 It is not shared between threads either. Give each thread its own, seeded differently.
 
 > [!CAUTION]
-> `Rng` is for gameplay, simulation and tests. Its output can be predicted from a few samples, so never use it for passwords, session tokens, keys or anything else an attacker must not guess. Ask the operating system for those.
+> `Rng` is for gameplay, simulation and tests. Its output can be predicted from a few samples, so never use it for passwords, session tokens, keys or anything else an attacker must not guess. Those come from `os::OsRng`, in [Secure random numbers and ids](../4-os/07-random-and-ids.md).
 
 ## When not to use these
 
@@ -172,7 +171,7 @@ It is not shared between threads either. Give each thread its own, seeded differ
 | --- | --- |
 | A map key that is an integer, a `Sym`, a `Handle` or a struct of those without padding | Nothing: the map hashes it already. |
 | Checksums that must match across machines, or protect against tampering | A defined checksum or a cryptographic hash from a library made for it. |
-| Secrets | The operating system's random source. |
+| Secrets | `os::OsRng`. |
 
 ## In short
 
@@ -188,4 +187,4 @@ It is not shared between threads either. Give each thread its own, seeded differ
 
 ---
 
-Next: [The operating system](../4-os/README.md)
+Next: [128-bit integers and ids](11-wide-integers-and-ids.md)

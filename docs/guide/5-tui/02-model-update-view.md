@@ -47,7 +47,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-stall src/main.cpp)
 oat_use(tui-stall tui LINT src)
-target_precompile_headers(tui-stall PRIVATE <stdio.h>)
 ```
 
 `src/main.cpp` is the four blocks that follow, in order.
@@ -95,12 +94,12 @@ Every rule about the data is here. "A cup cannot be sold without pearls" is the 
 void view(const Model& m, Buffer& frame) {
   i32 cents = m.cups * PRICE_CENTS; // worked out here, not stored in the model
   char text[48];
-  int n = snprintf(text, sizeof(text), "Cups sold: %d   Takings: %d.%02d", m.cups,
-                   cents / 100, cents % 100);
-  frame.put(2, 1, Str(text, static_cast<usize>(n)), Style{.attrs = attr::Bold});
+  frame.put(2, 1,
+            format_into(text, "Cups sold: %d   Takings: %d.%02d", m.cups, cents / 100,
+                        cents % 100),
+            Style{.attrs = attr::Bold});
 
-  n = snprintf(text, sizeof(text), "Pearls for %d more", m.stock);
-  Str stock = m.stock > 0 ? Str(text, static_cast<usize>(n))
+  Str stock = m.stock > 0 ? format_into(text, "Pearls for %d more", m.stock)
                           : Str("Sold out: press r to restock");
   frame.put(2, 3, stock, Style{});
   frame.put(2, 5, "+ sell   r restock   q quit", Style{.attrs = attr::Dim});
@@ -128,9 +127,9 @@ static void show(const Model& m, Allocator& a) {
   for (u16 y = 0; y < frame.h; ++y) {
     for (u16 x = 0; x < frame.w; ++x) {
       Str cell = frame.at(x, y).str();
-      printf("%.*s", static_cast<int>(cell.size()), cell.data());
+      print("%s", cell);
     }
-    printf("\n");
+    print("\n");
   }
   frame.destroy(a);
 }

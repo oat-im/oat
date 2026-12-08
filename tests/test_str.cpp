@@ -393,3 +393,22 @@ TEST(str_table) {
   table.destroy();
   CHECK(heap_stats().live_bytes == before.live_bytes);
 }
+
+template <class... Args>
+static Str tagged(Span<char> out, Fmt<Args...> fmt, const Args&... args) {
+  Str head = format_into(out, "[%s] ", "tag");
+  return Str(out.data(), head.size() + format_into(out.subspan(head.size()), fmt, args...).size());
+}
+
+TEST(format_plus_on_unsigned) {
+  char text[64];
+  CHECK(format_into(text, "%+d %+u % d %+6u|%-+6u|%+06u", 7u, u64{7}, 7u, 42u, 42u, 42u) == "+7 +7  7    +42|+42   |+00042");
+  CHECK(format_into(text, "%+u", UINT64_MAX) == "+18446744073709551615");
+  CHECK(format_into(text, "%+d %+d", u128(5), i128(-5)) == "+5 -5");
+}
+
+TEST(format_passed_on) {
+  char text[64];
+  CHECK(tagged(text, "%s is %u", Str("answer"), 42u) == "[tag] answer is 42");
+  CHECK(tagged(text, "plain") == "[tag] plain");
+}

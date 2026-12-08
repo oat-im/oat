@@ -37,13 +37,13 @@ The `set(...)` lines go before `FetchContent_MakeAvailable(oat)`, where `set(OAT
 
 A *precompiled header* is a header the compiler reads once, saves in a ready-to-use form, and then places in front of every source file of the target. `oat_use` makes one out of `<oat/oat.h>` (and `<oat/tui.h>` and the rest, for the libraries you named). That is why `Array` is known in a file that includes nothing.
 
-Headers of your own choosing are added the same way, which is what the last line of the project's `CMakeLists.txt` does:
+Headers of your own choosing are added the same way, with a line of their own after `oat_use`:
 
 ```cmake
-target_precompile_headers(hello PRIVATE <stdio.h> <math.h>)
+target_precompile_headers(hello PRIVATE <math.h>)
 ```
 
-`PRIVATE` says the headers are for this target alone. Use the C names of these headers (`<stdio.h>`, not `<cstdio>`) and call their functions without a prefix: `printf`, `sqrtf`. A third-party library's header goes on the same line.
+`PRIVATE` says the headers are for this target alone. Use the C names of these headers (`<math.h>`, not `<cmath>`) and call their functions without a prefix: `sqrtf`, `ceilf`. A third-party library's header goes on the same line.
 
 ### It checks your sources
 
@@ -118,13 +118,13 @@ int main() {
   items.push(Item{"matcha", 1, 9.0f}, h);
 
   f32 total = total_value(items.span());
-  printf("%u items worth %.2f\n", items.len, total);
-  printf("rounded up: %.0f\n", ceilf(total));
+  print("%u items worth %.2f\n", items.len, total);
+  print("rounded up: %.0f\n", ceilf(total));
   return 0;
 }
 ```
 
-CMake does not look for source files; you list them. Two lines of `CMakeLists.txt` change: `add_executable` gains the new source file, and the last line gains `<math.h>`.
+CMake does not look for source files; you list them. Two lines of `CMakeLists.txt` change: `add_executable` gains the new source file, and a new last line brings in `<math.h>`.
 
 ```cmake file=hello/CMakeLists.txt
 cmake_minimum_required(VERSION 3.29)
@@ -139,7 +139,7 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(hello src/main.cpp src/inventory.cpp)
 oat_use(hello LINT src)
-target_precompile_headers(hello PRIVATE <stdio.h> <math.h>)
+target_precompile_headers(hello PRIVATE <math.h>)
 ```
 
 Build and run as before. There is no need to repeat the first `cmake -S . -B build`: the build notices that `CMakeLists.txt` changed and reads it again.
@@ -200,7 +200,7 @@ static Array<Item> items;
 -->
 
 ```cpp
-printf("%.2f\n", items[7].price);
+print("%.2f\n", items[7].price);
 ```
 
 Built without a build type, or as `Debug`, the program stops at that line and says which check failed (the path is cut short here):
@@ -260,7 +260,7 @@ That makes starting over cheap: delete `build` and run the two `cmake` commands 
 | --- | --- |
 | `oat_use(app LINT src)` | Links `oat::core`, precompiles `<oat/oat.h>`, checks the sources under `src` on every build |
 | `oat_use(app tui math os)` | The same, with more libraries; each must be switched on before oat is fetched |
-| `target_precompile_headers` | How a system header such as `<stdio.h>` reaches your sources |
+| `target_precompile_headers` | How a system header such as `<math.h>` reaches your sources |
 | `#include "inventory.h"` | Allowed: your own headers, with quotes and an extension |
 | `add_executable` | Where a new source file is listed |
 | `-DCMAKE_BUILD_TYPE=` | `Debug`: asserts on, your code unoptimized. `Release`: asserts off, everything optimized |

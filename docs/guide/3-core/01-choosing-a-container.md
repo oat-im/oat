@@ -20,9 +20,9 @@ The same chart as a table, with the chapter that covers each:
 | Only the question "have I seen this key?" | `Set<K>` | [Maps and sets](03-maps-and-sets.md) |
 | Text you are reading | `Str` | [Strings](04-strings.md) |
 | Text you are building | `StrBuf` | [Strings](04-strings.md) |
-| Names that are compared and used as keys all the time | `StrTable`, `Sym` | [Interned strings](05-interning.md) |
-| Objects that are created and removed while other objects refer to them | `Pool<T>`, `Handle<T>` | [Pools](06-pools-and-handles.md) |
-| Pool objects that also need an order, or membership in a group | `IntrusiveList<T>` | [Lists](07-lists.md) |
+| Names that are compared and used as keys all the time | `StrTable`, `Sym` | [Interned strings](06-interning.md) |
+| Objects that are created and removed while other objects refer to them | `Pool<T>`, `Handle<T>` | [Pools](07-pools-and-handles.md) |
+| Pool objects that also need an order, or membership in a group | `IntrusiveList<T>` | [Lists](08-lists.md) |
 
 If you are unsure, use an `Array`. Most data in most programs is a list that is filled and then walked, and no other container is walked faster. Move to something else when you can say which row of the table you are in.
 
@@ -48,7 +48,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(sizes src/main.cpp)
 oat_use(sizes LINT src)
-target_precompile_headers(sizes PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -61,20 +60,20 @@ struct Enemy : ListNode<> {
 };
 
 int main() {
-  printf("Array<u32>            %3zu bytes\n", sizeof(Array<u32>));
-  printf("FixedArray<u32, 8>    %3zu bytes\n", sizeof(FixedArray<u32, 8>));
-  printf("RingBuffer<u32>       %3zu bytes\n", sizeof(RingBuffer<u32>));
-  printf("BitSet                %3zu bytes\n", sizeof(BitSet));
-  printf("FixedBitSet<64>       %3zu bytes\n", sizeof(FixedBitSet<64>));
-  printf("Map<u32, u32>         %3zu bytes\n", sizeof(Map<u32, u32>));
-  printf("Set<u32>              %3zu bytes\n", sizeof(Set<u32>));
-  printf("Pool<Enemy>           %3zu bytes\n", sizeof(Pool<Enemy>));
-  printf("Handle<Enemy>         %3zu bytes\n", sizeof(Handle<Enemy>));
-  printf("IntrusiveList<Enemy>  %3zu bytes\n", sizeof(IntrusiveList<Enemy>));
-  printf("Str                   %3zu bytes\n", sizeof(Str));
-  printf("StrBuf                %3zu bytes\n", sizeof(StrBuf));
-  printf("Sym                   %3zu bytes\n", sizeof(Sym));
-  printf("StrTable              %3zu bytes\n", sizeof(StrTable));
+  print("Array<u32>            %3u bytes\n", sizeof(Array<u32>));
+  print("FixedArray<u32, 8>    %3u bytes\n", sizeof(FixedArray<u32, 8>));
+  print("RingBuffer<u32>       %3u bytes\n", sizeof(RingBuffer<u32>));
+  print("BitSet                %3u bytes\n", sizeof(BitSet));
+  print("FixedBitSet<64>       %3u bytes\n", sizeof(FixedBitSet<64>));
+  print("Map<u32, u32>         %3u bytes\n", sizeof(Map<u32, u32>));
+  print("Set<u32>              %3u bytes\n", sizeof(Set<u32>));
+  print("Pool<Enemy>           %3u bytes\n", sizeof(Pool<Enemy>));
+  print("Handle<Enemy>         %3u bytes\n", sizeof(Handle<Enemy>));
+  print("IntrusiveList<Enemy>  %3u bytes\n", sizeof(IntrusiveList<Enemy>));
+  print("Str                   %3u bytes\n", sizeof(Str));
+  print("StrBuf                %3u bytes\n", sizeof(StrBuf));
+  print("Sym                   %3u bytes\n", sizeof(Sym));
+  print("StrTable              %3u bytes\n", sizeof(StrTable));
   return 0;
 }
 ```
@@ -166,7 +165,7 @@ oat has no linked list of separately allocated nodes, no sorted tree and no doub
 
 | You wanted | Use |
 | --- | --- |
-| A sorted map you can walk in key order | An `Array` kept sorted with [`lower_bound`](08-sorting-and-searching.md), or a `Map` whose keys you sort when you need the order. |
+| A sorted map you can walk in key order | An `Array` kept sorted with [`lower_bound`](09-sorting-and-searching.md), or a `Map` whose keys you sort when you need the order. |
 | A queue with no fixed limit | An `Array` with a read position that you `clear()` when the queue runs empty, or a `RingBuffer` sized for the worst case. |
 | A list with cheap removal from the middle | `Pool` plus `IntrusiveList`, or an `Array` with `remove_swap` if order does not matter. |
 | A container of containers | It works (`Array<Array<u32>>`), but you free the inner ones yourself. An arena that is reset as a whole is usually less code: see [Arenas and lifetimes](../2-thinking/02-arenas.md). |

@@ -44,7 +44,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(os-hello src/main.cpp)
 oat_use(os-hello os LINT src)
-target_precompile_headers(os-hello PRIVATE <stdio.h>)
 ```
 
 Two things differ from the first project. The `set` lines turn exactly one backend on, and `oat_use` has a new word, `os`. It means "the OS backend of this build of oat, whichever one that is": it links the backend and puts `<oat/os.h>` in front of every source file, next to `<oat/oat.h>`. You can also name the backend outright with `sdl3` or `posix`; `os` saves you from repeating the `if(WIN32)` further down.
@@ -84,18 +83,17 @@ using namespace oat;
 
 int main() {
   Result<void> ready = os::init();
-  printf("os::init: %s\n", ready ? "ok" : error_name(ready.error()));
+  print("os::init: %s\n", ready ? "ok" : error_name(ready.error()));
 
   u64 start = os::now_ns();
   os::sleep_ns(20 * 1000 * 1000);   // 20 milliseconds
   bool moved = os::now_ns() - start >= 15 * 1000 * 1000;   // timers are not exact
-  printf("slept 20 ms, and the clock moved on: %s\n", moved ? "yes" : "no");
+  print("slept 20 ms, and the clock moved on: %s\n", moved ? "yes" : "no");
 
   Result<os::File> file = os::File::open("no-such-file.txt", os::OpenMode::Read);
   if (!file) {
     Str why = os::last_error_text();
-    printf("open failed: %s (%.*s)\n", error_name(file.error()),
-           static_cast<int>(why.size()), why.data());
+    print("open failed: %s (%s)\n", error_name(file.error()), why);
   }
   return 0;
 }
@@ -132,7 +130,7 @@ The code is oat's classification of the failure. `os::last_error_text()` is what
 The two backends differ here. `posix` maps the system's error number, so the code is exact and the text is the system's (`No such file or directory`, above). SDL reports failures as text only, so `sdl3` picks the code by looking at the path afterwards: a file that exists but cannot be opened says `PermissionDenied`, whatever the real reason was. Branch on common codes such as `NotFound`, and log the text for the exact cause.
 
 > [!NOTE]
-> `Str` is not NUL-terminated, which is why the program prints it with `%.*s` and a length. [Strings and text](../3-core/04-strings.md) explains the idiom.
+> `Str` is not NUL-terminated. `print` takes it for `%s` as it is and prints exactly its `size()` bytes; [Strings and text](../3-core/04-strings.md) says more.
 
 ## One backend per program
 

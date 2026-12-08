@@ -56,7 +56,7 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(iq src/main.cpp)
 oat_use(iq math LINT src)
-target_precompile_headers(iq PRIVATE <stdio.h> <math.h>)
+target_precompile_headers(iq PRIVATE <math.h>)
 ```
 
 The program plays the radio: tuned to 100 MHz, taking 1,024,000 samples per second, with a station 30 kHz below the centre and a weaker one 100 kHz above.
@@ -94,8 +94,8 @@ int main() {
     bool peak = mags[k] > 0.05f && mags[k] > mags[k - 1] && mags[k] >= mags[k + 1];
     if (!peak) continue;
     f32 offset_khz = (static_cast<f32>(k) - N / 2) * RATE / N / 1000;
-    printf("out[%u]  %+4.0f kHz  %6.2f MHz  amplitude %.2f\n", k, offset_khz,
-           CENTRE_MHZ + offset_khz / 1000, mags[k]);
+    print("out[%u]  %+4.0f kHz  %6.2f MHz  amplitude %.2f\n", k, offset_khz,
+          CENTRE_MHZ + offset_khz / 1000, mags[k]);
   }
   return 0;
 }
@@ -141,8 +141,8 @@ int main() {
   }
 
   fft.forward(iq);   // in place: iq now holds bins, not samples
-  printf("bin 100 has length %.1f, bin %u has length %.1f\n", length(iq[100]),
-         N - 30, length(iq[N - 30]));
+  print("bin 100 has length %.1f, bin %u has length %.1f\n", length(iq[100]),
+        N - 30, length(iq[N - 30]));
 
   iq[100] = Complex(0, 0);   // silence +100 kHz
   fft.inverse(iq);           // bins back to samples
@@ -151,8 +151,8 @@ int main() {
   for (u32 i = 0; i < N; ++i) {
     worst = fmaxf(worst, length(iq[i] - tone(0.5f, -30'000, i)));
   }
-  printf("what is left differs from the first station alone by %s\n",
-         worst < 0.0001f ? "less than 0.0001" : "too much");
+  print("what is left differs from the first station alone by %s\n",
+        worst < 0.0001f ? "less than 0.0001" : "too much");
   return 0;
 }
 ```
@@ -176,7 +176,7 @@ Three things to know about the raw transform:
 A processor can do the same arithmetic on several `f32` at once: one instruction, four, eight or sixteen numbers. The name for this is SIMD, and each number's place in the instruction is called a lane. A transform is mostly such arithmetic. `oat_math` contains its inner loops (kernels) up to four times over, once for each width, and picks the widest set the processor has while the program runs.
 
 ```cpp
-printf("%u f32 at a time\n", simd_lanes());
+print("%u f32 at a time\n", simd_lanes());
 ```
 
 ```console

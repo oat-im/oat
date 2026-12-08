@@ -44,7 +44,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(sort src/main.cpp)
 oat_use(sort LINT src)
-target_precompile_headers(sort PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -61,15 +60,14 @@ struct Book {
 };
 
 static void show(const char* what, Span<const Book> books) {
-  printf("%s\n", what);
+  print("%s\n", what);
   for (const Book& b : books) {
-    printf("  %u  %-17.*s %.*s\n", b.year, static_cast<int>(b.title.size()),
-           b.title.data(), static_cast<int>(b.author.size()), b.author.data());
+    print("  %u  %-17s %s\n", b.year, b.title, b.author);
   }
 }
 ```
 
-`show` prints each `Str` with `%.*s`, which takes a length and then a pointer. `%s` with `data()` alone is wrong for a `Str`: [Strings and text](04-strings.md#printing-a-str) says why.
+`show` passes each `Str` to `%s` itself, and `print` writes exactly `size()` bytes of it. `%s` with `data()` alone is wrong for a `Str`: [Printing and formatting](05-printing.md) says why.
 
 ### By one field
 
@@ -221,7 +219,7 @@ u32 order[5];
 radix_sort(Span<u32>(depth), Span<u32>(order), h);
 
 // Nearest first: rock, player, coin, tree, cloud.
-for (u32 i = 0; i < 5; ++i) printf("%s at %u\n", sprite[order[i]], depth[i]);
+for (u32 i = 0; i < 5; ++i) print("%s at %u\n", sprite[order[i]], depth[i]);
 ```
 
 After the call, `depth` is sorted and `order[i]` is the original position of the key that is now at position `i`. The sprites never move: the loop reads them as `sprite[order[i]]`. Player and coin have the same depth and stay in their original order, because the sort is stable.
@@ -265,7 +263,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(search src/main.cpp)
 oat_use(search LINT src)
-target_precompile_headers(search PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -284,9 +281,9 @@ int main() {
   u32 incoming[] = {40, 10, 30, 20, 30, 30};
   for (u32 v : incoming) sorted.insert(lower_bound(sorted.span(), v, less), v, h);
 
-  printf("sorted:");
-  for (u32 v : sorted) printf(" %u", v);
-  printf("\n");
+  print("sorted:");
+  for (u32 v : sorted) print(" %u", v);
+  print("\n");
 ```
 
 Then it counts how many elements equal 30, which is the distance between the two positions:
@@ -295,7 +292,7 @@ Then it counts how many elements equal 30, which is the distance between the two
 
   u32 first = lower_bound(sorted.span(), 30u, less);
   u32 past = upper_bound(sorted.span(), 30u, less);
-  printf("30 is at [%u, %u): %u of them\n", first, past, past - first);
+  print("30 is at [%u, %u): %u of them\n", first, past, past - first);
 ```
 
 Last it asks whether 25 is there. `lower_bound` returns a position either way, so the program tests it: the position must be inside the array, and the element there must equal the key.
@@ -304,7 +301,7 @@ Last it asks whether 25 is there. `lower_bound` returns a position either way, s
 
   u32 at = lower_bound(sorted.span(), 25u, less);
   bool found = at < sorted.len && sorted[at] == 25;
-  printf("25 would go at %u; present: %s\n", at, found ? "yes" : "no");
+  print("25 would go at %u; present: %s\n", at, found ? "yes" : "no");
   return 0;
 }
 ```
@@ -360,4 +357,4 @@ u32 first_with(Span<const Entry> by_points, u32 points) {
 
 ---
 
-Next: [Hashing and random numbers](09-hashing-and-random.md)
+Next: [Hashing and random numbers](10-hashing-and-random.md)

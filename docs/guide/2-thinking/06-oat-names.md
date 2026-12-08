@@ -73,16 +73,16 @@ In an optimized build `std` is faster here: `std::vector::push_back` is inlined 
 | `deque`, `queue` | `RingBuffer<T>` | Capacity fixed when created |
 | `bitset`, `vector<bool>` | `FixedBitSet<N>`, `BitSet` | |
 | `unordered_map`, `unordered_set` | [`Map<K, V>`, `Set<K>`](../3-core/03-maps-and-sets.md) | No pointer stability; `find` returns a pointer or `nullptr` |
-| `map`, `set` (sorted) | A sorted `Array` and [`lower_bound`](../3-core/08-sorting-and-searching.md) | |
+| `map`, `set` (sorted) | A sorted `Array` and [`lower_bound`](../3-core/09-sorting-and-searching.md) | |
 | `string` | [`StrBuf`](../3-core/04-strings.md) | Build with `append` and `appendf` |
 | `string_view` | `Str` | |
 | `optional`, `expected` | `Option`, `Result` | |
 | `unique_ptr<T>` | A value, or a `T*` with an explicit `free` | Ownership is a convention you write down |
-| `shared_ptr`, `weak_ptr` | [`Handle<T>` into a `Pool<T>`](../3-core/06-pools-and-handles.md) | A stale handle resolves to `nullptr` |
+| `shared_ptr`, `weak_ptr` | [`Handle<T>` into a `Pool<T>`](../3-core/07-pools-and-handles.md) | A stale handle resolves to `nullptr` |
 | `list` | `IntrusiveList<T>` | The links live inside the elements |
 | `function<void()>` | A function pointer and a `void* ctx` | No capturing lambdas across an API |
 | `sort`, `lower_bound` | `sort`, `sort_stable`, `radix_sort`, `lower_bound` | Take a `Span` |
-| `cout`, `format`, `to_string` | `printf`, `StrBuf::appendf` | GCC and Clang check the format |
+| `cout`, `format`, `to_string` | `print`, `StrBuf::appendf`, `format_into` | The format is checked against the arguments when it compiles |
 | `stoi`, `from_chars` | `parse_int`, `parse_float` | Return a `Result` |
 | `thread`, `mutex`, `condition_variable` | [`os::Thread`, `os::Mutex`, `os::CondVar`](../4-os/03-threads-and-jobs.md) | |
 | `filesystem`, `fstream` | [`os::` file and path functions](../4-os/02-files-and-paths.md) | |
@@ -126,8 +126,7 @@ int main() {
   });
 
   for (const Row& row : rows) {
-    printf("%-4.*s %u\n", static_cast<int>(row.word.size()),
-           row.word.data(), row.count);
+    print("%-4s %u\n", row.word, row.count);
   }
   return 0;
 }
@@ -149,7 +148,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(words src/main.cpp)
 oat_use(words LINT src)
-target_precompile_headers(words PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -163,7 +161,7 @@ cat  1
 hat  1
 ```
 
-The program follows each rule of this guide. The two growing calls carry `h`. The two containers are freed where they are declared. The map's keys are views into `text`, which outlives the map; nothing was copied. The rows are plain data, sorted in place. And a `Str` is printed with `%.*s` and its length, because it does not end with a zero byte.
+The program follows each rule of this guide. The two growing calls carry `h`. The two containers are freed where they are declared. The map's keys are views into `text`, which outlives the map; nothing was copied. The rows are plain data, sorted in place. And `%s` prints a `Str` by its length, so the missing zero byte at its end does not matter.
 
 ## When you need something oat does not have
 

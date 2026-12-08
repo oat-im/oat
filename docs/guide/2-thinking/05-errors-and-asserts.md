@@ -11,9 +11,9 @@ A file that is missing, text that is not a number, a connection that drops: thes
 ```cpp
 Result<i64> parsed = parse_int("42");
 if (parsed) {
-  printf("the number is %d\n", static_cast<int>(*parsed));
+  print("the number is %d\n", *parsed);
 } else {
-  printf("not a number: %s\n", error_name(parsed.error()));
+  print("not a number: %s\n", error_name(parsed.error()));
 }
 ```
 
@@ -53,10 +53,10 @@ int main() {
   for (const char* input : inputs) {
     Result<u32> pixels = pixel_count(input);
     if (pixels) {
-      printf("%-26s %u pixels\n", input, *pixels);
+      print("%-26s %u pixels\n", input, *pixels);
     } else {
-      printf("%-26s error: %s\n", input,
-             error_name(pixels.error()));
+      print("%-26s error: %s\n", input,
+            error_name(pixels.error()));
     }
   }
   return 0;
@@ -79,7 +79,6 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(pixels src/main.cpp)
 oat_use(pixels LINT src)
-target_precompile_headers(pixels PRIVATE <stdio.h>)
 ```
 
 </details>
@@ -188,7 +187,7 @@ static Option<u32> index_of(Span<const u32> values, u32 want) {
 ```cpp
 u32 primes[] = {2, 3, 5, 7};
 Option<u32> where = index_of(primes, 5);
-if (where) printf("found at index %u\n", *where);
+if (where) print("found at index %u\n", *where);
 ```
 
 It is tested and read like a `Result`, without the `error()`. Functions that look something up in a container return a pointer for the same purpose: `Map::find` and `Pool::get` give `nullptr` for "not there".

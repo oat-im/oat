@@ -54,7 +54,7 @@ FetchContent_MakeAvailable(oat)
 
 add_executable(tui-headless src/main.cpp)
 oat_use(tui-headless tui LINT src)
-target_precompile_headers(tui-headless PRIVATE <stdio.h> <string.h>)
+target_precompile_headers(tui-headless PRIVATE <string.h>)
 ```
 
 `src/main.cpp` is the three blocks that follow, in order. First the counter from the first chapter, unchanged:
@@ -89,10 +89,9 @@ void update(Model& m, const Msg& msg) {
 
 void view(const Model& m, Buffer& frame) {
   char count[16];
-  int n = snprintf(count, sizeof(count), "%d", m.cups);
 
   frame.put(2, 1, "Cups sold today", Style{});
-  frame.put(2, 3, Str(count, static_cast<usize>(n)), Style{.attrs = attr::Bold});
+  frame.put(2, 3, format_into(count, "%d", m.cups), Style{.attrs = attr::Bold});
   frame.put(2, 5, m.pouring ? "pouring: one more every half second" : "", Style{});
   frame.put(2, 7, "+ / -  count     space  pour     q  quit",
             Style{.attrs = attr::Dim});
@@ -159,49 +158,46 @@ int main() {
   StrBuf text;
   u64 now = 0; // the clock, in nanoseconds: it moves only when the test says so
 
-  printf("first frame:  %u bytes\n", frame(term, wire, model, h));
+  print("first frame:  %u bytes\n", frame(term, wire, model, h));
   Str shown = row(term, 3, text, h);
-  printf("row 3 shows:  %.*s\n", static_cast<int>(shown.size()), shown.data());
+  print("row 3 shows:  %s\n", shown);
 
   input.feed(typed("+++\x1b[A-"), now); // + + + Up -
   pump(input, model);
-  printf("after 5 keys: cups = %d\n", model.cups);
-  printf("next frame:   %u bytes\n", frame(term, wire, model, h));
+  print("after 5 keys: cups = %d\n", model.cups);
+  print("next frame:   %u bytes\n", frame(term, wire, model, h));
   shown = row(term, 3, text, h);
-  printf("row 3 shows:  %.*s\n", static_cast<int>(shown.size()), shown.data());
-  printf("no change:    %u bytes\n", frame(term, wire, model, h));
+  print("row 3 shows:  %s\n", shown);
+  print("no change:    %u bytes\n", frame(term, wire, model, h));
 
   // update takes any message, so a test can make one up: no keyboard, no timer.
   update(model, Msg::make_char(' '));
   update(model, Msg::make_tick(now));
   update(model, Msg::make_tick(now));
-  printf("space, ticks: cups = %d\n", model.cups);
+  print("space, ticks: cups = %d\n", model.cups);
 
   // A lone Esc byte could be the start of an arrow key, so Input waits.
   input.feed(typed("\x1b"), now);
   pump(input, model);
-  printf("Esc, at once: quit = %d, pending = %d\n", model.quit,
-         input.has_pending());
+  print("Esc, at once: quit = %d, pending = %d\n", model.quit, input.has_pending());
   now += 60'000'000; // 60 ms later nothing has followed
   input.flush(now);
   pump(input, model);
-  printf("60 ms later:  quit = %d, pending = %d\n", model.quit,
-         input.has_pending());
+  print("60 ms later:  quit = %d, pending = %d\n", model.quit, input.has_pending());
 
   // Detection: ask, then feed what a terminal with Sixel would answer.
   wire.bytes.clear();
   Detect detect =
       Detect::begin(DetectHints{.term = "xterm-256color"}, now, to_wire, &wire);
-  printf("the queries:  %u bytes\n", wire.bytes.len);
+  print("the queries:  %u bytes\n", wire.bytes.len);
   input.feed(typed("\x1b[6;20;10t\x1b[?62;4c"),
              now); // the cell size, then what it supports
   Msg msg;
   while (input.next(msg))
     if (!detect.on_msg(msg, now)) update(model, msg);
   if (detect.poll(now)) term.set_caps(detect.caps);
-  printf("detected:     sixel = %d, a cell is %u x %u pixels\n",
-         term.caps.graphics == Graphics::Sixel, unsigned{term.caps.cell_w},
-         unsigned{term.caps.cell_h});
+  print("detected:     sixel = %d, a cell is %u x %u pixels\n",
+        term.caps.graphics == Graphics::Sixel, term.caps.cell_w, term.caps.cell_h);
 
   text.free(h);
   wire.bytes.free(h);
