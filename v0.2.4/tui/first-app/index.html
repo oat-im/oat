@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first terminal app · oat</title>
+<meta name="description" content="Take over the terminal, run a loop of messages and draw a counter that reacts to keys, in the structure every oat::tui program uses.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Your first terminal app · oat">
+<meta property="og:description" content="Take over the terminal, run a loop of messages and draw a counter that reacts to keys, in the structure every oat::tui program uses.">
+<meta property="og:image" content="https://library.oat.im/v0.2.4/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-magenta" data-root="../../" data-page="tui/first-app/" data-version="v0.2.4">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.4</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.4</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/" aria-current="page"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../tui/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg>Terminal UI</a><span>chapter 1 of 9</span><span class="gauge" aria-hidden="true"><i class="now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></p><h1>Your first terminal app</h1><p>Take over the terminal, run a loop of messages and draw a counter that reacts to keys, in the structure every <code>oat::tui</code> program uses.</p>
+<p><code>oat::tui</code> is oat's library for programs that fill the terminal window: dashboards, tools, games. This guide follows one program from its first version to its last. You run a bubble tea stand at a weekend market, and each chapter starts with something the stand needs and ends with the program doing it. This chapter assumes you have built <a href="../../start/first-project/">your first project</a>; nothing else from the other guides is needed yet.</p>
+<h2 id="the-stand-needs-a-counter">The stand needs a counter</h2>
+<p>On Saturdays you take the orders and Mina makes the drinks. You keep count of the cups on a sheet of paper next to the till, one stroke for each cup. By noon the sheet is wet, two of the strokes might be one, and nobody knows whether the day has been good.</p>
+<p>There is an old laptop under the counter. You want it to show one large number, the cups sold today, and you want to add a cup with one key press, without looking away from the customer for longer than that.</p>
+<p><span class="figure"><a href="../../assets/img/guide/tui-counter.svg"><img src="../../assets/img/guide/tui-counter.svg" alt="A terminal window that shows the words &quot;Cups sold today&quot; over a number. The number goes from 0 to 3 and back to 2 as keys are pressed." width="613" height="261" loading="lazy"></a><span class="caption">The program at the end of this chapter. <code>+</code> and <code>-</code> change the count.</span></span></p>
+<p>You will get there in three steps:</p>
+<ol>
+<li>A program that takes over the terminal, shows the number and leaves when you press <code>q</code>.</li>
+<li>Keys that change the number.</li>
+<li>A way to let the count run by itself while Mina pours a large order.</li>
+</ol>
+<h2 id="how-a-full-screen-program-works">How a full-screen program works</h2>
+<p>A terminal window is a grid of <strong>cells</strong>. Each cell shows one character with a foreground colour, a background colour and attributes such as bold. Rows and columns count from 0 at the top left.</p>
+<p>A program that prints lines leaves most of the work to the terminal: it shows what you type, hands the program a line when you press Enter, and scrolls. A full-screen program switches that off and does the work itself:</p>
+<ul>
+<li><strong>Raw mode</strong> makes the terminal pass every key to the program at once, without showing it and without waiting for Enter.</li>
+<li><strong>The alternate screen</strong> is a second, empty screen with no scrollback. The program draws there, and what the window showed before comes back when the program leaves it.</li>
+</ul>
+<p>From then on the program repeats four steps:</p>
+<ol>
+<li>Wait until something happens.</li>
+<li>Read what happened as <strong>messages</strong>. A message is a small struct: a key was pressed, the mouse was clicked, the window changed size, a timer went off.</li>
+<li>Change the program's data to match.</li>
+<li>Draw a <strong>frame</strong>: the whole window, cell by cell, as it should look now.</li>
+</ol>
+<p><span class="figure"><a href="../../assets/img/guide/tui-loop.svg"><img src="../../assets/img/guide/tui-loop.svg" alt="A loop of five boxes: the terminal sends bytes, the application turns them into a message, update changes the model, view draws a frame from the model, and the renderer sends the difference back to the terminal." width="960" height="470" loading="lazy"></a><span class="caption">One trip round the loop for one key press.</span></span></p>
+<p>You do not draw to the terminal directly. The library hands you a <code>Buffer</code>, a grid of cells in memory the size of the window, and you write the frame into it. The library then compares it with the frame before and sends the terminal only the cells that changed. The program therefore redraws everything on every trip and never works out what to erase.</p>
+<p><code>oat::tui</code> splits your side of this into three parts, and every program in this guide has the same three:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <strong>model</strong></td>
+<td>A plain struct that holds everything the program knows.</td>
+<td>Nothing about the screen is in it.</td>
+</tr>
+<tr>
+<td><strong><code>update</code></strong></td>
+<td>A function that takes the model and one message, and changes the model.</td>
+<td>It never draws.</td>
+</tr>
+<tr>
+<td><strong><code>view</code></strong></td>
+<td>A function that takes the model and a <code>Buffer</code>, and draws one frame.</td>
+<td>It never changes the model.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are ordinary functions that you write and that your own loop calls. The library has no base class to derive from and no callbacks to register. <a href="../../tui/model-update-view/">The next chapter</a> explains why the program is divided this way and what belongs in each part.</p>
+<h2 id="step-1-a-number-on-the-screen">Step 1: a number on the screen</h2>
+<p>Start with the least that is worth running: the program opens, shows <code>0</code>, and closes again when you ask it to. Nearly everything that is new in this chapter is in this step.</p>
+<h3 id="the-build-file">The build file</h3>
+<p>Make a folder <code>tea-stand</code> with a <code>src</code> folder in it, as in the first project. <code>CMakeLists.txt</code> has two lines that the first project did not:</p>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">tea-stand</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)   <span class="co"># nothing here needs the OS layer, or SDL3
+</span><span class="kw">set</span>(<span class="st">OAT_BUILD_TUI</span> <span class="st">ON</span>)   <span class="co"># build oat::tui, which is off by default
+</span><span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">tea-stand</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">tea-stand</span> <span class="st">tui</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set(OAT_BUILD_TUI ON)</code></td>
+<td>oat builds only its core unless asked. This asks for the terminal library as well.</td>
+</tr>
+<tr>
+<td><code>oat_use(tea-stand tui LINT src)</code></td>
+<td>The word <code>tui</code> links <code>oat::tui</code> and puts <code>&lt;oat/tui.h&gt;</code> in front of every source file, next to <code>&lt;oat/oat.h&gt;</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The terminal library needs no OS backend and no SDL3, so <code>OAT_BUILD_OS</code> stays off. Forget the <code>set(OAT_BUILD_TUI ON)</code> line and CMake stops at <code>oat_use</code>:</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code>CMake Error at build/_deps/oat-src/cmake/oatUse.cmake:18 (message):
+  oat_use(tea-stand tui): this build of oat has no library oat::tui</code></pre></div>
+<p>This file does not change again until the stand needs charts.</p>
+<h3 id="the-model-what-the-stand-knows">The model: what the stand knows</h3>
+<p><code>src/main.cpp</code> is the four blocks that follow, in order: the model, <code>update</code>, <code>view</code> and <code>main</code>. Type each one under the last.</p>
+<p>Ask what the program has to remember. For now that is the number on the paper, and whether you have asked to leave:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+<span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>::<span class="ty">tui</span>;
+
+<span class="kw">struct</span> <span class="ty">Model</span> {
+  <a href="../../reference/base/i8/"><span class="ty">i32</span></a> cups = <span class="nu">0</span>;
+  <span class="ty">bool</span> quit = <span class="kw">false</span>;
+};</code></pre></div>
+<p>The file has no <code>#include</code>, because <code>oat_use</code> puts the oat headers in front of it.</p>
+<h3 id="update-what-a-key-does"><code>update</code>: what a key does</h3>
+<p>The only thing a key can do so far is end the program:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">update</span>(<span class="ty">Model</span>&amp; m, <span class="kw">const</span> <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&amp; msg) {
+  <span class="kw">if</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a> != <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Key"><span class="ty">Key</span></a>) <span class="kw">return</span>;
+
+  <span class="kw">const</span> <a href="../../reference/tui/msg/KeyMsg/"><span class="ty">KeyMsg</span></a>&amp; k = msg.<a href="../../reference/tui/msg/Msg/#Msg.key">key</a>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Esc"><span class="ty">Esc</span></a>) m.quit = <span class="kw">true</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> != <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a>) <span class="kw">return</span>;
+
+  <span class="ty">bool</span> ctrl = (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Ctrl</span></a>) != <span class="nu">0</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">q</span><span class="st">&#x27;</span> || (ctrl &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">c</span><span class="st">&#x27;</span>)) m.quit = <span class="kw">true</span>;
+}</code></pre></div>
+<p><code>update</code> is called once for each message. It looks at what the message is and changes the model.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>msg.kind</code></td>
+<td>Which kind of message this is. <code>MsgKind::Key</code> is a key press.</td>
+</tr>
+<tr>
+<td><code>msg.key</code></td>
+<td>The details of a key press. Only meaningful when <code>kind</code> is <code>MsgKind::Key</code>, which is why the function returns first for anything else.</td>
+</tr>
+<tr>
+<td><code>k.key</code></td>
+<td>Which key. Keys with a name have their own value: <code>Key::Esc</code>, <code>Key::Up</code>, <code>Key::Down</code>. Every key that types a character is <code>Key::Char</code>.</td>
+</tr>
+<tr>
+<td><code>k.codepoint</code></td>
+<td>For <code>Key::Char</code>, the character typed: <code>'q'</code>, <code>'+'</code>, <code>' '</code>.</td>
+</tr>
+<tr>
+<td><code>k.mods</code></td>
+<td>The modifier keys held down, as bits. <code>k.mods &amp; mod::Ctrl</code> is non-zero if Ctrl was.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>update</code> does not end the program itself. It sets <code>m.quit</code>, and the loop acts on it.</p>
+<h3 id="view-what-the-stand-sees"><code>view</code>: what the stand sees</h3>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">view</span>(<span class="kw">const</span> <span class="ty">Model</span>&amp; m, <a href="../../reference/tui/buffer/Buffer/"><span class="ty">Buffer</span></a>&amp; frame) {
+  <span class="ty">char</span> count[<span class="nu">16</span>];
+
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">1</span>, <span class="st">&quot;</span><span class="st">Cups sold today</span><span class="st">&quot;</span>, <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">3</span>, <a href="../../reference/str/format_into/">format_into</a>(count, <span class="st">&quot;</span><span class="st">%d</span><span class="st">&quot;</span>, m.cups), <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Bold</span></a>});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">7</span>, <span class="st">&quot;</span><span class="st">q  quit</span><span class="st">&quot;</span>, <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Dim</span></a>});
+}</code></pre></div>
+<p><code>view</code> is called once per trip round the loop, with a <code>Buffer</code> in which every cell is blank. It draws the frame with one call, used three times:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frame.put(x, y, text, style)</code></td>
+<td>Writes <code>text</code> into the cells of row <code>y</code>, starting at column <code>x</code>. <code>put(2, 1, ...)</code> starts in the third column of the second row.</td>
+</tr>
+<tr>
+<td><code>Style{}</code></td>
+<td>How the cells look. Empty braces are the terminal's own colours with no attributes.</td>
+</tr>
+<tr>
+<td><code>Style{.attrs = attr::Bold}</code></td>
+<td>The same colours, in bold. <code>attr::Dim</code> is fainter text.</td>
+</tr>
+<tr>
+<td><code>format_into(count, &quot;%d&quot;, m.cups)</code></td>
+<td><code>put</code> takes text, so the number is first formatted into the array <code>count</code>. <code>format_into</code> returns a <code>Str</code>, a view of the characters it wrote.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../../tui/drawing/">Cells, colours and text</a> covers <code>put</code>, styles and colours in full.</p>
+<h3 id="main-the-loop"><code>main</code>: the loop</h3>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+
+  <a href="../../reference/tui/app/Application/"><span class="ty">Application</span></a> app;
+  <span class="kw">if</span> (!app.<a href="../../reference/tui/app/Application/open/">open</a>({}, h)) <span class="kw">return</span> <span class="nu">1</span>;
+
+  <span class="ty">Model</span> model;
+  <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a> msg;
+  <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/wait/">wait</a>()) {
+    <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/next/">next</a>(msg)) update(model, msg);
+    <span class="kw">if</span> (model.quit) app.<a href="../../reference/tui/app/Application/quit/">quit</a>();
+
+    view(model, app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/begin_frame/">begin_frame</a>());
+    app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/end_frame/">end_frame</a>(h);
+  }
+
+  app.<a href="../../reference/tui/app/Application/close/">close</a>();
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<p><code>main</code> is the loop, and the only part that touches the real terminal. <code>Application</code> is the part of the library that talks to the terminal. These are its calls, in the order they are made:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app.open(options, h)</code></td>
+<td>Switches the terminal to raw mode and the alternate screen. Returns <code>false</code> if the program is not attached to a terminal.</td>
+</tr>
+<tr>
+<td><code>app.wait()</code></td>
+<td>Sleeps until there is something to do: input arrived, the window changed size, or a tick is due. Returns <code>false</code> when the program should end.</td>
+</tr>
+<tr>
+<td><code>app.next(msg)</code></td>
+<td>Fills in <code>msg</code> with the next message that arrived and returns <code>true</code>, or returns <code>false</code> when there are no more. The inner <code>while</code> passes each one to <code>update</code>.</td>
+</tr>
+<tr>
+<td><code>app.quit()</code></td>
+<td>Makes the next <code>wait</code> return <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>app.term.begin_frame()</code></td>
+<td>Starts a frame: returns the <code>Buffer</code> to draw into, cleared to blanks. <code>view</code> gets it as its <code>frame</code> argument.</td>
+</tr>
+<tr>
+<td><code>app.term.end_frame(h)</code></td>
+<td>Finishes the frame: compares the buffer with what the terminal shows and sends only the difference.</td>
+</tr>
+<tr>
+<td><code>app.close()</code></td>
+<td>Leaves the alternate screen and raw mode, and frees what <code>open</code> allocated.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>open</code> and <code>end_frame</code> take the allocator because they may need memory: <code>open</code> for the two buffers, <code>end_frame</code> for the bytes of the frame. That is the rule from <a href="../../start/first-project/">the first project</a> again: a call that can allocate says so in its arguments.</p>
+<h3 id="build-and-run-it">Build and run it</h3>
+<div class="code"><div class="bar"><span class="name">shell</span><button class="copy" type="button">copy</button></div><pre><code>cmake -S . -B build
+cmake --build build
+./build/tea-stand</code></pre></div>
+<p>On Windows the program is <code>.\build\Debug\tea-stand.exe</code>, and <code>CMakeLists.txt</code> needs the three lines from <a href="../../start/first-project/">the first project</a> that turn off exceptions for Visual Studio.</p>
+<p>The window clears and shows <code>Cups sold today</code> over a <code>0</code>. Press <code>q</code>, and the terminal is as it was before.</p>
+<p><code>open</code> must be checked. Its result is marked so that ignoring it is a compiler warning, and the program has nothing to draw on if it failed:</p>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/tea-stand &lt; /dev/null</span>
+oat: stdin and stdout must be a terminal</code></pre></div>
+<h2 id="step-2-count-a-cup-with-one-key">Step 2: count a cup with one key</h2>
+<p>The number is on the screen and cannot change. You want <code>+</code> for a cup sold, and <code>-</code> for the times your finger slips. The arrow keys should do the same, because they are easier to find without looking.</p>
+<p>Nothing new has to be remembered, so the model stays as it is. A key is a message, and messages are handled in <code>update</code>, so that is the function to change. Replace it with this one:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, replacing update</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">update</span>(<span class="ty">Model</span>&amp; m, <span class="kw">const</span> <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&amp; msg) {
+  <span class="kw">if</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a> != <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Key"><span class="ty">Key</span></a>) <span class="kw">return</span>;
+
+  <span class="kw">const</span> <a href="../../reference/tui/msg/KeyMsg/"><span class="ty">KeyMsg</span></a>&amp; k = msg.<a href="../../reference/tui/msg/Msg/#Msg.key">key</a>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Esc"><span class="ty">Esc</span></a>) m.quit = <span class="kw">true</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Up"><span class="ty">Up</span></a>) ++m.cups;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Down"><span class="ty">Down</span></a> &amp;&amp; m.cups &gt; <span class="nu">0</span>) --m.cups;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> != <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a>) <span class="kw">return</span>;
+
+  <span class="ty">bool</span> ctrl = (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Ctrl</span></a>) != <span class="nu">0</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">q</span><span class="st">&#x27;</span> || (ctrl &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">c</span><span class="st">&#x27;</span>)) m.quit = <span class="kw">true</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">+</span><span class="st">&#x27;</span>) ++m.cups;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">-</span><span class="st">&#x27;</span> &amp;&amp; m.cups &gt; <span class="nu">0</span>) --m.cups;
+}</code></pre></div>
+<p>The count cannot go below zero: <code>m.cups &gt; 0</code> is checked before a cup is taken off. That rule is written once, here, and no other part of the program needs to know it.</p>
+<p><code>view</code> gets a longer line of hints, so that Mina can use the program without asking you. Replace its last <code>put</code>:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, replacing view</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">view</span>(<span class="kw">const</span> <span class="ty">Model</span>&amp; m, <a href="../../reference/tui/buffer/Buffer/"><span class="ty">Buffer</span></a>&amp; frame) {
+  <span class="ty">char</span> count[<span class="nu">16</span>];
+
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">1</span>, <span class="st">&quot;</span><span class="st">Cups sold today</span><span class="st">&quot;</span>, <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">3</span>, <a href="../../reference/str/format_into/">format_into</a>(count, <span class="st">&quot;</span><span class="st">%d</span><span class="st">&quot;</span>, m.cups), <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Bold</span></a>});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">7</span>, <span class="st">&quot;</span><span class="st">+ / -  count     q  quit</span><span class="st">&quot;</span>, <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Dim</span></a>});
+}</code></pre></div>
+<p>Build and run it again, and press <code>+</code> a few times. Nothing in <code>view</code> was told that the number changed, and nothing erased the old digit. <code>view</code> draws the whole frame from the model on every trip round the loop, and the library sends the terminal the one cell that differs.</p>
+<p>One key press therefore goes like this: <code>wait</code> returns, <code>next</code> hands out a <code>Key</code> message, <code>update</code> adds one to <code>cups</code>, <code>view</code> draws a frame with the new number in it, <code>end_frame</code> sends the digit that changed, and <code>wait</code> sleeps again. While it sleeps the program uses no processor time.</p>
+<h2 id="step-3-a-large-order">Step 3: a large order</h2>
+<p>At one o'clock an office orders twelve cups at once. Mina pours them one after another, about two a second, and you are busy taking the next order. Pressing <code>+</code> twelve times is the paper sheet all over again.</p>
+<p>You want one key that means &quot;count while she pours&quot;: press space, the count rises by itself, and press space again when the last cup is done. That needs something the program does not have yet, which is a sense of time passing.</p>
+<p>A <strong>tick</strong> is a timer. Ask <code>open</code> for one and the loop receives a <code>Tick</code> message at a steady rate. A tick arrives as a message like any other, so changes over time also happen only in <code>update</code>.</p>
+<p>This step touches all four parts, a line or two in each. The model remembers whether the stand is pouring:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, replacing model</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+<span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>::<span class="ty">tui</span>;
+
+<span class="kw">struct</span> <span class="ty">Model</span> {
+  <a href="../../reference/base/i8/"><span class="ty">i32</span></a> cups = <span class="nu">0</span>;
+  <span class="ty">bool</span> pouring = <span class="kw">false</span>; <span class="co">// count a cup on every tick
+</span>  <span class="ty">bool</span> quit = <span class="kw">false</span>;
+};</code></pre></div>
+<p><code>update</code> gets a new first line for the tick and a last line for the space key:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, replacing update</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">update</span>(<span class="ty">Model</span>&amp; m, <span class="kw">const</span> <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&amp; msg) {
+  <span class="kw">if</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a> == <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Tick"><span class="ty">Tick</span></a> &amp;&amp; m.pouring) ++m.cups;
+  <span class="kw">if</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a> != <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Key"><span class="ty">Key</span></a>) <span class="kw">return</span>;
+
+  <span class="kw">const</span> <a href="../../reference/tui/msg/KeyMsg/"><span class="ty">KeyMsg</span></a>&amp; k = msg.<a href="../../reference/tui/msg/Msg/#Msg.key">key</a>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Esc"><span class="ty">Esc</span></a>) m.quit = <span class="kw">true</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Up"><span class="ty">Up</span></a>) ++m.cups;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Down"><span class="ty">Down</span></a> &amp;&amp; m.cups &gt; <span class="nu">0</span>) --m.cups;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> != <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a>) <span class="kw">return</span>;
+
+  <span class="ty">bool</span> ctrl = (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Ctrl</span></a>) != <span class="nu">0</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">q</span><span class="st">&#x27;</span> || (ctrl &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">c</span><span class="st">&#x27;</span>)) m.quit = <span class="kw">true</span>;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">+</span><span class="st">&#x27;</span>) ++m.cups;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">-</span><span class="st">&#x27;</span> &amp;&amp; m.cups &gt; <span class="nu">0</span>) --m.cups;
+  <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st"> </span><span class="st">&#x27;</span>) m.pouring = !m.pouring;
+}</code></pre></div>
+<p><code>view</code> says so while it is happening:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, replacing view</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">view</span>(<span class="kw">const</span> <span class="ty">Model</span>&amp; m, <a href="../../reference/tui/buffer/Buffer/"><span class="ty">Buffer</span></a>&amp; frame) {
+  <span class="ty">char</span> count[<span class="nu">16</span>];
+
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">1</span>, <span class="st">&quot;</span><span class="st">Cups sold today</span><span class="st">&quot;</span>, <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">3</span>, <a href="../../reference/str/format_into/">format_into</a>(count, <span class="st">&quot;</span><span class="st">%d</span><span class="st">&quot;</span>, m.cups), <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Bold</span></a>});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">5</span>, m.pouring ? <span class="st">&quot;</span><span class="st">pouring: one more every half second</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">&quot;</span>, <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">2</span>, <span class="nu">7</span>, <span class="st">&quot;</span><span class="st">+ / -  count     space  pour     q  quit</span><span class="st">&quot;</span>,
+            <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Dim</span></a>});
+}</code></pre></div>
+<p>Row 5 shows a line while the stand is pouring and nothing otherwise. When <code>pouring</code> goes back to <code>false</code>, <code>view</code> writes an empty string there, and the line disappears because this frame's buffer started blank. Nothing has to erase the old text.</p>
+<p>Finally, <code>main</code> asks for the ticks. Only the call to <code>open</code> is different:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, replacing main</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+
+  <a href="../../reference/tui/app/Application/"><span class="ty">Application</span></a> app;
+  <span class="kw">if</span> (!app.<a href="../../reference/tui/app/Application/open/">open</a>({.tick_ns = <span class="nu">500&#x27;000&#x27;000</span>}, h)) <span class="kw">return</span> <span class="nu">1</span>;
+
+  <span class="ty">Model</span> model;
+  <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a> msg;
+  <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/wait/">wait</a>()) {
+    <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/next/">next</a>(msg)) update(model, msg);
+    <span class="kw">if</span> (model.quit) app.<a href="../../reference/tui/app/Application/quit/">quit</a>();
+
+    view(model, app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/begin_frame/">begin_frame</a>());
+    app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/end_frame/">end_frame</a>(h);
+  }
+
+  app.<a href="../../reference/tui/app/Application/close/">close</a>();
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<p><code>{.tick_ns = 500'000'000}</code> asks for a <code>Tick</code> message every 500 million nanoseconds, twice a second. Leave <code>tick_ns</code> out, as the <code>main</code> of step 1 did, and no <code>Tick</code> ever arrives. <code>msg.tick.now_ns</code> holds the time of the tick, for animations that need to know how much time went by.</p>
+<p>Build it, press space and take your hands off the keyboard. The stand has its counter.</p>
+<h2 id="keys-that-would-have-ended-the-program">Keys that would have ended the program</h2>
+<p>Raw mode means the terminal stops treating any key as special. Ctrl+C no longer interrupts the program: it arrives in <code>update</code> as the character <code>c</code> with <code>mod::Ctrl</code> set, and the program decides what it means. The same goes for <code>q</code> and Esc. This is why <code>update</code> handles all three, and why a terminal program that forgets to handle them cannot be left with the keyboard.</p>
+<p>Ending the program from outside still works. Closing the window, or <code>kill</code> from another terminal, makes <code>wait</code> return <code>false</code>, and the loop ends the ordinary way.</p>
+<div class="alert note"><p class="alert-title">Note</p><p>Esc takes effect a twentieth of a second after you press it. An arrow key starts with the same byte as Esc, so the library waits that long to see whether more bytes follow. <a href="../../tui/input/">Keys, mouse and messages</a> has the details.</p>
+</div>
+<h2 id="the-terminal-always-comes-back">The terminal always comes back</h2>
+<p>A program that dies in raw mode on the alternate screen leaves a terminal that shows nothing you type. <code>open</code> makes sure that does not happen. The terminal is put back by <code>close</code>, and also when the program calls <code>exit</code>, when a signal ends it and when an assert fails, in which case the assert's message is printed after the screen has been restored, so you can read it.</p>
+<p>Two rules follow from the way <code>open</code> and <code>close</code> manage the terminal:</p>
+<ul>
+<li>Do not call <code>print</code> between <code>open</code> and <code>close</code>. The text lands in the middle of the frame and the renderer does not know it is there. Print before <code>open</code> or after <code>close</code>, or draw the text in <code>view</code>.</li>
+<li><code>close</code> may not return. If a signal ended the loop, <code>close</code> restores the terminal and then ends the process the way that signal would have. Save what must be saved before you call it.</li>
+</ul>
+<h2 id="what-the-stand-has-now">What the stand has now</h2>
+<p>The laptop shows the count, one key adds a cup, and a large order counts itself. On the first Saturday with it, the pearls run out at two o'clock and you go on taking orders for drinks that cannot be made. The program counted every one of them. <a href="../../tui/model-update-view/">The next chapter</a> teaches it what the stand has left.</p>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<p><code>Application</code> is for a program that owns the terminal it was started in. A program that prints lines and exits needs none of this: use <code>print</code>. A program whose user is on the other end of a socket, or a test with no terminal at all, uses the same model, update and view without <code>Application</code>, which is the subject of <a href="../../tui/beyond-the-console/">the last chapter</a>.</p>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set(OAT_BUILD_TUI ON)</code>, <code>oat_use(app tui ...)</code></td>
+<td>Build and link the terminal library.</td>
+</tr>
+<tr>
+<td><code>struct Model</code>, <code>update(model, msg)</code>, <code>view(model, frame)</code></td>
+<td>The three parts of every program: what it knows, how that changes, how it looks.</td>
+</tr>
+<tr>
+<td><code>if (!app.open({...}, h)) return 1;</code></td>
+<td>Take the terminal, or stop if there is none.</td>
+</tr>
+<tr>
+<td><code>while (app.wait())</code></td>
+<td>One trip round the loop per batch of messages.</td>
+</tr>
+<tr>
+<td><code>while (app.next(msg)) update(model, msg);</code></td>
+<td>Feed every message to <code>update</code>.</td>
+</tr>
+<tr>
+<td><code>frame.put(x, y, text, style)</code></td>
+<td>Text in row <code>y</code> from column <code>x</code>, both counted from 0.</td>
+</tr>
+<tr>
+<td><code>view(model, app.term.begin_frame()); app.term.end_frame(h);</code></td>
+<td>Draw one frame and send what changed.</td>
+</tr>
+<tr>
+<td><code>{.tick_ns = n}</code></td>
+<td>A <code>Tick</code> message every <code>n</code> nanoseconds. Changes over time happen in <code>update</code>, like every other change.</td>
+</tr>
+<tr>
+<td><code>app.quit()</code>, then <code>app.close()</code></td>
+<td>End the loop, give the terminal back.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../os/random-and-ids/"><em>Back</em><strong>Secure random numbers and ids</strong><small>The operating system</small></a><a class="step next" href="../../tui/model-update-view/"><em>Next</em><strong>Model, update and view</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.4/docs/guide/5-tui/01-first-app.md">This page on GitHub, as of v0.2.4</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#the-stand-needs-a-counter">The stand needs a counter</a></li><li class="l2"><a href="#how-a-full-screen-program-works">How a full-screen program works</a></li><li class="l2"><a href="#step-1-a-number-on-the-screen">Step 1: a number on the screen</a></li><li class="l3"><a href="#the-build-file">The build file</a></li><li class="l3"><a href="#the-model-what-the-stand-knows">The model: what the stand knows</a></li><li class="l3"><a href="#update-what-a-key-does">update: what a key does</a></li><li class="l3"><a href="#view-what-the-stand-sees">view: what the stand sees</a></li><li class="l3"><a href="#main-the-loop">main: the loop</a></li><li class="l3"><a href="#build-and-run-it">Build and run it</a></li><li class="l2"><a href="#step-2-count-a-cup-with-one-key">Step 2: count a cup with one key</a></li><li class="l2"><a href="#step-3-a-large-order">Step 3: a large order</a></li><li class="l2"><a href="#keys-that-would-have-ended-the-program">Keys that would have ended the program</a></li><li class="l2"><a href="#the-terminal-always-comes-back">The terminal always comes back</a></li><li class="l2"><a href="#what-the-stand-has-now">What the stand has now</a></li><li class="l2"><a href="#when-not-to-use-it">When not to use it</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Errors and asserts · oat</title>
+<meta name="description" content="See how an oat function says it failed, pass a failure up in one line, and know what an assert is for.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Errors and asserts · oat">
+<meta property="og:description" content="See how an oat function says it failed, pass a failure up in one line, and know what an assert is for.">
+<meta property="og:image" content="https://library.oat.im/v0.2.4/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-violet" data-root="../../" data-page="thinking/errors-and-asserts/" data-version="v0.2.4">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.4</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.4</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/" aria-current="page"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../thinking/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg>Thinking in oat</a><span>chapter 5 of 6</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i></span></p><h1>Errors and asserts</h1><p>See how an oat function says it failed, pass a failure up in one line, and know what an assert is for.</p>
+<p>A file that is missing, text that is not a number, a connection that drops: these happen in correct programs, and a function has to be able to say so. oat has no exceptions. A function that can fail returns a <code>Result</code>, which holds either its answer or the reason there is none. This chapter covers <code>Result</code>, the simpler <code>Option</code>, and the separate tool for mistakes in the code itself: the assert.</p>
+<h2 id="a-result-is-a-value-or-an-error">A result is a value or an error</h2>
+<p><code>parse_int</code> turns text into a number. Its return type is <code>Result&lt;i64&gt;</code>: an <code>i64</code> if the text was a number, an <code>Error</code> if it was not. You test it, then read whichever half is there.</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<a href="../../reference/base/i8/"><span class="ty">i64</span></a>&gt; parsed = <a href="../../reference/str/parse_int/">parse_int</a>(<span class="st">&quot;</span><span class="st">42</span><span class="st">&quot;</span>);
+<span class="kw">if</span> (parsed) {
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">the number is %d</span><span class="st">\n</span><span class="st">&quot;</span>, *parsed);
+} <span class="kw">else</span> {
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">not a number: %s</span><span class="st">\n</span><span class="st">&quot;</span>, <a href="../../reference/base/error_name/">error_name</a>(parsed.error()));
+}</code></pre></div>
+<p><span class="figure"><a href="../../assets/img/guide/result-flow.svg"><img src="../../assets/img/guide/result-flow.svg" alt="A function that can fail returns a Result. If the test succeeds there is a value, read with a star. If it fails there is an error, read with error(), which is usually returned to the caller. OAT_TRY does the test, the return and the read in one line." width="960" height="470" loading="lazy"></a><span class="caption">Test it, then read the value with <code>*r</code> or the reason with <code>r.error()</code>.</span></span></p>
+<p>The whole interface of a <code>Result</code> is <code>if (r)</code>, <code>*r</code> (or <code>r-&gt;field</code>), and <code>r.error()</code>. <code>error_name</code> turns an error into text to print. Reading <code>*r</code> without testing first is a bug, in the same way as following a pointer without checking it.</p>
+<div class="alert important"><p class="alert-title">Important</p><p><code>Result</code> is the standard <code>std::expected</code> under another name, so it also has a <code>.value()</code> function. Never call it. On an error it would throw an exception, and with exceptions off that ends the program. The lint that <code>oat_use</code> sets up rejects any source file that contains it.</p>
+</div>
+<h2 id="writing-a-function-that-can-fail">Writing a function that can fail</h2>
+<p>To fail, return <code>err(...)</code> with one of the <code>Error</code> codes. To succeed, return the answer. This program, the <code>src/main.cpp</code> of a new project, turns <code>&quot;640x480&quot;</code> into a count of pixels and refuses everything else. <code>split_once</code> cuts a <code>Str</code> in two at the first <code>x</code>, and returns false if there is none.</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="co">// &quot;640x480&quot; becomes 307200. Anything else is an error.
+</span><span class="kw">static</span> <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; pixel_count(<a href="../../reference/base/Str/"><span class="ty">Str</span></a> text) {
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> left, right;
+  <span class="kw">if</span> (!<a href="../../reference/str/split_once/">split_once</a>(text, <span class="st">&#x27;</span><span class="st">x</span><span class="st">&#x27;</span>, &amp;left, &amp;right)) {
+    <span class="kw">return</span> <a href="../../reference/base/err/">err</a>(<a href="../../reference/base/Error/"><span class="ty">Error</span></a>::<a href="../../reference/base/Error/#Error.InvalidArgument"><span class="ty">InvalidArgument</span></a>);
+  }
+
+  <a href="../../reference/base/OAT_TRY/"><span class="mc">OAT_TRY</span></a>(width, <a href="../../reference/str/parse_int/">parse_int</a>(left));
+  <a href="../../reference/base/OAT_TRY/"><span class="mc">OAT_TRY</span></a>(height, <a href="../../reference/str/parse_int/">parse_int</a>(right));
+  <span class="ty">bool</span> sane = width &gt;= <span class="nu">1</span> &amp;&amp; width &lt;= <span class="nu">16384</span> &amp;&amp;
+              height &gt;= <span class="nu">1</span> &amp;&amp; height &lt;= <span class="nu">16384</span>;
+  <span class="kw">if</span> (!sane) <span class="kw">return</span> <a href="../../reference/base/err/">err</a>(<a href="../../reference/base/Error/"><span class="ty">Error</span></a>::<a href="../../reference/base/Error/#Error.OutOfRange"><span class="ty">OutOfRange</span></a>);
+
+  <span class="kw">return</span> <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(width * height);
+}
+
+<span class="ty">int</span> main() {
+  <span class="kw">const</span> <span class="ty">char</span>* inputs[] = {<span class="st">&quot;</span><span class="st">640x480</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">640</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">640xabc</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">0x480</span><span class="st">&quot;</span>,
+                          <span class="st">&quot;</span><span class="st">640x99999999999999999999</span><span class="st">&quot;</span>};
+  <span class="kw">for</span> (<span class="kw">const</span> <span class="ty">char</span>* input : inputs) {
+    <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; pixels = pixel_count(input);
+    <span class="kw">if</span> (pixels) {
+      <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%-26s %u pixels</span><span class="st">\n</span><span class="st">&quot;</span>, input, *pixels);
+    } <span class="kw">else</span> {
+      <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%-26s error: %s</span><span class="st">\n</span><span class="st">&quot;</span>, input,
+            <a href="../../reference/base/error_name/">error_name</a>(pixels.error()));
+    }
+  }
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<details>
+<summary>The build file</summary>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">pixels</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">pixels</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">pixels</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/pixels</span>
+640x480                    307200 pixels
+640                        error: InvalidArgument
+640xabc                    error: InvalidArgument
+0x480                      error: OutOfRange
+640x99999999999999999999   error: OutOfRange</code></pre></div>
+<p><code>pixel_count</code> fails in four places and has one line of error handling per place. Two of them are the <code>return err(...)</code> lines it wrote itself. The other two are the <code>OAT_TRY</code> lines.</p>
+<h2 id="passing-a-failure-up-oat_try">Passing a failure up: <code>OAT_TRY</code></h2>
+<p>Most of the time a function cannot do anything about a failure below it except stop and report the same failure to its own caller. <code>OAT_TRY(name, expression)</code> does that in one line:</p>
+<ul>
+<li>it evaluates the expression, which must be a <code>Result</code>;</li>
+<li>if it holds an error, the enclosing function returns that error at once;</li>
+<li>otherwise <code>name</code> is declared and refers to the value.</li>
+</ul>
+<p>After <code>OAT_TRY(width, parse_int(left));</code> the next line can use <code>width</code> as a plain <code>i64</code>. In the last row of the output, <code>parse_int</code> found a number too big for 64 bits, and the <code>OAT_TRY</code> in <code>pixel_count</code> returned its <code>OutOfRange</code> to <code>main</code>. When a function can do something about a failure, such as fall back to a default, it tests the result with <code>if</code> instead.</p>
+<p><span class="figure"><a href="../../assets/img/guide/thinking-try-chain.svg"><img src="../../assets/img/guide/thinking-try-chain.svg" alt="main calls pixel_count with the text 640xabc, which calls parse_int on abc. parse_int returns an InvalidArgument error. The OAT_TRY line in pixel_count returns that same error to main, skipping the rest of the function, and main tests the result and prints it." width="960" height="560" loading="lazy"></a><span class="caption">Each <code>OAT_TRY</code> returns the error to its caller, until a function tests it with <code>if</code>.</span></span></p>
+<p><code>OAT_TRY</code> expands to several statements, which gives it two restrictions.</p>
+<p><strong>The enclosing function must itself return a <code>Result</code>.</strong> In <code>main</code>, or in any function that returns something else, the hidden <code>return</code> does not fit, and GCC says so with <code>cannot convert 'std::unexpected&lt;oat::Error&gt;' to 'int' in return</code>:</p>
+<div class="code fails"><div class="bar"><span class="name">C++</span><span class="badge">does not compile</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">int</span> <span class="fn">pixels_or_zero</span>(<a href="../../reference/base/Str/"><span class="ty">Str</span></a> text) {
+  <a href="../../reference/base/OAT_TRY/"><span class="mc">OAT_TRY</span></a>(n, <a href="../../reference/str/parse_int/">parse_int</a>(text));
+  <span class="kw">return</span> <span class="kw">static_cast</span>&lt;<span class="ty">int</span>&gt;(n);
+}</code></pre></div>
+<p>Because <code>main</code> returns <code>int</code>, it cannot use <code>OAT_TRY</code>. Usually <code>main</code> does nothing but call a function returning <code>Result&lt;void&gt;</code> and report what came back.</p>
+<p><strong><code>OAT_TRY</code> cannot be the whole body of an <code>if</code> or a loop without braces.</strong> <code>if (ready) OAT_TRY(n, parse_int(text));</code> puts only the first of its statements under the <code>if</code>. Write the braces.</p>
+<h2 id="functions-with-nothing-to-return">Functions with nothing to return</h2>
+<p>A function that can fail and has no answer returns <code>Result&lt;void&gt;</code>. Success is <code>return {};</code>. Its caller passes a failure up with <code>OAT_TRY_VOID</code>, which has no name to declare:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code>[[nodiscard]] <span class="kw">static</span> <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<span class="ty">void</span>&gt; check_name(<a href="../../reference/base/Str/"><span class="ty">Str</span></a> name) {
+  <span class="kw">if</span> (name.empty()) <span class="kw">return</span> <a href="../../reference/base/err/">err</a>(<a href="../../reference/base/Error/"><span class="ty">Error</span></a>::<a href="../../reference/base/Error/#Error.InvalidArgument"><span class="ty">InvalidArgument</span></a>);
+  <span class="kw">if</span> (name.size() &gt; <span class="nu">32</span>) <span class="kw">return</span> <a href="../../reference/base/err/">err</a>(<a href="../../reference/base/Error/"><span class="ty">Error</span></a>::<a href="../../reference/base/Error/#Error.OutOfRange"><span class="ty">OutOfRange</span></a>);
+  <span class="kw">return</span> {};   <span class="co">// success, with nothing to hand back
+</span>}
+
+<span class="kw">static</span> <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; add_player(<a href="../../reference/base/Str/"><span class="ty">Str</span></a> name) {
+  <a href="../../reference/base/OAT_TRY_VOID/"><span class="mc">OAT_TRY_VOID</span></a>(check_name(name));
+  <span class="kw">return</span> <span class="nu">1</span>;    <span class="co">// the new player&#x27;s number
+</span>}</code></pre></div>
+<p>The <code>[[nodiscard]]</code> in front of <code>check_name</code> asks the compiler to warn when a caller ignores the result. Every oat function that returns a <code>Result</code> has it; put it on yours. Then make the warning an error with one more line at the end of the project's <code>CMakeLists.txt</code>, using your target's name in place of <code>pixels</code>, and a forgotten check cannot be built:</p>
+<div class="code"><div class="bar"><span class="name">CMake</span><button class="copy" type="button">copy</button></div><pre><code><span class="co"># GCC and Clang
+</span><span class="kw">target_compile_options</span>(<span class="st">pixels</span> <span class="st">PRIVATE</span> <span class="st">-Werror=unused-result</span>)</code></pre></div>
+<div class="code fails"><div class="bar"><span class="name">C++</span><span class="badge">does not compile</span><button class="copy" type="button">copy</button></div><pre><code>check_name(<span class="st">&quot;</span><span class="st">Ada</span><span class="st">&quot;</span>);</code></pre></div>
+<p>When a failure does not matter, say so with <code>(void)</code>:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code>(<span class="ty">void</span>)check_name(<span class="st">&quot;</span><span class="st">Ada</span><span class="st">&quot;</span>);</code></pre></div>
+<h2 id="the-error-codes">The error codes</h2>
+<p><code>Error</code> is an enum, and the table lists its codes. <code>error_name</code> gives a code's text.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Typical meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InvalidArgument</code></td>
+<td>The input is malformed: text that is not a number, a bad path.</td>
+</tr>
+<tr>
+<td><code>OutOfRange</code></td>
+<td>Well formed, but too big or too small.</td>
+</tr>
+<tr>
+<td><code>NotFound</code>, <code>AlreadyExists</code></td>
+<td>The file, key or name is not there, or already is.</td>
+</tr>
+<tr>
+<td><code>PermissionDenied</code>, <code>Io</code></td>
+<td>The operating system refused, or the device failed.</td>
+</tr>
+<tr>
+<td><code>EndOfStream</code></td>
+<td>There is no more to read.</td>
+</tr>
+<tr>
+<td><code>Timeout</code>, <code>WouldBlock</code></td>
+<td>Not finished yet: try again later.</td>
+</tr>
+<tr>
+<td><code>Unsupported</code>, <code>Unknown</code></td>
+<td>This platform cannot do it, or the cause is unclear.</td>
+</tr>
+</tbody>
+</table></div>
+<p>When a person needs the detail, the OS library keeps the system's own message for the last failure; <a href="../../os/backends/">Choosing a backend</a> shows where.</p>
+<h2 id="something-or-nothing-option">Something or nothing: <code>Option</code></h2>
+<p>When the absence of an answer is ordinary and needs no reason, the type is <code>Option&lt;T&gt;</code>: a value, or <code>none</code>.</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">static</span> <a href="../../reference/base/Option/"><span class="ty">Option</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; index_of(<a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<span class="kw">const</span> <a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; values, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> want) {
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; values.size(); ++i) {
+    <span class="kw">if</span> (values[i] == want) <span class="kw">return</span> i;
+  }
+  <span class="kw">return</span> none;
+}</code></pre></div>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/u8/"><span class="ty">u32</span></a> primes[] = {<span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">5</span>, <span class="nu">7</span>};
+<a href="../../reference/base/Option/"><span class="ty">Option</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; where = index_of(primes, <span class="nu">5</span>);
+<span class="kw">if</span> (where) <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">found at index %u</span><span class="st">\n</span><span class="st">&quot;</span>, *where);</code></pre></div>
+<p>An <code>Option</code> is tested and read like a <code>Result</code>, without the <code>error()</code>. Functions that look something up in a container return a pointer for the same purpose: <code>Map::find</code> and <code>Pool::get</code> give <code>nullptr</code> for &quot;not there&quot;.</p>
+<h2 id="why-not-exceptions">Why not exceptions</h2>
+<p>oat is compiled with exceptions switched off, and so is every program that links it. <code>throw</code>, <code>try</code> and <code>catch</code> do not compile:</p>
+<div class="code fails"><div class="bar"><span class="name">C++</span><span class="badge">does not compile</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">throw</span> <a href="../../reference/base/Error/"><span class="ty">Error</span></a>::<a href="../../reference/base/Error/#Error.Io"><span class="ty">Io</span></a>;</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code>error: exception handling disabled, use &#x27;-fexceptions&#x27; to enable</code></pre></div>
+<p>The reason is cleanup. oat's containers have no destructor, so cleanup is a line you write, and a line you write only runs if control reaches it. With exceptions, any call might leave the function by a path that is not in its text. Without them, the only ways out are the <code>return</code> statements you can see, including the one inside <code>OAT_TRY</code>, and <code>OAT_DEFER</code> covers all of them. A function's return type also shows whether it can fail: if it can, it returns a <code>Result</code>, and the compiler notices when you ignore one.</p>
+<h2 id="asserts-are-for-bugs">Asserts are for bugs</h2>
+<p>A <code>Result</code> is for things that can happen when the program is right. An assert is for things that can happen only when the program is wrong: an index past the end, an empty list where the caller promised one element. There is no sensible error to return for those, so an assert stops the program on the spot, where a debugger can show you why.</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">static</span> <a href="../../reference/base/u8/"><span class="ty">u32</span></a> <span class="fn">average</span>(<a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<span class="kw">const</span> <a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; values) {
+  <a href="../../reference/base/OAT_ASSERT/"><span class="mc">OAT_ASSERT</span></a>(!values.empty());   <span class="co">// an empty list is a bug
+</span>  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> sum = <span class="nu">0</span>;
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> v : values) sum += v;
+  <span class="kw">return</span> sum / <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(values.size());
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code>/home/you/stats/src/main.cpp:4: oat assert failed: !values.empty()
+Aborted</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Macro</th>
+<th>Checked in</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OAT_ASSERT(cond)</code></td>
+<td>Debug builds</td>
+<td>What must be true if the code is right. Costs nothing in a release build.</td>
+</tr>
+<tr>
+<td><code>OAT_ASSERT_MSG(cond, &quot;text&quot;)</code></td>
+<td>Debug builds</td>
+<td>The same, printing your text instead of the condition.</td>
+</tr>
+<tr>
+<td><code>OAT_CHECK(cond)</code></td>
+<td>Every build</td>
+<td>Checks that must never be skipped. oat uses it for sizes past 32 bits.</td>
+</tr>
+<tr>
+<td><code>OAT_UNREACHABLE()</code></td>
+<td>Debug builds</td>
+<td>&quot;Control cannot get here&quot;, after a <code>switch</code> that covers every case. A release build takes your word for it.</td>
+</tr>
+</tbody>
+</table></div>
+<p>oat's own asserts are the same kind: <code>a[i]</code> with <code>i</code> past the end stops a debug build with the file and line. To send assert messages somewhere other than the terminal, such as a log file or a dialog, install a function with <code>set_assert_handler</code>. Running out of memory goes through the same handler, and the program aborts after it returns.</p>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Write</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Result&lt;T&gt; f(...)</code></td>
+<td><code>f</code> can fail. It returns a <code>T</code> or an <code>Error</code>.</td>
+</tr>
+<tr>
+<td><code>return err(Error::NotFound);</code></td>
+<td>Fail.</td>
+</tr>
+<tr>
+<td><code>if (r)</code>, <code>*r</code>, <code>r.error()</code></td>
+<td>Test, read the value, read the reason. Never <code>.value()</code>.</td>
+</tr>
+<tr>
+<td><code>OAT_TRY(x, f());</code></td>
+<td><code>x</code> is the value, or this function returns the error. Only in a function that returns a <code>Result</code>.</td>
+</tr>
+<tr>
+<td><code>Result&lt;void&gt;</code>, <code>return {};</code>, <code>OAT_TRY_VOID(f());</code></td>
+<td>The same for functions with no answer.</td>
+</tr>
+<tr>
+<td><code>Option&lt;T&gt;</code>, <code>none</code></td>
+<td>Something or nothing, with no reason needed.</td>
+</tr>
+<tr>
+<td><code>OAT_ASSERT(cond);</code></td>
+<td>A bug detector, not error handling.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../thinking/indices-and-handles/"><em>Back</em><strong>Indices and handles</strong></a><a class="step next" href="../../thinking/oat-names/"><em>Next</em><strong>The standard library, as oat spells it</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.4/docs/guide/2-thinking/05-errors-and-asserts.md">This page on GitHub, as of v0.2.4</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#a-result-is-a-value-or-an-error">A result is a value or an error</a></li><li class="l2"><a href="#writing-a-function-that-can-fail">Writing a function that can fail</a></li><li class="l2"><a href="#passing-a-failure-up-oat_try">Passing a failure up: OAT_TRY</a></li><li class="l2"><a href="#functions-with-nothing-to-return">Functions with nothing to return</a></li><li class="l2"><a href="#the-error-codes">The error codes</a></li><li class="l2"><a href="#something-or-nothing-option">Something or nothing: Option</a></li><li class="l2"><a href="#why-not-exceptions">Why not exceptions</a></li><li class="l2"><a href="#asserts-are-for-bugs">Asserts are for bugs</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

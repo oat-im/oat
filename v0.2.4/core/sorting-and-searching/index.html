@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting and searching · oat</title>
+<meta name="description" content="Sort an array of structs by any field, break ties by a second field, and find things in sorted data.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Sorting and searching · oat">
+<meta property="og:description" content="Sort an array of structs by any field, break ties by a second field, and find things in sorted data.">
+<meta property="og:image" content="https://library.oat.im/v0.2.4/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-amber" data-root="../../" data-page="core/sorting-and-searching/" data-version="v0.2.4">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.4</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.4</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/" aria-current="page"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../core/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg>The core library</a><span>chapter 9 of 11</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i><i class=""></i></span></p><h1>Sorting and searching</h1><p>Sort an array of structs by any field, break ties by a second field, and find things in sorted data.</p>
+<p><code>sort</code>, <code>sort_stable</code>, <code>radix_sort</code>, <code>lower_bound</code> and <code>upper_bound</code> are in <a href="https://github.com/oat-im/oat/blob/v0.2.4/include/oat/algo.h"><code>oat/algo.h</code></a>. This chapter assumes you have read <a href="../../core/arrays/">Arrays, rings and bit sets</a>.</p>
+<h2 id="what-a-sort-needs">What a sort needs</h2>
+<p><code>sort</code> takes two things:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A <strong>span</strong></td>
+<td>The elements to sort. A <code>Span&lt;T&gt;</code> is a pointer and a length that view elements stored somewhere else. <code>a.span()</code> makes one from an <code>Array</code>.</td>
+</tr>
+<tr>
+<td>A <strong>comparison</strong></td>
+<td>A function that takes two elements and returns <code>true</code> when the first must come before the second. <code>sort</code> calls it to decide the order.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/u8/"><span class="ty">u32</span></a> points[] = {<span class="nu">70</span>, <span class="nu">90</span>, <span class="nu">40</span>};
+<a href="../../reference/algo/sort/">sort</a>(<a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(points), [](<a href="../../reference/base/u8/"><span class="ty">u32</span></a> a, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> b) { <span class="kw">return</span> a &lt; b; });   <span class="co">// 40 70 90</span></code></pre></div>
+<p>The comparison here is a lambda: a function with no name, written where it is used. <code>[]</code> starts it, <code>(u32 a, u32 b)</code> are its parameters and <code>{ return a &lt; b; }</code> is its body. &quot;<code>a</code> comes first when it is smaller&quot; sorts from smallest to largest. Write <code>a &gt; b</code> and the largest comes first.</p>
+<p>There is no <code>sort</code> without a comparison, and no member function <code>a.sort()</code>.</p>
+<h2 id="sorting-an-array-of-structs">Sorting an array of structs</h2>
+<p>This section sorts a library's books four ways. The program is one <code>main.cpp</code>, shown in four parts.</p>
+<details>
+<summary>The build file for this chapter</summary>
+<p>It is the one from <a href="../../start/first-project/">Your first project</a> with the names changed.</p>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">core_sort</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">sort</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">sort</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<p>First come the struct and a function that prints a list of books:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="kw">struct</span> <span class="ty">Book</span> {
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> title;
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> author;
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> year;
+};
+
+<span class="kw">static</span> <span class="ty">void</span> <span class="fn">show</span>(<span class="kw">const</span> <span class="ty">char</span>* what, <a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<span class="kw">const</span> <span class="ty">Book</span>&gt; books) {
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s</span><span class="st">\n</span><span class="st">&quot;</span>, what);
+  <span class="kw">for</span> (<span class="kw">const</span> <span class="ty">Book</span>&amp; b : books) {
+    <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">  %u  %-17s %s</span><span class="st">\n</span><span class="st">&quot;</span>, b.year, b.title, b.author);
+  }
+}</code></pre></div>
+<p><code>show</code> passes each <code>Str</code> to <code>%s</code> itself, and <code>print</code> writes exactly <code>size()</code> bytes of it. <a href="../../core/printing/">Printing and formatting</a> has the directives.</p>
+<h3 id="by-one-field">By one field</h3>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+
+  <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<span class="ty">Book</span>&gt; books;
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(books.<a href="../../reference/array/Array/free/">free</a>(h));
+  books.<a href="../../reference/array/Array/push/">push</a>({<span class="st">&quot;</span><span class="st">The Hobbit</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Tolkien</span><span class="st">&quot;</span>, <span class="nu">1937</span>}, h);
+  books.<a href="../../reference/array/Array/push/">push</a>({<span class="st">&quot;</span><span class="st">Emma</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Austen</span><span class="st">&quot;</span>, <span class="nu">1815</span>}, h);
+  books.<a href="../../reference/array/Array/push/">push</a>({<span class="st">&quot;</span><span class="st">The Silmarillion</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Tolkien</span><span class="st">&quot;</span>, <span class="nu">1977</span>}, h);
+  books.<a href="../../reference/array/Array/push/">push</a>({<span class="st">&quot;</span><span class="st">Persuasion</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Austen</span><span class="st">&quot;</span>, <span class="nu">1817</span>}, h);
+  books.<a href="../../reference/array/Array/push/">push</a>({<span class="st">&quot;</span><span class="st">Dracula</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Stoker</span><span class="st">&quot;</span>, <span class="nu">1897</span>}, h);
+
+  <span class="co">// Oldest first.
+</span>  <a href="../../reference/algo/sort/">sort</a>(books.<a href="../../reference/array/Array/span/">span</a>(), [](<span class="kw">const</span> <span class="ty">Book</span>&amp; a, <span class="kw">const</span> <span class="ty">Book</span>&amp; b) { <span class="kw">return</span> a.year &lt; b.year; });
+  show(<span class="st">&quot;</span><span class="st">by year</span><span class="st">&quot;</span>, books.<a href="../../reference/array/Array/span/">span</a>());
+
+  <span class="co">// A comparison can have a name.
+</span>  <span class="kw">auto</span> by_title = [](<span class="kw">const</span> <span class="ty">Book</span>&amp; a, <span class="kw">const</span> <span class="ty">Book</span>&amp; b) { <span class="kw">return</span> a.title &lt; b.title; };
+  <a href="../../reference/algo/sort/">sort</a>(books.<a href="../../reference/array/Array/span/">span</a>(), by_title);
+  show(<span class="st">&quot;</span><span class="st">by title</span><span class="st">&quot;</span>, books.<a href="../../reference/array/Array/span/">span</a>());</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>books.span()</code></td>
+<td>The elements of the array. <code>sort</code> moves them around inside the array; it makes no copy.</td>
+</tr>
+<tr>
+<td><code>const Book&amp; a, const Book&amp; b</code></td>
+<td>Two elements. <code>sort</code> chooses which two, many times over.</td>
+</tr>
+<tr>
+<td><code>return a.year &lt; b.year;</code></td>
+<td>The order: <code>a</code> goes first when its year is smaller. To sort by another field, compare that field.</td>
+</tr>
+<tr>
+<td><code>auto by_title = [](...) {...};</code></td>
+<td>The same kind of lambda, stored in a variable so that it has a name and can be used twice.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&lt;</code> on two <code>Str</code> compares the text byte by byte, which is alphabetical order for plain English text, with every capital letter before every small one.</p>
+<h3 id="by-two-fields">By two fields</h3>
+<p>To sort by author, and by year among the books of one author, compare the second field only when the first is equal:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code>
+  <a href="../../reference/algo/sort/">sort</a>(books.<a href="../../reference/array/Array/span/">span</a>(), [](<span class="kw">const</span> <span class="ty">Book</span>&amp; a, <span class="kw">const</span> <span class="ty">Book</span>&amp; b) {
+    <span class="kw">if</span> (a.author != b.author) <span class="kw">return</span> a.author &lt; b.author;
+    <span class="kw">return</span> a.year &lt; b.year;
+  });
+  show(<span class="st">&quot;</span><span class="st">by author, then year</span><span class="st">&quot;</span>, books.<a href="../../reference/array/Array/span/">span</a>());</code></pre></div>
+<p>Comparing the first field and then the second is the way to sort by more than one thing. It works for any number of fields: test each for &quot;not equal&quot; in turn and compare the first that differs.</p>
+<h3 id="ties-and-sort_stable">Ties, and <code>sort_stable</code></h3>
+<p>Two elements <strong>tie</strong> when the comparison puts neither before the other: two books by Austen, when sorting by author alone. <code>sort</code> leaves ties in whatever order they happen to end up in. <code>sort_stable</code> leaves them in the order they were in before the call.</p>
+<p>Two sorts can therefore do the work of one two-field comparison. To get &quot;by author, newest first&quot;, the first sort below puts the newest first, and the <code>sort_stable</code> by author after it does not disturb that order within one author:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code>
+  <a href="../../reference/algo/sort/">sort</a>(books.<a href="../../reference/array/Array/span/">span</a>(), [](<span class="kw">const</span> <span class="ty">Book</span>&amp; a, <span class="kw">const</span> <span class="ty">Book</span>&amp; b) { <span class="kw">return</span> a.year &gt; b.year; });
+  <span class="kw">auto</span> by_author = [](<span class="kw">const</span> <span class="ty">Book</span>&amp; a, <span class="kw">const</span> <span class="ty">Book</span>&amp; b) { <span class="kw">return</span> a.author &lt; b.author; };
+  <a href="../../reference/algo/sort_stable/">sort_stable</a>(books.<a href="../../reference/array/Array/span/">span</a>(), by_author, h);
+  show(<span class="st">&quot;</span><span class="st">by author, newest first</span><span class="st">&quot;</span>, books.<a href="../../reference/array/Array/span/">span</a>());
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/sort</span>
+by year
+  1815  Emma              Austen
+  1817  Persuasion        Austen
+  1897  Dracula           Stoker
+  1937  The Hobbit        Tolkien
+  1977  The Silmarillion  Tolkien
+by title
+  1897  Dracula           Stoker
+  1815  Emma              Austen
+  1817  Persuasion        Austen
+  1937  The Hobbit        Tolkien
+  1977  The Silmarillion  Tolkien
+by author, then year
+  1815  Emma              Austen
+  1817  Persuasion        Austen
+  1897  Dracula           Stoker
+  1937  The Hobbit        Tolkien
+  1977  The Silmarillion  Tolkien
+by author, newest first
+  1817  Persuasion        Austen
+  1815  Emma              Austen
+  1897  Dracula           Stoker
+  1977  The Silmarillion  Tolkien
+  1937  The Hobbit        Tolkien</code></pre></div>
+<p><code>sort_stable</code> takes one more argument, an allocator. It needs room for a copy of the span while it works, takes it from that allocator and gives it back before it returns. The program passes the heap. In a frame loop, pass an <a href="../../thinking/arenas/">arena's allocator</a>.</p>
+<p>Use <code>sort_stable</code> when the earlier order is something you cannot recompute in the comparison: the order the user dragged rows into, or the order lines had in a file. When both orders are fields of the element, one <code>sort</code> with a two-field comparison is less work.</p>
+<h2 id="rules-for-the-comparison">Rules for the comparison</h2>
+<div class="alert warning"><p class="alert-title">Watch out</p><p>The comparison must return <code>false</code> for two elements that are equal. Write <code>&lt;</code> or <code>&gt;</code>, never <code>&lt;=</code> or <code>&gt;=</code>. A comparison that says each of two equal elements goes before the other can send <code>sort</code> past the end of the array.</p>
+</div>
+<p>It must also give the same answer every time for the same two elements. A comparison that reads something that changes during the sort, such as a random number, can also send <code>sort</code> past the end of the array.</p>
+<p>Any callable works as a comparison, a capturing lambda included. Sorting and searching are the one place in oat where a lambda is the normal thing to pass.</p>
+<h2 id="what-can-be-sorted">What can be sorted</h2>
+<p><code>sort</code> takes a <code>Span</code>, so it sorts an <code>Array</code>, a <code>FixedArray</code>, a plain C array or part of any of them:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; a;
+<a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(a.<a href="../../reference/array/Array/free/">free</a>(h));
+<a href="../../reference/base/u8/"><span class="ty">u32</span></a> values[] = {<span class="nu">5</span>, <span class="nu">3</span>, <span class="nu">9</span>, <span class="nu">1</span>, <span class="nu">7</span>, <span class="nu">2</span>};
+a.<a href="../../reference/array/Array/push_many/">push_many</a>(values, h);
+<span class="kw">auto</span> less = [](<a href="../../reference/base/u8/"><span class="ty">u32</span></a> x, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> y) { <span class="kw">return</span> x &lt; y; };
+
+<a href="../../reference/algo/sort/">sort</a>(a.<a href="../../reference/array/Array/span/">span</a>(), less);                 <span class="co">// the whole array
+</span><a href="../../reference/algo/sort/">sort</a>(a.<a href="../../reference/array/Array/span/">span</a>().first(<span class="nu">3</span>), less);        <span class="co">// only the first three elements
+</span><a href="../../reference/algo/sort/">sort</a>(<a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(values), less);        <span class="co">// a C array</span></code></pre></div>
+<p>Passing the array itself does not compile:</p>
+<div class="code fails"><div class="bar"><span class="name">C++</span><span class="badge">does not compile</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; a;
+<a href="../../reference/algo/sort/">sort</a>(a, [](<a href="../../reference/base/u8/"><span class="ty">u32</span></a> x, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> y) { <span class="kw">return</span> x &lt; y; });</code></pre></div>
+<p>GCC answers <code>no matching function for call to 'sort(oat::Array&lt;unsigned int&gt;&amp;, ...)'</code>. Write <code>sort(a.span(), ...)</code>.</p>
+<p>Sorting moves elements by copying them, so they must be plain data like any oat element. To sort large structs, sort an array of indices or handles instead and leave the structs where they are.</p>
+<p>A <code>Map</code> cannot be sorted, because it keeps its pairs where their hashes put them. Copy its keys into an <code>Array</code> and sort that.</p>
+<h2 id="integer-keys-in-bulk-radix_sort">Integer keys in bulk: <code>radix_sort</code></h2>
+<p><code>radix_sort</code> is a faster sort for one case: the thing you sort by is a <code>u32</code> or a <code>u64</code>, and there are thousands of them. It takes no comparison and sorts from smallest to largest only. Skip this section until a sort shows up in a profile.</p>
+<p><code>radix_sort</code> sorts an array of numbers, the keys. What you want sorted is rarely only numbers, so it also fills a second array, <code>order</code>, that says where each key came from:</p>
+<p><span class="figure"><a href="../../assets/img/guide/core-radix-order.svg"><img src="../../assets/img/guide/core-radix-order.svg" alt="Five depths, 300 120 900 120 45, with the names tree, player, cloud, coin and rock in a second array beside them. After radix_sort the depths read 45 120 120 300 900 and the order array reads 4 1 3 0 2: the position each key came from. Reading the names through order gives rock, player, coin, tree, cloud." width="960" height="480" loading="lazy"></a><span class="caption"><code>radix_sort</code> sorts <code>keys</code> in place and fills <code>order</code> with where each key came from. Index the other array through <code>order</code>.</span></span></p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="co">// Sprites to draw, and how far each is from the camera.
+</span><span class="kw">const</span> <span class="ty">char</span>* sprite[] = {<span class="st">&quot;</span><span class="st">tree</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">player</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">cloud</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">coin</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">rock</span><span class="st">&quot;</span>};
+<a href="../../reference/base/u8/"><span class="ty">u32</span></a> depth[] = {<span class="nu">300</span>, <span class="nu">120</span>, <span class="nu">900</span>, <span class="nu">120</span>, <span class="nu">45</span>};
+<a href="../../reference/base/u8/"><span class="ty">u32</span></a> order[<span class="nu">5</span>];
+<a href="../../reference/algo/radix_sort/">radix_sort</a>(<a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(depth), <a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(order), h);
+
+<span class="co">// Nearest first: rock, player, coin, tree, cloud.
+</span><span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">5</span>; ++i) <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s at %u</span><span class="st">\n</span><span class="st">&quot;</span>, sprite[order[i]], depth[i]);</code></pre></div>
+<p>After the call, <code>depth</code> is sorted and <code>order[i]</code> is the original position of the key that is now at position <code>i</code>. The sprites never move: the loop reads them as <code>sprite[order[i]]</code>. Player and coin have the same depth and stay in their original order, because the sort is stable.</p>
+<p><code>order</code> must be as long as <code>keys</code>, which a debug build asserts. To sort only the numbers, pass an empty span, <code>{}</code>, as <code>order</code>. The last argument is an allocator for temporary memory, as with <code>sort_stable</code>.</p>
+<h2 id="the-three-sorts">The three sorts</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Use it when</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sort(span, less)</code></td>
+<td>Nearly always.</td>
+<td>Ties come out in any order. Needs no extra memory.</td>
+</tr>
+<tr>
+<td><code>sort_stable(span, less, scratch)</code></td>
+<td>Ties must keep the order they had.</td>
+<td>Borrows room for a copy of the span from <code>scratch</code>.</td>
+</tr>
+<tr>
+<td><code>radix_sort(keys, order, scratch)</code></td>
+<td>Thousands of <code>u32</code> or <code>u64</code> keys.</td>
+<td>No comparison: ascending only. Stable. Borrows from <code>scratch</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="searching-sorted-data">Searching sorted data</h2>
+<p>A sorted array can be searched by halving: look at the middle, discard the half that cannot hold the answer, repeat. Twenty steps cover a million elements. Two functions do it. Each takes a sorted span, a key to look for and the comparison the span was sorted with, and returns a position:</p>
+<p><span class="figure"><a href="../../assets/img/guide/core-bounds.svg"><img src="../../assets/img/guide/core-bounds.svg" alt="The sorted array 10 20 30 30 30 40. For the key 30, lower_bound returns position 2, the first 30, and upper_bound returns position 5, one past the last 30. For the key 25, which is not present, both return position 2, where it would be inserted." width="960" height="424" loading="lazy"></a><span class="caption"><code>lower_bound</code> is the first position whose element is not before the key; <code>upper_bound</code> is the first whose element is after it.</span></span></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>The position it returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lower_bound(span, key, less)</code></td>
+<td>The first element that is not before <code>key</code>. If <code>key</code> is present, this is the first one.</td>
+</tr>
+<tr>
+<td><code>upper_bound(span, key, less)</code></td>
+<td>The first element that is after <code>key</code>. If <code>key</code> is present, this is one past the last one.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both return a position even when the key is absent: the place where it would be inserted. If every element is before the key, that position is the length of the span.</p>
+<details>
+<summary>The build file for this program</summary>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">core_search</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">search</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">search</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<p>The next program does three things with <code>lower_bound</code> and <code>upper_bound</code>. First it keeps an array sorted while filling it, by inserting each value where <code>lower_bound</code> says:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+  <span class="kw">auto</span> less = [](<a href="../../reference/base/u8/"><span class="ty">u32</span></a> a, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> b) { <span class="kw">return</span> a &lt; b; };
+
+  <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; sorted;
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(sorted.<a href="../../reference/array/Array/free/">free</a>(h));
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> incoming[] = {<span class="nu">40</span>, <span class="nu">10</span>, <span class="nu">30</span>, <span class="nu">20</span>, <span class="nu">30</span>, <span class="nu">30</span>};
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> v : incoming) sorted.<a href="../../reference/array/Array/insert/">insert</a>(<a href="../../reference/algo/lower_bound/">lower_bound</a>(sorted.<a href="../../reference/array/Array/span/">span</a>(), v, less), v, h);
+
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">sorted:</span><span class="st">&quot;</span>);
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> v : sorted) <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st"> %u</span><span class="st">&quot;</span>, v);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">\n</span><span class="st">&quot;</span>);</code></pre></div>
+<p>Then it counts how many elements equal 30, which is the distance between the two positions:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code>
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> first = <a href="../../reference/algo/lower_bound/">lower_bound</a>(sorted.<a href="../../reference/array/Array/span/">span</a>(), <span class="nu">30u</span>, less);
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> past = <a href="../../reference/algo/upper_bound/">upper_bound</a>(sorted.<a href="../../reference/array/Array/span/">span</a>(), <span class="nu">30u</span>, less);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">30 is at [%u, %u): %u of them</span><span class="st">\n</span><span class="st">&quot;</span>, first, past, past - first);</code></pre></div>
+<p>Last it asks whether 25 is there. <code>lower_bound</code> returns a position either way, so the program tests it: the position must be inside the array, and the element there must equal the key.</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code>
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> at = <a href="../../reference/algo/lower_bound/">lower_bound</a>(sorted.<a href="../../reference/array/Array/span/">span</a>(), <span class="nu">25u</span>, less);
+  <span class="ty">bool</span> found = at &lt; sorted.<a href="../../reference/array/Array/#Array.len">len</a> &amp;&amp; sorted[at] == <span class="nu">25</span>;
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">25 would go at %u; present: %s</span><span class="st">\n</span><span class="st">&quot;</span>, at, found ? <span class="st">&quot;</span><span class="st">yes</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">no</span><span class="st">&quot;</span>);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/search</span>
+sorted: 10 20 30 30 30 40
+30 is at [2, 5): 3 of them
+25 would go at 2; present: no</code></pre></div>
+<p>The span must already be sorted by the same comparison you search with. On unsorted data the functions return a position, and it means nothing.</p>
+<h3 id="searching-structs-by-one-field">Searching structs by one field</h3>
+<p>The key need not have the element's type. To search structs by one field, give <code>lower_bound</code> a comparison that takes an element and then a key:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">struct</span> <span class="ty">Entry</span> {
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> points;
+  <span class="kw">const</span> <span class="ty">char</span>* player;
+};
+
+<span class="co">// The first entry with at least `points`, in a span sorted by points.
+</span><a href="../../reference/base/u8/"><span class="ty">u32</span></a> <span class="fn">first_with</span>(<a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<span class="kw">const</span> <span class="ty">Entry</span>&gt; by_points, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> points) {
+  <span class="kw">return</span> <a href="../../reference/algo/lower_bound/">lower_bound</a>(by_points, points,
+                     [](<span class="kw">const</span> <span class="ty">Entry</span>&amp; e, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> key) { <span class="kw">return</span> e.points &lt; key; });
+}</code></pre></div>
+<p><code>upper_bound</code> calls its comparison the other way round, key first: <code>[](u32 key, const Entry&amp; e) { return key &lt; e.points; }</code>.</p>
+<h2 id="when-not-to-sort-or-search">When not to sort or search</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A few dozen elements you search once</td>
+<td>A loop. Sorting first costs more than it saves.</td>
+</tr>
+<tr>
+<td>Lookups by key all the time, order never needed</td>
+<td>A <a href="../../core/maps-and-sets/"><code>Map</code></a>.</td>
+</tr>
+<tr>
+<td>Data that changes constantly and must stay sorted</td>
+<td>Sort when you need the order, not on every insert, unless the array is small.</td>
+</tr>
+<tr>
+<td>Sorting by a <code>f32</code></td>
+<td><code>sort</code> with a lambda. <code>radix_sort</code> takes unsigned integers only.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Remember</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sort(a.span(), [](const T&amp; x, const T&amp; y) { return x.field &lt; y.field; })</code></td>
+<td>A span, and a comparison that says when <code>x</code> goes first.</td>
+</tr>
+<tr>
+<td><code>&lt;</code> or <code>&gt;</code>, never <code>&lt;=</code> or <code>&gt;=</code></td>
+<td>Equal elements must compare <code>false</code> both ways.</td>
+</tr>
+<tr>
+<td><code>if (x.a != y.a) return x.a &lt; y.a; return x.b &lt; y.b;</code></td>
+<td>Sorts by <code>a</code>, then by <code>b</code>.</td>
+</tr>
+<tr>
+<td><code>sort_stable(span, less, scratch)</code></td>
+<td>Ties keep their earlier order.</td>
+</tr>
+<tr>
+<td><code>radix_sort(keys, order, scratch)</code> for integer keys in bulk</td>
+<td><code>order[i]</code> is where the key now at <code>i</code> came from.</td>
+</tr>
+<tr>
+<td><code>lower_bound(span, key, less)</code> gives the insert position</td>
+<td>Test the element there to know whether the key is present.</td>
+</tr>
+<tr>
+<td><code>upper_bound - lower_bound</code></td>
+<td>How many elements equal the key.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../core/lists/"><em>Back</em><strong>Lists</strong></a><a class="step next" href="../../core/hashing-and-random/"><em>Next</em><strong>Hashing and random numbers</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.4/docs/guide/3-core/09-sorting-and-searching.md">This page on GitHub, as of v0.2.4</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#what-a-sort-needs">What a sort needs</a></li><li class="l2"><a href="#sorting-an-array-of-structs">Sorting an array of structs</a></li><li class="l3"><a href="#by-one-field">By one field</a></li><li class="l3"><a href="#by-two-fields">By two fields</a></li><li class="l3"><a href="#ties-and-sort_stable">Ties, and sort_stable</a></li><li class="l2"><a href="#rules-for-the-comparison">Rules for the comparison</a></li><li class="l2"><a href="#what-can-be-sorted">What can be sorted</a></li><li class="l2"><a href="#integer-keys-in-bulk-radix_sort">Integer keys in bulk: radix_sort</a></li><li class="l2"><a href="#the-three-sorts">The three sorts</a></li><li class="l2"><a href="#searching-sorted-data">Searching sorted data</a></li><li class="l3"><a href="#searching-structs-by-one-field">Searching structs by one field</a></li><li class="l2"><a href="#when-not-to-sort-or-search">When not to sort or search</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

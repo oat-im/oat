@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys, mouse and messages · oat</title>
+<meta name="description" content="Tell every kind of message apart, react to keys, clicks and pastes, and let update ask the loop for side effects with commands.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Keys, mouse and messages · oat">
+<meta property="og:description" content="Tell every kind of message apart, react to keys, clicks and pastes, and let update ask the loop for side effects with commands.">
+<meta property="og:image" content="https://library.oat.im/v0.2.4/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-magenta" data-root="../../" data-page="tui/input/" data-version="v0.2.4">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.4</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.4</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/" aria-current="page"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../tui/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg>Terminal UI</a><span>chapter 6 of 9</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i><i class=""></i><i class=""></i></span></p><h1>Keys, mouse and messages</h1><p>Tell every kind of message apart, react to keys, clicks and pastes, and let <code>update</code> ask the loop for side effects with commands.</p>
+<p>Everything that happens to a terminal program arrives as a <code>Msg</code>. The earlier chapters used keys and little else; this one covers the rest, and the pattern that keeps <code>update</code> free of side effects as a program grows. It assumes you have read <a href="../../tui/first-app/">Your first terminal app</a>.</p>
+<h2 id="clicks-pastes-and-keys-that-misbehave">Clicks, pastes and keys that misbehave</h2>
+<p>More hands use the laptop at your bubble tea stand now. Mina, who makes the drinks, clicks with the mouse from her end of the counter, and an office sends its order as a text message that you want to paste in. Some keys on the old laptop do not do what you expect, and you cannot tell what the program received.</p>
+<p>Before you bind more keys, you want the program to show every message as it arrives. You also want <code>update</code> to ask the loop to quit or repaint instead of doing it itself.</p>
+<p>You will get there in five steps:</p>
+<ol>
+<li>A program that lists every message it receives.</li>
+<li>What each key sends.</li>
+<li>Mouse clicks from Mina's end.</li>
+<li>Pasted orders.</li>
+<li>Messages from the loop, and commands to it.</li>
+</ol>
+<h2 id="one-struct-for-every-kind-of-message">One struct for every kind of message</h2>
+<p>A <code>Msg</code> is a small struct with a <code>kind</code> and, depending on the kind, one of these payloads in the same memory:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>msg.kind</code></th>
+<th>Payload</th>
+<th>It arrives when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MsgKind::Key</code></td>
+<td><code>msg.key</code></td>
+<td>A key was pressed.</td>
+</tr>
+<tr>
+<td><code>MsgKind::Mouse</code></td>
+<td><code>msg.mouse</code></td>
+<td>A button, a drag or the wheel, if the mouse is on.</td>
+</tr>
+<tr>
+<td><code>MsgKind::Paste</code></td>
+<td><code>msg.paste</code></td>
+<td>Text was pasted into the terminal.</td>
+</tr>
+<tr>
+<td><code>MsgKind::Resize</code></td>
+<td><code>msg.resize</code></td>
+<td>The window changed size.</td>
+</tr>
+<tr>
+<td><code>MsgKind::Tick</code></td>
+<td><code>msg.tick</code></td>
+<td>The interval in <code>tick_ns</code> passed.</td>
+</tr>
+<tr>
+<td><code>MsgKind::User</code></td>
+<td><code>msg.user</code></td>
+<td>Your own loop made one.</td>
+</tr>
+<tr>
+<td><code>MsgKind::Reply</code></td>
+<td><code>msg.reply</code></td>
+<td>The terminal answered a question. <code>Application</code> keeps these for itself.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only the payload that matches <code>kind</code> means anything. Reading <code>msg.mouse</code> of a key message gives you the bytes of the key under another name, and the compiler will not object. Check <code>kind</code> first, always: <code>update</code> is usually a <code>switch</code> on it.</p>
+<h2 id="step-1-a-program-that-shows-what-arrives">Step 1: a program that shows what arrives</h2>
+<p>The program in this step lists every message it gets, so you can press a key, click or paste and read what arrived.</p>
+<details><summary>The build file</summary>
+<p><code>CMakeLists.txt</code> is unchanged since the first chapter.</p>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">tea-stand</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)   <span class="co"># nothing here needs the OS layer, or SDL3
+</span><span class="kw">set</span>(<span class="st">OAT_BUILD_TUI</span> <span class="st">ON</span>)   <span class="co"># build oat::tui, which is off by default
+</span><span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">tea-stand</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">tea-stand</span> <span class="st">tui</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<h3 id="the-source-file">The source file</h3>
+<p>This <code>src/main.cpp</code> replaces the one from <a href="../../tui/widgets/">the widgets chapter</a>. It keeps the four parts every chapter has used, with <code>split</code> and <code>draw_block</code> from the last two chapters. The message list, <code>describe</code> and the commands are new, and the menu, sales and stock are left out so that nothing hides the messages.</p>
+<p><code>src/main.cpp</code> is the six blocks that follow, in order. The first block holds two lists of names: what <code>update</code> can ask the loop to do, which step 5 explains, and the messages the loop makes itself:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+<span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>::<span class="ty">tui</span>;
+
+<span class="co">// What update asks the loop to do. update itself only changes the model.
+</span><span class="kw">enum</span> <span class="kw">class</span> <span class="ty">Command</span> : <a href="../../reference/base/u8/"><span class="ty">u8</span></a> { <span class="ty">Quit</span>, <span class="ty">Redraw</span> };
+
+<span class="co">// Messages the loop makes up itself.
+</span><span class="kw">enum</span> <span class="ty">UserMsgId</span> : <a href="../../reference/base/u8/"><span class="ty">u32</span></a> { <span class="mc">READY</span> = <span class="nu">1</span> };</code></pre></div>
+<p>The model holds the last 64 messages, the number of bytes pasted and where the mouse last clicked:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">struct</span> <span class="ty">Model</span> {
+  <a href="../../reference/array/RingBuffer/"><span class="ty">RingBuffer</span></a>&lt;<a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&gt; seen; <span class="co">// the last messages, oldest first
+</span>  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> pasted = <span class="nu">0</span>;       <span class="co">// bytes pasted so far
+</span>  <span class="ty">bool</span> clicked = <span class="kw">false</span>;
+  <a href="../../reference/base/u8/"><span class="ty">u16</span></a> click_x = <span class="nu">0</span>;
+  <a href="../../reference/base/u8/"><span class="ty">u16</span></a> click_y = <span class="nu">0</span>;
+};</code></pre></div>
+<p><code>update</code> stores the message, then handles it by kind in a <code>switch</code>. To quit or repaint it pushes a <code>Command</code>:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">update</span>(<span class="ty">Model</span>&amp; m, <span class="kw">const</span> <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&amp; msg, <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<span class="ty">Command</span>&gt;&amp; commands, <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a>&amp; a) {
+  m.seen.<a href="../../reference/array/RingBuffer/push_back_overwrite/">push_back_overwrite</a>(msg);
+  <span class="kw">switch</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a>) {
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Key"><span class="ty">Key</span></a>: {
+    <span class="kw">const</span> <a href="../../reference/tui/msg/KeyMsg/"><span class="ty">KeyMsg</span></a>&amp; k = msg.<a href="../../reference/tui/msg/Msg/#Msg.key">key</a>;
+    <span class="ty">bool</span> ctrl = (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Ctrl</span></a>) != <span class="nu">0</span>;
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Esc"><span class="ty">Esc</span></a>) commands.<a href="../../reference/array/Array/push/">push</a>(<span class="ty">Command</span>::<span class="ty">Quit</span>, a);
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a> &amp;&amp; ctrl &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">c</span><span class="st">&#x27;</span>)
+      commands.<a href="../../reference/array/Array/push/">push</a>(<span class="ty">Command</span>::<span class="ty">Quit</span>, a);
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a> &amp;&amp; ctrl &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">l</span><span class="st">&#x27;</span>)
+      commands.<a href="../../reference/array/Array/push/">push</a>(<span class="ty">Command</span>::<span class="ty">Redraw</span>, a);
+    <span class="kw">break</span>;
+  }
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Mouse"><span class="ty">Mouse</span></a>:
+    <span class="kw">if</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.mouse">mouse</a>.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.kind">kind</a> == <a href="../../reference/tui/msg/MouseKind/"><span class="ty">MouseKind</span></a>::<a href="../../reference/tui/msg/MouseKind/#MouseKind.Press"><span class="ty">Press</span></a>) {
+      m.clicked = <span class="kw">true</span>;
+      m.click_x = msg.<a href="../../reference/tui/msg/Msg/#Msg.mouse">mouse</a>.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.x">x</a>;
+      m.click_y = msg.<a href="../../reference/tui/msg/Msg/#Msg.mouse">mouse</a>.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.y">y</a>;
+    }
+    <span class="kw">break</span>;
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Paste"><span class="ty">Paste</span></a>: m.pasted += msg.<a href="../../reference/tui/msg/Msg/#Msg.paste">paste</a>.<a href="../../reference/tui/msg/PasteMsg/#PasteMsg.len">len</a>; <span class="kw">break</span>;
+  <span class="kw">default</span>: <span class="kw">break</span>;
+  }
+}</code></pre></div>
+<p><code>describe</code> turns one message into a line of text. It is long because it names every key. Skim it:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="co">// One message as a line of text.
+</span><span class="kw">static</span> <a href="../../reference/base/Str/"><span class="ty">Str</span></a> <span class="fn">describe</span>(<span class="kw">const</span> <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&amp; msg, <a href="../../reference/base/Span/"><span class="ty">Span</span></a>&lt;<span class="ty">char</span>&gt; out) {
+  <span class="kw">static</span> <span class="kw">constexpr</span> <span class="kw">const</span> <span class="ty">char</span>* <span class="mc">KEYS</span>[] = {
+      <span class="st">&quot;</span><span class="st">&quot;</span>,       <span class="st">&quot;</span><span class="st">Enter</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Tab</span><span class="st">&quot;</span>,  <span class="st">&quot;</span><span class="st">Backspace</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Esc</span><span class="st">&quot;</span>,    <span class="st">&quot;</span><span class="st">Up</span><span class="st">&quot;</span>,       <span class="st">&quot;</span><span class="st">Down</span><span class="st">&quot;</span>,
+      <span class="st">&quot;</span><span class="st">Left</span><span class="st">&quot;</span>,   <span class="st">&quot;</span><span class="st">Right</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Home</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">End</span><span class="st">&quot;</span>,       <span class="st">&quot;</span><span class="st">PageUp</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">PageDown</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Insert</span><span class="st">&quot;</span>,
+      <span class="st">&quot;</span><span class="st">Delete</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">F1</span><span class="st">&quot;</span>,    <span class="st">&quot;</span><span class="st">F2</span><span class="st">&quot;</span>,   <span class="st">&quot;</span><span class="st">F3</span><span class="st">&quot;</span>,        <span class="st">&quot;</span><span class="st">F4</span><span class="st">&quot;</span>,     <span class="st">&quot;</span><span class="st">F5</span><span class="st">&quot;</span>,       <span class="st">&quot;</span><span class="st">F6</span><span class="st">&quot;</span>,
+      <span class="st">&quot;</span><span class="st">F7</span><span class="st">&quot;</span>,     <span class="st">&quot;</span><span class="st">F8</span><span class="st">&quot;</span>,    <span class="st">&quot;</span><span class="st">F9</span><span class="st">&quot;</span>,   <span class="st">&quot;</span><span class="st">F10</span><span class="st">&quot;</span>,       <span class="st">&quot;</span><span class="st">F11</span><span class="st">&quot;</span>,    <span class="st">&quot;</span><span class="st">F12</span><span class="st">&quot;</span>};
+  <span class="kw">static</span> <span class="kw">constexpr</span> <span class="kw">const</span> <span class="ty">char</span>* <span class="mc">MOUSE</span>[] = {<span class="st">&quot;</span><span class="st">press</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">release</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">motion</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">wheel up</span><span class="st">&quot;</span>,
+                                          <span class="st">&quot;</span><span class="st">wheel down</span><span class="st">&quot;</span>};
+  <span class="kw">static</span> <span class="kw">constexpr</span> <span class="kw">const</span> <span class="ty">char</span>* <span class="mc">BUTTONS</span>[] = {<span class="st">&quot;</span><span class="st">left </span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">middle </span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">right </span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">&quot;</span>};
+  <span class="kw">switch</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a>) {
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Key"><span class="ty">Key</span></a>: {
+    <span class="kw">const</span> <a href="../../reference/tui/msg/KeyMsg/"><span class="ty">KeyMsg</span></a>&amp; k = msg.<a href="../../reference/tui/msg/Msg/#Msg.key">key</a>;
+    <span class="ty">char</span> name[<span class="nu">8</span>] = {};
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a>) <a href="../../reference/str/utf8_encode/">utf8_encode</a>(k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a>, name);
+    <span class="kw">return</span> <a href="../../reference/str/format_into/">format_into</a>(out, <span class="st">&quot;</span><span class="st">Key    %s%s%s%s%s</span><span class="st">&quot;</span>, (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Ctrl</span></a>) ? <span class="st">&quot;</span><span class="st">Ctrl+</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">&quot;</span>,
+                       (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Alt</span></a>) ? <span class="st">&quot;</span><span class="st">Alt+</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">&quot;</span>,
+                       (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Shift</span></a>) ? <span class="st">&quot;</span><span class="st">Shift+</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">&quot;</span>,
+                       <span class="mc">KEYS</span>[<span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a>)], name);
+  }
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Mouse"><span class="ty">Mouse</span></a>:
+    <span class="kw">return</span> <a href="../../reference/str/format_into/">format_into</a>(out, <span class="st">&quot;</span><span class="st">Mouse  %s%s at %u,%u</span><span class="st">&quot;</span>,
+                       <span class="mc">BUTTONS</span>[<span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(msg.<a href="../../reference/tui/msg/Msg/#Msg.mouse">mouse</a>.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.button">button</a>)],
+                       <span class="mc">MOUSE</span>[<span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(msg.<a href="../../reference/tui/msg/Msg/#Msg.mouse">mouse</a>.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.kind">kind</a>)], msg.<a href="../../reference/tui/msg/Msg/#Msg.mouse">mouse</a>.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.x">x</a>,
+                       msg.<a href="../../reference/tui/msg/Msg/#Msg.mouse">mouse</a>.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.y">y</a>);
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Paste"><span class="ty">Paste</span></a>:
+    <span class="kw">return</span> <a href="../../reference/str/format_into/">format_into</a>(out, <span class="st">&quot;</span><span class="st">Paste  %u bytes%s</span><span class="st">&quot;</span>, msg.<a href="../../reference/tui/msg/Msg/#Msg.paste">paste</a>.<a href="../../reference/tui/msg/PasteMsg/#PasteMsg.len">len</a>,
+                       msg.<a href="../../reference/tui/msg/Msg/#Msg.paste">paste</a>.<a href="../../reference/tui/msg/PasteMsg/#PasteMsg.last">last</a> ? <span class="st">&quot;</span><span class="st">, the end</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">&quot;</span>);
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Resize"><span class="ty">Resize</span></a>:
+    <span class="kw">return</span> <a href="../../reference/str/format_into/">format_into</a>(out, <span class="st">&quot;</span><span class="st">Resize %u x %u</span><span class="st">&quot;</span>, msg.<a href="../../reference/tui/msg/Msg/#Msg.resize">resize</a>.<a href="../../reference/tui/msg/ResizeMsg/#ResizeMsg.cols">cols</a>, msg.<a href="../../reference/tui/msg/Msg/#Msg.resize">resize</a>.<a href="../../reference/tui/msg/ResizeMsg/#ResizeMsg.rows">rows</a>);
+  <span class="kw">case</span> <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.User"><span class="ty">User</span></a>: <span class="kw">return</span> <a href="../../reference/str/format_into/">format_into</a>(out, <span class="st">&quot;</span><span class="st">User   id %u</span><span class="st">&quot;</span>, msg.<a href="../../reference/tui/msg/Msg/#Msg.user">user</a>.<a href="../../reference/tui/msg/UserMsg/#UserMsg.id">id</a>);
+  <span class="kw">default</span>: <span class="kw">return</span> <span class="st">&quot;</span><span class="st">Tick</span><span class="st">&quot;</span>;
+  }
+}</code></pre></div>
+<p><code>view</code> draws a box with the newest messages, a mark where the mouse clicked and a status row:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">view</span>(<span class="kw">const</span> <span class="ty">Model</span>&amp; m, <a href="../../reference/tui/buffer/Buffer/"><span class="ty">Buffer</span></a>&amp; frame) {
+  <span class="kw">const</span> <a href="../../reference/tui/layout/Constraint/"><span class="ty">Constraint</span></a> down[] = {<a href="../../reference/tui/layout/Constraint/fill/"><span class="ty">Constraint</span></a>::<a href="../../reference/tui/layout/Constraint/fill/">fill</a>(), <a href="../../reference/tui/layout/Constraint/fixed/"><span class="ty">Constraint</span></a>::<a href="../../reference/tui/layout/Constraint/fixed/">fixed</a>(<span class="nu">1</span>)};
+  <a href="../../reference/tui/base/Rect/"><span class="ty">Rect</span></a> band[<span class="nu">2</span>];
+  <a href="../../reference/tui/layout/split/">split</a>(frame.<a href="../../reference/tui/buffer/Buffer/area/">area</a>(), <a href="../../reference/tui/layout/Direction/"><span class="ty">Direction</span></a>::<a href="../../reference/tui/layout/Direction/#Direction.Vertical"><span class="ty">Vertical</span></a>, down, band);
+  <a href="../../reference/tui/base/Rect/"><span class="ty">Rect</span></a> inner =
+      <a href="../../reference/tui/widgets/draw_block/">draw_block</a>(frame, band[<span class="nu">0</span>], <a href="../../reference/tui/widgets/BlockData/"><span class="ty">BlockData</span></a>{.title = <span class="st">&quot;</span><span class="st"> Messages, newest last </span><span class="st">&quot;</span>});
+
+  <span class="co">// The newest messages that fit, one row each.
+</span>  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> first = m.seen.<a href="../../reference/array/RingBuffer/#RingBuffer.len">len</a> &gt; inner.<a href="../../reference/tui/base/Rect/#Rect.h">h</a> ? m.seen.<a href="../../reference/array/RingBuffer/#RingBuffer.len">len</a> - inner.<a href="../../reference/tui/base/Rect/#Rect.h">h</a> : <span class="nu">0</span>;
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = first; i &lt; m.seen.<a href="../../reference/array/RingBuffer/#RingBuffer.len">len</a>; ++i) {
+    <span class="ty">char</span> text[<span class="nu">80</span>];
+    <a href="../../reference/base/u8/"><span class="ty">u16</span></a> y = <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(inner.<a href="../../reference/tui/base/Rect/#Rect.y">y</a> + i - first);
+    frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(inner.<a href="../../reference/tui/base/Rect/#Rect.x">x</a> + <span class="nu">1</span>), y,
+              describe(m.seen[i], text), <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{}, inner);
+  }
+  <span class="kw">if</span> (m.clicked)
+    frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(m.click_x, m.click_y, <span class="st">&quot;</span><span class="st">\xe2</span><span class="st">\x97</span><span class="st">\x86</span><span class="st">&quot;</span>,
+              <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.fg = <a href="../../reference/tui/base/Color/rgb/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/rgb/">rgb</a>(<span class="nu">240</span>, <span class="nu">106</span>, <span class="nu">203</span>)});
+
+  <span class="ty">char</span> status[<span class="nu">80</span>];
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">0</span>, band[<span class="nu">1</span>].y,
+            <a href="../../reference/str/format_into/">format_into</a>(status, <span class="st">&quot;</span><span class="st"> %u bytes pasted   Ctrl+L redraws   Esc quits</span><span class="st">&quot;</span>,
+                        m.pasted),
+            <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Dim</span></a>});
+}</code></pre></div>
+<p><code>main</code> is the loop, with the mouse switched on. After the messages it carries out the commands that <code>update</code> pushed:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+  <a href="../../reference/tui/app/Application/"><span class="ty">Application</span></a> app;
+  <span class="kw">if</span> (!app.<a href="../../reference/tui/app/Application/open/">open</a>({.mouse = <span class="kw">true</span>}, h)) <span class="kw">return</span> <span class="nu">1</span>;
+
+  <span class="ty">Model</span> model;
+  model.seen = <a href="../../reference/array/RingBuffer/"><span class="ty">RingBuffer</span></a>&lt;<a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&gt;::create(<span class="nu">64</span>, h);
+  <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<span class="ty">Command</span>&gt; commands;
+  <span class="ty">bool</span> told = <span class="kw">false</span>;
+
+  <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a> msg;
+  <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/wait/">wait</a>()) {
+    <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/next/">next</a>(msg)) update(model, msg, commands, h);
+    <span class="kw">if</span> (app.<a href="../../reference/tui/app/Application/#Application.ready">ready</a> &amp;&amp; !told) {
+      update(model, <a href="../../reference/tui/msg/Msg/make_user/"><span class="ty">Msg</span></a>::<a href="../../reference/tui/msg/Msg/make_user/">make_user</a>(<span class="mc">READY</span>, <span class="nu">0</span>), commands, h);
+      told = <span class="kw">true</span>;
+    }
+    <span class="kw">for</span> (<span class="ty">Command</span> c : commands) {
+      <span class="kw">if</span> (c == <span class="ty">Command</span>::<span class="ty">Quit</span>) app.<a href="../../reference/tui/app/Application/quit/">quit</a>();
+      <span class="kw">if</span> (c == <span class="ty">Command</span>::<span class="ty">Redraw</span>) app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/invalidate/">invalidate</a>();
+    }
+    commands.<a href="../../reference/array/Array/clear/">clear</a>();
+
+    view(model, app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/begin_frame/">begin_frame</a>());
+    app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/end_frame/">end_frame</a>(h);
+  }
+  commands.<a href="../../reference/array/Array/free/">free</a>(h);
+  model.seen.<a href="../../reference/array/RingBuffer/free/">free</a>(h);
+  app.<a href="../../reference/tui/app/Application/close/">close</a>();
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<p><span class="figure"><a href="../../assets/img/guide/tui-input.svg"><img src="../../assets/img/guide/tui-input.svg" alt="A terminal with a box titled &quot;Messages, newest last&quot;. Lines appear one by one as keys are pressed: a, A, é, Up, Ctrl+s, Shift+Tab, Alt+x, F5, then a mouse press and release, a wheel step and an 18-byte paste. A small diamond marks where the mouse clicked." width="613" height="451" loading="lazy"></a><span class="caption"><code>tea-stand</code> while someone types, clicks and pastes. Run it and try your own keys.</span></span></p>
+<p>The program stores the messages themselves, which are at most 24 bytes each, in a <code>RingBuffer</code> and lets <code>view</code> put them into words. Run it when you are not sure what a key sends: the answer is on screen.</p>
+<h2 id="step-2-what-a-key-sends">Step 2: what a key sends</h2>
+<p>Press the keys you want to use on the stand's laptop, and the rules below explain what you see.</p>
+<p>A <code>KeyMsg</code> has three fields: <code>key</code>, <code>mods</code> and <code>codepoint</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You press</th>
+<th><code>key</code></th>
+<th><code>codepoint</code></th>
+<th><code>mods</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code></td>
+<td><code>Key::Char</code></td>
+<td><code>'a'</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>Shift+<code>a</code></td>
+<td><code>Key::Char</code></td>
+<td><code>'A'</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>é</code>, <code>世</code></td>
+<td><code>Key::Char</code></td>
+<td>the character's code point</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Ctrl+<code>s</code></td>
+<td><code>Key::Char</code></td>
+<td><code>'s'</code></td>
+<td><code>mod::Ctrl</code></td>
+</tr>
+<tr>
+<td>Alt+<code>x</code></td>
+<td><code>Key::Char</code></td>
+<td><code>'x'</code></td>
+<td><code>mod::Alt</code></td>
+</tr>
+<tr>
+<td>Enter, Tab, Backspace, Esc</td>
+<td><code>Key::Enter</code>, ...</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Shift+Tab</td>
+<td><code>Key::Tab</code></td>
+<td>0</td>
+<td><code>mod::Shift</code></td>
+</tr>
+<tr>
+<td>Arrows, Home, End, PageUp, PageDown, Insert, Delete, F1 to F12</td>
+<td><code>Key::Up</code>, ...</td>
+<td>0</td>
+<td>what the terminal reports</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three rules explain the table:</p>
+<ul>
+<li><strong>Shift+letter arrives as the shifted character.</strong> Shift+<code>a</code> is <code>'A'</code> with no <code>mod::Shift</code>, because that is all the terminal sends. Compare <code>codepoint</code> with <code>'A'</code>, or with <code>'?'</code>, and do not look for the modifier.</li>
+<li><strong>Ctrl+letter is the lower-case letter with <code>mod::Ctrl</code>.</strong> Ctrl+C is therefore <code>key == Key::Char &amp;&amp; codepoint == 'c' &amp;&amp; (mods &amp; mod::Ctrl)</code>.</li>
+<li><strong><code>codepoint</code> is 0 unless <code>key</code> is <code>Key::Char</code>.</strong> Test <code>key</code> before you compare <code>codepoint</code>.</li>
+</ul>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">bool</span> <span class="fn">wants_to_save</span>(<span class="kw">const</span> <a href="../../reference/tui/msg/KeyMsg/"><span class="ty">KeyMsg</span></a>&amp; k) {
+  <span class="kw">return</span> k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a> &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">s</span><span class="st">&#x27;</span> &amp;&amp; (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.mods">mods</a> &amp; <a href="../../reference/tui/msg/Shift/">mod</a>::<a href="../../reference/tui/msg/Shift/"><span class="ty">Ctrl</span></a>);
+}</code></pre></div>
+<p>Some keys cannot be told apart, and no library can fix that: terminals send the same byte for Ctrl+I and Tab, for Ctrl+M and Enter, and for Ctrl+H and Backspace. Do not bind those three Ctrl combinations.</p>
+<p><span class="figure"><a href="../../assets/img/guide/tui-bytes.svg"><img src="../../assets/img/guide/tui-bytes.svg" alt="Rows of bytes on the left and the message each row becomes on the right: byte 61 becomes the character a, byte 13 becomes Ctrl+s, the three bytes 1b 5b 41 become the Up key, a longer sequence becomes a mouse press, and a single byte 1b becomes Esc after a wait." width="960" height="500" loading="lazy"></a><span class="caption">What the terminal really sends, and what <code>Input</code> makes of it.</span></span></p>
+<p>Esc takes effect only after a wait, as the last row of the figure shows. The byte for Esc also starts every arrow and function key, so a lone Esc byte is held for <code>Input::esc_timeout_ns</code>, 50 milliseconds by default, in case more follow. You will not notice it when you press Esc; you would notice an arrow key that sometimes quit the program.</p>
+<h2 id="step-3-clicks-from-minas-end">Step 3: clicks from Mina's end</h2>
+<p>Mina cannot reach the keyboard from her end, but she can reach the mouse. The program marks the cell where she last clicked.</p>
+<p>Mouse messages arrive only if you ask for them: <code>app.open({.mouse = true}, h)</code>. A <code>MouseMsg</code> has a <code>kind</code> (<code>Press</code>, <code>Release</code>, <code>Motion</code>, <code>WheelUp</code>, <code>WheelDown</code>), a <code>button</code>, <code>mods</code>, and the cell <code>x</code>, <code>y</code> under the pointer, counted from 0 like everything else. <code>Motion</code> is reported while a button is held, so a drag is a <code>Press</code>, some <code>Motion</code> and a <code>Release</code>.</p>
+<p>To find out what was clicked, ask the layout, as <a href="../../tui/layout/">the layout chapter</a> did:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">struct</span> <span class="ty">Panes</span> {
+  <a href="../../reference/tui/base/Rect/"><span class="ty">Rect</span></a> list;
+  <a href="../../reference/tui/base/Rect/"><span class="ty">Rect</span></a> detail;
+};
+
+<span class="ty">void</span> <span class="fn">on_mouse</span>(<span class="kw">const</span> <a href="../../reference/tui/msg/MouseMsg/"><span class="ty">MouseMsg</span></a>&amp; mm, <span class="kw">const</span> <span class="ty">Panes</span>&amp; panes, <a href="../../reference/base/u8/"><span class="ty">u32</span></a> offset, <a href="../../reference/base/u8/"><span class="ty">u32</span></a>&amp; selected) {
+  <span class="kw">if</span> (mm.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.kind">kind</a> != <a href="../../reference/tui/msg/MouseKind/"><span class="ty">MouseKind</span></a>::<a href="../../reference/tui/msg/MouseKind/#MouseKind.Press"><span class="ty">Press</span></a> || mm.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.button">button</a> != <a href="../../reference/tui/msg/MouseButton/"><span class="ty">MouseButton</span></a>::<a href="../../reference/tui/msg/MouseButton/#MouseButton.Left"><span class="ty">Left</span></a>) <span class="kw">return</span>;
+  <span class="kw">if</span> (panes.list.<a href="../../reference/tui/base/Rect/contains/">contains</a>(mm.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.x">x</a>, mm.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.y">y</a>)) selected = offset + (mm.<a href="../../reference/tui/msg/MouseMsg/#MouseMsg.y">y</a> - panes.list.<a href="../../reference/tui/base/Rect/#Rect.y">y</a>);
+}</code></pre></div>
+<p>Turning the mouse on has a cost for the user: the terminal stops handling the mouse itself, so selecting text to copy it no longer works the usual way. The <a href="https://github.com/oat-im/oat/blob/v0.2.4/examples/tui_dashboard/main.cpp">dashboard example</a> has a <code>--no-mouse</code> flag for that reason. A program that can be used with keys alone should work without the mouse.</p>
+<h2 id="step-4-a-pasted-order">Step 4: a pasted order</h2>
+<p>You paste the office's order into the program, and the status row counts the bytes that arrive.</p>
+<p>When the user pastes, the text does not arrive as key messages. It arrives as <code>Paste</code> messages, so a pasted <code>q</code> does not quit your program and a pasted newline does not press Enter.</p>
+<p>A paste comes in chunks. Each <code>PasteMsg</code> has <code>str()</code> for its bytes, and the final one has <code>last</code> set. The bytes belong to the input buffer and are gone after the next <code>app.wait()</code>, so copy what you want to keep:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">struct</span> <span class="ty">Note</span> {
+  <a href="../../reference/str/StrBuf/"><span class="ty">StrBuf</span></a> text;
+  <span class="ty">bool</span> complete = <span class="kw">false</span>;
+};
+
+<span class="ty">void</span> <span class="fn">on_paste</span>(<span class="ty">Note</span>&amp; n, <span class="kw">const</span> <a href="../../reference/tui/msg/PasteMsg/"><span class="ty">PasteMsg</span></a>&amp; p, <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a>&amp; a) {
+  n.text.<a href="../../reference/str/StrBuf/append/">append</a>(p.<a href="../../reference/tui/msg/PasteMsg/str/">str</a>(), a); <span class="co">// a copy: p&#x27;s bytes are gone after this turn
+</span>  <span class="kw">if</span> (p.<a href="../../reference/tui/msg/PasteMsg/#PasteMsg.last">last</a>) n.complete = <span class="kw">true</span>;
+}</code></pre></div>
+<p>A paste longer than <code>Input::paste_cap</code>, 64 KB by default, is cut there and its last chunk has <code>truncated</code> set.</p>
+<h2 id="step-5-let-the-loop-do-the-work">Step 5: let the loop do the work</h2>
+<p>Some events come from the loop rather than from a person, and some things <code>update</code> wants cannot be done by changing the model.</p>
+<h3 id="messages-of-your-own">Messages of your own</h3>
+<p><code>Msg::make_user(id, payload)</code> makes a message with a number and 64 bits of your choosing. The loop of <code>tea-stand</code> uses one to tell <code>update</code> that the terminal has finished saying what it can draw. The model therefore still changes only in <code>update</code>, even for events that the loop detects.</p>
+<p><code>app.wait()</code> wakes for input, a resize, a tick or a signal, and not for anything another thread does. If another thread finishes a download, the loop does not see it until one of those happens. Give such a program a tick and have the loop look for finished work on each trip.</p>
+<h3 id="commands-side-effects-requested-by-update">Commands: side effects requested by <code>update</code></h3>
+<p><code>update</code> in this chapter takes a list of commands and an allocator as well as the model and the message:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">void</span> <span class="fn">update</span>(<span class="ty">Model</span>&amp; m, <span class="kw">const</span> <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&amp; msg, <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<span class="ty">Command</span>&gt;&amp; commands, <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a>&amp; a);</code></pre></div>
+<p><code>update</code> must not quit the application, redraw the screen or write a file. It has no <code>Application</code> to call, so it only changes a struct and can be tested by comparing structs. When it wants something done, it says so by pushing a <code>Command</code>, and the loop does it after all the messages are handled:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>In <code>update</code></th>
+<th>In the loop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>commands.push(Command::Quit, a);</code></td>
+<td><code>app.quit();</code></td>
+</tr>
+<tr>
+<td><code>commands.push(Command::Redraw, a);</code></td>
+<td><code>app.term.invalidate();</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>invalidate</code> makes the next frame a full repaint. Bind it to Ctrl+L, as terminal programs traditionally do, so that a user whose screen was scribbled on by another program can get a clean one.</p>
+<p>In a larger program a command would carry data, such as a file name to save to. The loop is then the one place where anything outside the model happens.</p>
+<h2 id="what-the-stand-has-now">What the stand has now</h2>
+<p>The laptop shows what every key, click and paste sends, and <code>update</code> asks the loop for what it cannot do itself. After some weeks you have the sales of many Saturdays, and rows of numbers do not show which hours are busy or which drinks sell. <a href="../../tui/charts/">The next chapter</a> draws them.</p>
+<h2 id="when-not-to-bother">When not to bother</h2>
+<p>A program with one side effect does not need a command list. The earlier chapters set <code>model.quit</code> and let the loop look at it, and that is fine. Reach for commands when there are several effects, or when you want <code>update</code> under test.</p>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>switch (msg.kind)</code></td>
+<td>Find out which payload is valid before reading one.</td>
+</tr>
+<tr>
+<td><code>k.key == Key::Char &amp;&amp; k.codepoint == 'q'</code></td>
+<td>A character key.</td>
+</tr>
+<tr>
+<td><code>k.mods &amp; mod::Ctrl</code></td>
+<td>A modifier was held. Shift does not show up on characters.</td>
+</tr>
+<tr>
+<td><code>{.mouse = true}</code>, <code>msg.mouse.x</code>, <code>rect.contains(x, y)</code></td>
+<td>Ask for mouse messages; see where one happened.</td>
+</tr>
+<tr>
+<td><code>msg.paste.str()</code>, <code>msg.paste.last</code></td>
+<td>A chunk of pasted text, to be copied; whether it was the last.</td>
+</tr>
+<tr>
+<td><code>Msg::make_user(id, payload)</code></td>
+<td>A message from your own loop.</td>
+</tr>
+<tr>
+<td><code>commands.push(Command::Quit, a)</code></td>
+<td><code>update</code> asking the loop to do something it must not do itself.</td>
+</tr>
+<tr>
+<td><code>app.term.invalidate()</code></td>
+<td>Repaint everything on the next frame.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../tui/widgets/"><em>Back</em><strong>Widgets</strong></a><a class="step next" href="../../tui/charts/"><em>Next</em><strong>Charts</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.4/docs/guide/5-tui/06-input.md">This page on GitHub, as of v0.2.4</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#clicks-pastes-and-keys-that-misbehave">Clicks, pastes and keys that misbehave</a></li><li class="l2"><a href="#one-struct-for-every-kind-of-message">One struct for every kind of message</a></li><li class="l2"><a href="#step-1-a-program-that-shows-what-arrives">Step 1: a program that shows what arrives</a></li><li class="l3"><a href="#the-source-file">The source file</a></li><li class="l2"><a href="#step-2-what-a-key-sends">Step 2: what a key sends</a></li><li class="l2"><a href="#step-3-clicks-from-minas-end">Step 3: clicks from Mina&#x27;s end</a></li><li class="l2"><a href="#step-4-a-pasted-order">Step 4: a pasted order</a></li><li class="l2"><a href="#step-5-let-the-loop-do-the-work">Step 5: let the loop do the work</a></li><li class="l3"><a href="#messages-of-your-own">Messages of your own</a></li><li class="l3"><a href="#commands-side-effects-requested-by-update">Commands: side effects requested by update</a></li><li class="l2"><a href="#what-the-stand-has-now">What the stand has now</a></li><li class="l2"><a href="#when-not-to-bother">When not to bother</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

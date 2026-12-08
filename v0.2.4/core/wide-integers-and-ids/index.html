@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>128-bit integers and ids · oat</title>
+<meta name="description" content="Do arithmetic that does not fit 64 bits with u128 and i128, and keep, compare, print and parse ids with Uuid.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="128-bit integers and ids · oat">
+<meta property="og:description" content="Do arithmetic that does not fit 64 bits with u128 and i128, and keep, compare, print and parse ids with Uuid.">
+<meta property="og:image" content="https://library.oat.im/v0.2.4/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-amber" data-root="../../" data-page="core/wide-integers-and-ids/" data-version="v0.2.4">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.4</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.4</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/" aria-current="page"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../core/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg>The core library</a><span>chapter 11 of 11</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i></span></p><h1>128-bit integers and ids</h1><p>Do arithmetic that does not fit 64 bits with <code>u128</code> and <code>i128</code>, and keep, compare, print and parse ids with <code>Uuid</code>.</p>
+<p><code>u128</code> and <code>i128</code> are in <a href="https://github.com/oat-im/oat/blob/v0.2.4/include/oat/int128.h"><code>oat/int128.h</code></a> and <code>Uuid</code> is in <a href="https://github.com/oat-im/oat/blob/v0.2.4/include/oat/uuid.h"><code>oat/uuid.h</code></a>. This chapter assumes you have read <a href="../../core/printing/">Printing and formatting</a> and <a href="../../core/sorting-and-searching/">Sorting and searching</a>.</p>
+<h2 id="a-number-wider-than-64-bits">A number wider than 64 bits</h2>
+<p>A <code>u64</code> holds values up to about 1.8 × 10^19. Multiply two large <code>u64</code> values and the result does not fit: the top half is lost. A <code>u128</code> holds the whole product:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/u8/"><span class="ty">u64</span></a> a = <span class="nu">6000000000</span>, b = <span class="nu">7000000000</span>;
+<a href="../../reference/base/u8/"><span class="ty">u64</span></a> lost = a * b;              <span class="co">// wraps: the true product needs 66 bits
+</span><a href="../../reference/int128/u128/">u128</a> kept = <a href="../../reference/int128/u128/">u128</a>(a) * b;       <span class="co">// 42000000000000000000
+</span><a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%u</span><span class="st">\n</span><span class="st">%u</span><span class="st">\n</span><span class="st">&quot;</span>, lost, kept);</code></pre></div>
+<p><code>u128</code> is unsigned and <code>i128</code> is signed. Both have the operators of the built-in integers: <code>+ - * / %</code>, the comparisons, <code>&amp; | ^ ~</code> and the shifts.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>u128 v = 7;</code></td>
+<td>A <code>u128</code> from a 64-bit value.</td>
+</tr>
+<tr>
+<td><code>u128(1) &lt;&lt; 100</code></td>
+<td>A value above 64 bits. There are no 128-bit literals, so build one by shifting or with <code>from_halves</code>.</td>
+</tr>
+<tr>
+<td><code>u128::from_halves(high, low)</code></td>
+<td>A value from its high and low 64 bits.</td>
+</tr>
+<tr>
+<td><code>v.hi</code>, <code>v.lo</code></td>
+<td>Those two halves.</td>
+</tr>
+<tr>
+<td><code>static_cast&lt;u64&gt;(v)</code></td>
+<td>The low 64 bits. The conversion down is explicit, because it can lose the top half.</td>
+</tr>
+<tr>
+<td><code>i128(-5)</code>, <code>x.is_negative()</code></td>
+<td>A signed value, and its sign.</td>
+</tr>
+<tr>
+<td><code>U128_MAX</code>, <code>I128_MAX</code>, <code>I128_MIN</code></td>
+<td>The limits.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>%u</code>, <code>%d</code>, <code>%x</code> and <code>%b</code> print <code>u128</code> and <code>i128</code>, with the widths and flags of any other integer. <code>parse_int&lt;u128&gt;(text)</code> and <code>parse_int&lt;i128&gt;(text)</code> read them back.</p>
+<h2 id="what-128-bit-integers-are-for">What 128-bit integers are for</h2>
+<ul>
+<li><strong>A product of two 64-bit numbers.</strong> Scaling a count by a ratio, <code>count * numerator / denominator</code>, overflows in the multiplication long before the result is large. Do the multiplication in <code>u128</code> and convert the quotient back.</li>
+<li><strong>Fixed-point money and time.</strong> Examples are nanoseconds times a rate, or an amount times an exchange rate with many decimal places.</li>
+<li><strong>A 128-bit value that is one thing.</strong> Examples are a hash, an address or an id. One <code>u128</code> compares and sorts as a number, where two <code>u64</code> fields need a comparison written for them.</li>
+</ul>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><span class="co">// How far through a download, in parts per million, without overflow.
+</span><a href="../../reference/base/u8/"><span class="ty">u64</span></a> done = <span class="nu">14000000000000</span>, total = <span class="nu">16000000000000</span>;
+<a href="../../reference/base/u8/"><span class="ty">u64</span></a> ppm = <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u64</span></a>&gt;(<a href="../../reference/int128/u128/">u128</a>(done) * <span class="nu">1000000</span> / total);   <span class="co">// 875000</span></code></pre></div>
+<p>Adding, subtracting and multiplying wrap around on overflow, for both types. Dividing by zero, dividing <code>I128_MIN</code> by -1, and shifting by 128 or more each stop a debug build with an assert.</p>
+<div class="alert note"><p class="alert-title">Note</p><p><code>u128</code> and <code>i128</code> have the same size, alignment and layout on every compiler, so a struct that holds one can be written to a file by one build and read by another. Where the compiler has a 128-bit integer of its own, the operators use it.</p>
+</div>
+<h2 id="uuid-an-id-that-is-one-number">Uuid: an id that is one number</h2>
+<p>A UUID is a 128-bit id that can be made on any machine without asking a central counter, and is written as 32 hex digits in five groups. oat's <code>Uuid</code> is one <code>u128</code>, named <code>value</code>:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/uuid/Uuid/"><span class="ty">Uuid</span></a> id{<span class="nu">0x0190a5c8</span>, <span class="nu">0x7b1e</span>, <span class="nu">0x7c3a</span>, <span class="nu">0x9d2f</span>, <span class="nu">0x4b6a8c0e1f23</span>};
+<a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s</span><span class="st">\n</span><span class="st">&quot;</span>, id);   <span class="co">// 0190a5c8-7b1e-7c3a-9d2f-4b6a8c0e1f23</span></code></pre></div>
+<p>The constructor takes the five groups as they are written. <code>%s</code> prints the 36 characters.</p>
+<p><span class="figure"><a href="../../assets/img/guide/core-uuid.svg"><img src="../../assets/img/guide/core-uuid.svg" alt="A version 7 Uuid drawn as one 128-bit number. The first 48 bits are the time in milliseconds, then 4 bits that hold the version, 7, then 12 random bits, 2 bits that mark the variant, and 62 random bits. The first 64 bits are value.hi and the rest value.lo. Written out it is 0190a5c8-7b1e-7c3a-9d2f-4b6a8c0e1f23, where the first twelve digits are the time." width="960" height="380" loading="lazy"></a><span class="caption">The time is at the top of the number, so ids sort by when they were made.</span></span></p>
+<p>The digit that starts the third group is the <strong>version</strong>, which says how the id was made. Two are in common use:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Made from</th>
+<th>Sorts by time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>122 random bits.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The time in milliseconds, then 74 random bits.</td>
+<td>Yes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prefer version 7 for the key of a table or the name of a file. New rows land at the end of an index instead of all over it, and a listing sorted by id is in order of creation.</p>
+<h2 id="a-program-with-ids">A program with ids</h2>
+<p>The next program builds three version 7 ids by hand, with times out of order, then sorts them, prints them and reads one back from text.</p>
+<details>
+<summary>The build file for this program</summary>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">core_ids</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">ids</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">ids</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="kw">struct</span> <span class="ty">Order</span> {
+  <a href="../../reference/uuid/Uuid/"><span class="ty">Uuid</span></a> id;
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> what;
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+  <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<span class="ty">Order</span>&gt; orders;
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(orders.<a href="../../reference/array/Array/free/">free</a>(h));
+
+  <span class="co">// Uuid::v7(time in milliseconds, 12 bits, 62 bits). A real program gets
+</span>  <span class="co">// the time and the random bits from os::UuidGen.
+</span>  orders.<a href="../../reference/array/Array/push/">push</a>({<a href="../../reference/uuid/Uuid/v7/"><span class="ty">Uuid</span></a>::<a href="../../reference/uuid/Uuid/v7/">v7</a>(<span class="nu">1700000000300</span>, <span class="nu">0x1a2</span>, <span class="nu">0x0123456789abcdef</span>), <span class="st">&quot;</span><span class="st">taro milk tea</span><span class="st">&quot;</span>}, h);
+  orders.<a href="../../reference/array/Array/push/">push</a>({<a href="../../reference/uuid/Uuid/v7/"><span class="ty">Uuid</span></a>::<a href="../../reference/uuid/Uuid/v7/">v7</a>(<span class="nu">1700000000100</span>, <span class="nu">0xfff</span>, <span class="nu">0x3fffffffffffffff</span>), <span class="st">&quot;</span><span class="st">matcha latte</span><span class="st">&quot;</span>}, h);
+  orders.<a href="../../reference/array/Array/push/">push</a>({<a href="../../reference/uuid/Uuid/v7/"><span class="ty">Uuid</span></a>::<a href="../../reference/uuid/Uuid/v7/">v7</a>(<span class="nu">1700000000200</span>, <span class="nu">0x000</span>, <span class="nu">0x0000000000000001</span>), <span class="st">&quot;</span><span class="st">oat flat white</span><span class="st">&quot;</span>}, h);
+
+  <span class="co">// An id compares as a number, and the time is at the top of the number.
+</span>  <a href="../../reference/algo/sort/">sort</a>(orders.<a href="../../reference/array/Array/span/">span</a>(), [](<span class="kw">const</span> <span class="ty">Order</span>&amp; a, <span class="kw">const</span> <span class="ty">Order</span>&amp; b) { <span class="kw">return</span> a.id &lt; b.id; });
+  <span class="kw">for</span> (<span class="kw">const</span> <span class="ty">Order</span>&amp; o : orders) {
+    <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s  %u ms  %s</span><span class="st">\n</span><span class="st">&quot;</span>, o.id, o.id.<a href="../../reference/uuid/Uuid/unix_ms/">unix_ms</a>() % <span class="nu">1000</span>, o.what);
+  }
+
+  <span class="co">// Text to id. parse_uuid returns an error for text that is not an id.
+</span>  <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<a href="../../reference/uuid/Uuid/"><span class="ty">Uuid</span></a>&gt; found = <a href="../../reference/uuid/parse_uuid/">parse_uuid</a>(<span class="st">&quot;</span><span class="st">018bcfe5-6864-7fff-bfff-ffffffffffff</span><span class="st">&quot;</span>);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">parsed: %s, version %u</span><span class="st">\n</span><span class="st">&quot;</span>, found.has_value(), found ? found-&gt;version() : <span class="nu">0</span>);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">is the matcha latte: %s</span><span class="st">\n</span><span class="st">&quot;</span>, found &amp;&amp; *found == orders[<span class="nu">0</span>].id);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">not an id: %s</span><span class="st">\n</span><span class="st">&quot;</span>, <a href="../../reference/uuid/parse_uuid/">parse_uuid</a>(<span class="st">&quot;</span><span class="st">018bcfe5-6864</span><span class="st">&quot;</span>).has_value());
+
+  <span class="co">// Id to text in an array of your own, for a file name or a protocol.
+</span>  <span class="ty">char</span> text[<a href="../../reference/uuid/UUID_TEXT_SIZE/"><span class="mc">UUID_TEXT_SIZE</span></a>];
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> written = orders[<span class="nu">0</span>].id.<a href="../../reference/uuid/Uuid/text/">text</a>(text);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%u characters, ends in %s</span><span class="st">\n</span><span class="st">&quot;</span>, written.size(), written.substr(<span class="nu">24</span>));
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/ids</span>
+018bcfe5-6864-7fff-bfff-ffffffffffff  100 ms  matcha latte
+018bcfe5-68c8-7000-8000-000000000001  200 ms  oat flat white
+018bcfe5-692c-71a2-8123-456789abcdef  300 ms  taro milk tea
+parsed: true, version 7
+is the matcha latte: true
+not an id: false
+36 characters, ends in ffffffffffff</code></pre></div>
+<p>The matcha latte's random bits are all ones and it still sorts first, because its time is the earliest and the time is compared before anything else.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Uuid::v7(ms, a, b)</code></td>
+<td>Builds a version 7 id from a time and two groups of bits. It sets the version and variant itself.</td>
+</tr>
+<tr>
+<td><code>Uuid::v4(random)</code></td>
+<td>Builds a version 4 id from a <code>u128</code> of random bits.</td>
+</tr>
+<tr>
+<td><code>a &lt; b</code>, <code>a == b</code></td>
+<td>Compare the two <code>value</code> numbers. The order is the same as the order of the bytes and of the text.</td>
+</tr>
+<tr>
+<td><code>id.unix_ms()</code>, <code>id.version()</code></td>
+<td>The time in a version 7 id, and the version digit.</td>
+</tr>
+<tr>
+<td><code>parse_uuid(text)</code></td>
+<td>Reads the 36-character form, in either case of letters. A <code>Result&lt;Uuid&gt;</code>: <code>InvalidArgument</code> for anything else.</td>
+</tr>
+<tr>
+<td><code>id.text(array)</code></td>
+<td>Writes the 36 characters into an array of at least <code>UUID_TEXT_SIZE</code> and returns them as a <code>Str</code>. No zero byte is written.</td>
+</tr>
+<tr>
+<td><code>id.to_bytes(out)</code>, <code>Uuid::from_bytes(in)</code></td>
+<td>The 16 bytes in the order they are stored in files and sent over a network.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>Uuid</code> works as the key of a <code>Map</code> or a <code>Set</code> with nothing more to write: it is 16 bytes with no padding.</p>
+<div class="alert important"><p class="alert-title">Important</p><p>An id is only as hard to guess as its random bits. The ids in the program above were typed in. Real ones come from <code>os::UuidGen</code>, in <a href="../../os/random-and-ids/">Secure random numbers and ids</a>.</p>
+</div>
+<h2 id="when-not-to-use-u128-or-uuid">When not to use <code>u128</code> or <code>Uuid</code></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A value that fits 64 bits</td>
+<td><code>u64</code>. A <code>u128</code> is twice the size, and its division is several times slower.</td>
+</tr>
+<tr>
+<td>An id for something inside one program: an entity, a row of a pool</td>
+<td>A <code>Handle</code> or an index, as in <a href="../../core/pools-and-handles/">Pools and handles</a>. They are 4 or 8 bytes and need no random numbers.</td>
+</tr>
+<tr>
+<td>A number wider than 128 bits</td>
+<td>A big-integer library.</td>
+</tr>
+<tr>
+<td>An id whose time must stay private</td>
+<td>Version 4. A version 7 id tells anyone who sees it when it was made.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>u128(a) * b</code></td>
+<td>The full product of two 64-bit numbers.</td>
+</tr>
+<tr>
+<td><code>u128::from_halves(high, low)</code>, <code>v.hi</code>, <code>v.lo</code></td>
+<td>A 128-bit value from, and as, two 64-bit halves.</td>
+</tr>
+<tr>
+<td><code>print(&quot;%u %x&quot;, v, v)</code></td>
+<td>128-bit integers print as any integer does.</td>
+</tr>
+<tr>
+<td><code>Uuid{0x0190a5c8, 0x7b1e, 0x7c3a, 0x9d2f, 0x4b6a8c0e1f23}</code></td>
+<td>An id written out in code.</td>
+</tr>
+<tr>
+<td><code>print(&quot;%s&quot;, id)</code>, <code>id.text(array)</code></td>
+<td>The 36-character form.</td>
+</tr>
+<tr>
+<td><code>parse_uuid(text)</code></td>
+<td>Text to a <code>Result&lt;Uuid&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>a.id &lt; b.id</code></td>
+<td>Version 7 ids sort by the time they were made.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../core/hashing-and-random/"><em>Back</em><strong>Hashing and random numbers</strong></a><a class="step next" href="../../os/backends/"><em>Next</em><strong>Choosing a backend</strong><small>The operating system</small></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.4/docs/guide/3-core/11-wide-integers-and-ids.md">This page on GitHub, as of v0.2.4</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#a-number-wider-than-64-bits">A number wider than 64 bits</a></li><li class="l2"><a href="#what-128-bit-integers-are-for">What 128-bit integers are for</a></li><li class="l2"><a href="#uuid-an-id-that-is-one-number">Uuid: an id that is one number</a></li><li class="l2"><a href="#a-program-with-ids">A program with ids</a></li><li class="l2"><a href="#when-not-to-use-u128-or-uuid">When not to use u128 or Uuid</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

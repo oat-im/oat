@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arenas and lifetimes · oat</title>
+<meta name="description" content="Allocate things that are finished with at the same time from an arena, then release all of them with one call.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Arenas and lifetimes · oat">
+<meta property="og:description" content="Allocate things that are finished with at the same time from an arena, then release all of them with one call.">
+<meta property="og:image" content="https://library.oat.im/v0.2.4/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-violet" data-root="../../" data-page="thinking/arenas/" data-version="v0.2.4">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.4</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.4</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/" aria-current="page"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../thinking/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg>Thinking in oat</a><span>chapter 2 of 6</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></p><h1>Arenas and lifetimes</h1><p>Allocate things that are finished with at the same time from an arena, then release all of them with one call.</p>
+<p><a href="../../thinking/allocators/">The last chapter</a> ended with a chore: every container gets a <code>free</code>, and a missed one is a leak. An arena removes most of that chore. This chapter shows what an arena is, how to decide what goes in one, and the few things it cannot do.</p>
+<h2 id="an-arena-moves-one-pointer">An arena moves one pointer</h2>
+<p>An <code>Arena</code> gets a large block from another allocator and hands out pieces of it from front to back. Allocating is adding to a number. Nothing is searched and nothing is recorded per piece, so there is nothing to free piece by piece either: <code>reset()</code> moves the number back to zero and every piece is gone.</p>
+<p><span class="figure"><a href="../../assets/img/guide/arena-bump.svg"><img src="../../assets/img/guide/arena-bump.svg" alt="An arena&#x27;s block starts empty. Three allocations each take the next free bytes and move the used pointer forward. A reset moves the pointer back to the start and all three are gone at once." width="960" height="540" loading="lazy"></a><span class="caption">Three allocations and a reset. The pointer is the arena&#x27;s only bookkeeping.</span></span></p>
+<p>You make an arena from a backing allocator, ask it for an <code>Allocator</code>, and pass that wherever an allocator goes:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+<a href="../../reference/memory/Arena/"><span class="ty">Arena</span></a> frame = <a href="../../reference/memory/Arena/create/"><span class="ty">Arena</span></a>::<a href="../../reference/memory/Arena/create/">create</a>(h);      <span class="co">// its blocks come from h
+</span><a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> temp = frame.<a href="../../reference/memory/Arena/allocator/">allocator</a>();  <span class="co">// takes from the arena
+</span>
+<a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; visible;
+visible.<a href="../../reference/array/Array/push/">push</a>(<span class="nu">7</span>, temp);               <span class="co">// the same Array and push
+</span>
+frame.<a href="../../reference/memory/Arena/reset/">reset</a>();     <span class="co">// all of it is gone; the block stays
+</span>frame.<a href="../../reference/memory/Arena/destroy/">destroy</a>();   <span class="co">// the block goes back to h</span></code></pre></div>
+<p><code>visible</code> is never freed, and that is correct. Its memory belongs to the arena, and the arena gives it up as a whole.</p>
+<h2 id="a-frame-loop">A frame loop</h2>
+<p>The classic use is work that repeats: a frame of a game, a request to a server, a line of a file. Each pass makes temporary things, uses them, and wants none of them afterwards. This program is the <code>src/main.cpp</code> of a new project folder, set up like the <code>leak</code> project in <a href="../../thinking/allocators/">Allocators</a>; its build file is folded away under it.</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+  <a href="../../reference/memory/Arena/"><span class="ty">Arena</span></a> frame = <a href="../../reference/memory/Arena/create/"><span class="ty">Arena</span></a>::<a href="../../reference/memory/Arena/create/">create</a>(h);
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(frame.<a href="../../reference/memory/Arena/destroy/">destroy</a>());
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> temp = frame.<a href="../../reference/memory/Arena/allocator/">allocator</a>();
+
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> n = <span class="nu">1</span>; n &lt;= <span class="nu">3</span>; ++n) {
+    <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; visible;   <span class="co">// no free: the arena owns the memory
+</span>    <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; n * <span class="nu">1000</span>; ++i) visible.<a href="../../reference/array/Array/push/">push</a>(i, temp);
+
+    <a href="../../reference/str/StrBuf/"><span class="ty">StrBuf</span></a> label;
+    label.<a href="../../reference/str/StrBuf/appendf/">appendf</a>(temp, <span class="st">&quot;</span><span class="st">frame %u: %u visible</span><span class="st">&quot;</span>, n, visible.<a href="../../reference/array/Array/#Array.len">len</a>);
+
+    <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s | arena holds %u bytes | heap blocks: %u</span><span class="st">\n</span><span class="st">&quot;</span>,
+          label, frame.<a href="../../reference/memory/Arena/#Arena.used">used</a>, <a href="../../reference/memory/heap_stats/">heap_stats</a>().live_count);
+    frame.<a href="../../reference/memory/Arena/reset/">reset</a>();
+  }
+
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">after the loop: arena holds %u bytes</span><span class="st">\n</span><span class="st">&quot;</span>, frame.<a href="../../reference/memory/Arena/#Arena.used">used</a>);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<details>
+<summary>The build file</summary>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">frames</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.4</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">frames</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">frames</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/frames</span>
+frame 1: 1000 visible | arena holds 4118 bytes | heap blocks: 1
+frame 2: 2000 visible | arena holds 8214 bytes | heap blocks: 1
+frame 3: 3000 visible | arena holds 16406 bytes | heap blocks: 1
+after the loop: arena holds 0 bytes</code></pre></div>
+<p>Read the last column, <code>heap blocks</code>. Thousands of pushes and three strings were made, and the heap was asked for one block, once. <code>reset()</code> keeps that block, so from the second frame on the loop makes no calls to <code>malloc</code> at all. There is also no <code>free</code> in the loop to forget.</p>
+<p><span class="figure"><a href="../../assets/img/guide/thinking-frame-loop.svg"><img src="../../assets/img/guide/thinking-frame-loop.svg" alt="A loop of four stages: begin the frame, allocate from the arena while working, use the results, reset. A bar under it shows the arena filling during each frame and dropping to empty at each reset, three times, on the same block." width="960" height="470" loading="lazy"></a><span class="caption">Each frame fills the same block again. The heap is not involved after the first.</span></span></p>
+<h2 id="choosing-an-allocator-by-lifetime">Choosing an allocator by lifetime</h2>
+<p>With the heap you ask &quot;who owns this, and when do they free it&quot; about every object. With arenas you ask one question about a group: &quot;when is all of this finished&quot;. The table lists the common cases.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The memory is needed until</th>
+<th>Use</th>
+<th>Give it back with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The end of this frame, request or loop pass</td>
+<td>A frame arena</td>
+<td><code>reset()</code> once per pass</td>
+</tr>
+<tr>
+<td>This level, document or connection is closed</td>
+<td>An arena made when it opens</td>
+<td><code>destroy()</code> when it closes</td>
+</tr>
+<tr>
+<td>The end of this function or block</td>
+<td>An <code>ArenaScope</code> on an arena you already have</td>
+<td>Nothing: the scope does it</td>
+</tr>
+<tr>
+<td>Some later time nobody can name yet</td>
+<td><code>heap()</code></td>
+<td>A <code>free</code> call per container</td>
+</tr>
+</tbody>
+</table></div>
+<p>A function that returns something it allocated should not choose the allocator itself. It takes an <code>Allocator&amp;</code> and uses it, and the caller, who knows how long the result is needed, passes a heap or an arena. That is why oat's own functions that build a path or read a file take an allocator.</p>
+<h2 id="give-back-part-of-an-arena">Give back part of an arena</h2>
+<p><code>reset()</code> empties the arena. To undo only the recent allocations, take a mark first and return to it. <code>ArenaScope</code> does both ends for you: it takes a mark where it is declared and returns to it when its scope ends.</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code>{
+  <a href="../../reference/memory/ArenaScope/"><span class="ty">ArenaScope</span></a> <span class="fn">scope</span>(frame);      <span class="co">// remembers where the arena is
+</span>  <a href="../../reference/str/StrBuf/"><span class="ty">StrBuf</span></a> path;
+  path.<a href="../../reference/str/StrBuf/appendf/">appendf</a>(temp, <span class="st">&quot;</span><span class="st">saves/slot%u.sav</span><span class="st">&quot;</span>, <span class="nu">3u</span>);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">writing %s</span><span class="st">\n</span><span class="st">&quot;</span>, path);
+}                               <span class="co">// back to there: path is gone
+</span>
+<a href="../../reference/memory/ArenaMark/"><span class="ty">ArenaMark</span></a> before = frame.<a href="../../reference/memory/Arena/mark/">mark</a>();    <span class="co">// the same thing by hand
+</span><a href="../../reference/base/u8/"><span class="ty">u32</span></a>* scratch = frame.<a href="../../reference/memory/Arena/alloc_array/">alloc_array</a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(<span class="nu">1024</span>);
+scratch[<span class="nu">0</span>] = <span class="nu">1</span>;
+frame.<a href="../../reference/memory/Arena/reset_to/">reset_to</a>(before);</code></pre></div>
+<p>Use an <code>ArenaScope</code> or a mark for scratch work inside a function that was handed a longer-lived arena. Once you use threads, <code>os::scratch_arena()</code> gives each thread an arena meant for scratch work; <a href="../../os/threads-and-jobs/">Threads and jobs</a> covers it.</p>
+<h2 id="growth-inside-an-arena">Growth inside an arena</h2>
+<p>When a container outgrows its block, it asks the allocator to resize it. An arena can do that for free in one case: when the block is the last thing it handed out, it moves the pointer further. In every other case it copies the elements to the end of the arena and leaves the old block behind as a hole until the next reset.</p>
+<p>Replace <code>main.cpp</code> with this program, which fills two arrays three ways and prints how much of the arena each way used:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+  <a href="../../reference/memory/Arena/"><span class="ty">Arena</span></a> frame = <a href="../../reference/memory/Arena/create/"><span class="ty">Arena</span></a>::<a href="../../reference/memory/Arena/create/">create</a>(h);
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(frame.<a href="../../reference/memory/Arena/destroy/">destroy</a>());
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> temp = frame.<a href="../../reference/memory/Arena/allocator/">allocator</a>();
+
+  <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; a, b;
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">1000</span>; ++i) a.<a href="../../reference/array/Array/push/">push</a>(i, temp);
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">1000</span>; ++i) b.push(i, temp);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">one after the other: %5u bytes</span><span class="st">\n</span><span class="st">&quot;</span>, frame.<a href="../../reference/memory/Arena/#Arena.used">used</a>);
+
+  frame.<a href="../../reference/memory/Arena/reset/">reset</a>();
+  a = {};
+  b = {};
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">1000</span>; ++i) {
+    a.<a href="../../reference/array/Array/push/">push</a>(i, temp);
+    b.push(i, temp);
+  }
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">taking turns:        %5u bytes</span><span class="st">\n</span><span class="st">&quot;</span>, frame.<a href="../../reference/memory/Arena/#Arena.used">used</a>);
+
+  frame.<a href="../../reference/memory/Arena/reset/">reset</a>();
+  a = {};
+  b = {};
+  a.<a href="../../reference/array/Array/reserve/">reserve</a>(<span class="nu">1000</span>, temp);
+  b.reserve(<span class="nu">1000</span>, temp);
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">1000</span>; ++i) {
+    a.<a href="../../reference/array/Array/push/">push</a>(i, temp);
+    b.push(i, temp);
+  }
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">reserved first:      %5u bytes</span><span class="st">\n</span><span class="st">&quot;</span>, frame.<a href="../../reference/memory/Arena/#Arena.used">used</a>);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/frames</span>
+one after the other:  8192 bytes
+taking turns:        16320 bytes
+reserved first:       8000 bytes</code></pre></div>
+<p>Taking turns costs twice the memory, because each array keeps growing while it is not the last allocation. Nothing is lost for good: the next <code>reset()</code> reclaims the holes. When you know roughly how many elements are coming, <code>reserve</code> first.</p>
+<p>Note the <code>a = {};</code> lines. After <code>reset()</code> the arrays still hold pointers into memory the arena has taken back. Assigning an empty array makes them safe to use again.</p>
+<h2 id="what-an-arena-cannot-do">What an arena cannot do</h2>
+<p><strong>Free one thing in the middle.</strong> Calling <code>free</code> on a container whose allocator is an arena is allowed, and unless that container was the last allocation it does nothing. If objects must come and go one at a time for as long as the program runs, an arena only ever fills up: use the heap, or a <a href="../../core/pools-and-handles/"><code>Pool</code></a>.</p>
+<p><strong>Keep things past a reset.</strong> A pointer, a <code>Str</code> or a container that was allocated from the arena is invalid after <code>reset()</code>, and no compiler will tell you. Copy what has to survive into memory that lives longer, before the reset.</p>
+<div class="alert warning"><p class="alert-title">Watch out</p><p>Reading arena memory after a reset usually appears to work, because the old bytes are still there until something else is allocated over them. A build with AddressSanitizer catches it: oat marks reset arena memory as off limits, so the first stray read stops the program with a report.</p>
+</div>
+<p><strong>Be shared between threads.</strong> An arena has no lock. In a debug build, using one from a thread that did not create it stops the program with <code>Arena used from a thread that does not own it</code>. Give each thread its own arena, or hand one over with <code>adopt_thread()</code>.</p>
+<p><strong>Move.</strong> <code>frame.allocator()</code> records the address of <code>frame</code>. Copying the <code>Arena</code> struct somewhere else, or returning it from a function, leaves that allocator pointing at the old place. Make the arena where it will stay, then ask for its allocator.</p>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Write</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Arena a = Arena::create(h);</code></td>
+<td>An arena whose blocks come from <code>h</code>: 64 KB each, or pass a size as the second argument.</td>
+</tr>
+<tr>
+<td><code>Allocator temp = a.allocator();</code></td>
+<td>An allocator that takes from the arena. Pass it like any other.</td>
+</tr>
+<tr>
+<td><code>a.reset();</code></td>
+<td>Everything allocated from the arena is gone. The blocks are kept for reuse.</td>
+</tr>
+<tr>
+<td><code>ArenaScope scope(a);</code></td>
+<td>Undoes, at the end of the scope, every allocation made after this line.</td>
+</tr>
+<tr>
+<td><code>a.mark()</code>, <code>a.reset_to(m)</code></td>
+<td>The same by hand.</td>
+</tr>
+<tr>
+<td><code>a.destroy();</code></td>
+<td>Gives the blocks back to <code>h</code>. Pair it with <code>create</code> using <code>OAT_DEFER</code>.</td>
+</tr>
+<tr>
+<td>No <code>free</code></td>
+<td>Containers filled from an arena are not freed one by one.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../thinking/allocators/"><em>Back</em><strong>Allocators</strong></a><a class="step next" href="../../thinking/plain-data/"><em>Next</em><strong>Plain-data containers</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.4/docs/guide/2-thinking/02-arenas.md">This page on GitHub, as of v0.2.4</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#an-arena-moves-one-pointer">An arena moves one pointer</a></li><li class="l2"><a href="#a-frame-loop">A frame loop</a></li><li class="l2"><a href="#choosing-an-allocator-by-lifetime">Choosing an allocator by lifetime</a></li><li class="l2"><a href="#give-back-part-of-an-arena">Give back part of an arena</a></li><li class="l2"><a href="#growth-inside-an-arena">Growth inside an arena</a></li><li class="l2"><a href="#what-an-arena-cannot-do">What an arena cannot do</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>
