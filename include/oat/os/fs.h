@@ -2,11 +2,11 @@
 //
 // Error codes. The posix backend maps the real errno. The sdl3 backend can
 // only guess: SDL reports failures as text, so oat picks the code by looking
-// at the path afterwards. There path_info says NotFound for any failure to
-// read the metadata, and a failed open of a file that exists says
+// at the path afterwards. There path_info returns NotFound for any failure to
+// read the metadata, and a failed open of a file that exists returns
 // PermissionDenied even when the real cause is a sharing violation or running
 // out of file handles. Branch on the code for the common cases;
-// os::last_error_text() is the truth.
+// os::last_error_text() has the system's own message.
 //
 // On Windows, paths longer than 260 characters fail unless long paths are
 // enabled for the machine and in the application's manifest.

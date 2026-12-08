@@ -52,8 +52,9 @@ static int parse_args(int argc, char** argv, Options& o) {
 }
 
 // ---------------------------------------------------------------------------
-// The map tiles as placements. The model says which tile is where; the scene
-// remembers what the Terminal was told, and sync_scene tells it the difference.
+// The map tiles as placements. The model holds which tile is where; the scene
+// records the placements already sent to the Terminal, and sync_scene sends
+// only what changed.
 // ---------------------------------------------------------------------------
 
 struct Scene {

@@ -16,14 +16,14 @@ namespace oat::tui::console {
 struct Size {
   u16 cols = 80;
   u16 rows = 24;
-  u16 cell_w = 0; // pixels, 0 if the console does not say
+  u16 cell_w = 0; // pixels, 0 if unknown
   u16 cell_h = 0;
 };
 
 struct Event {
   u32 len = 0;          // bytes of input written to the buffer
   bool resized = false; // the window changed size since the last wait
-  bool quit = false;    // a signal or the console closing asks the program to end
+  bool quit = false;    // a termination signal arrived or the console closed
 };
 
 // Checks that input and output are a terminal, saves its state and switches
@@ -36,12 +36,12 @@ Size size();
 // Waits up to timeout_ns for input, a resize or a quit request, then reads
 // what input is there (at most buf.size() bytes; give it at least 8).
 Event wait(Span<u8> buf, u64 timeout_ns);
-// Writes every byte, retrying short writes. Gives up only if the console is gone.
+// Writes every byte, retrying short writes. Stops early only if the console is gone.
 void write(Span<const u8> bytes);
 u64 now_ns();
 // The environment variable's value in buf, or empty if it is not set or does not fit.
 Str env(const char* name, Span<char> buf);
-// After close: if a signal asked the program to quit, ends it the way that
+// After close: if a termination signal arrived, ends the program the way that
 // signal would have, so the parent sees it. Otherwise returns.
 void exit_by_signal();
 

@@ -98,9 +98,9 @@ A `Sym` is a struct with one `u32` in it. The first time a table sees a string i
 
 **A four-byte name.** A struct that holds a `Sym` is plain data, 4 bytes for the name, and copying it copies no characters. Compare the `Item` in [Choosing a container](01-choosing-a-container.md#two-together): it is 8 bytes, name and count together.
 
-**A good map key.** `Map<Sym, V>` hashes and compares one integer. `Map<Str, V>` hashes every character of the key on every lookup, and stores a view that something else must keep alive. With a `Sym` key that worry is gone: the key is a number, and the table owns the characters. `intern` itself hashes the characters, so call it once, where a name enters the program, and keep the `Sym`.
+**A good map key.** `Map<Sym, V>` hashes and compares one integer. `Map<Str, V>` hashes every character of the key on every lookup, and stores a view that something else must keep alive. A `Sym` key is a number, and the table owns the characters. `intern` itself hashes the characters, so call it once, where a name enters the program, and keep the `Sym`.
 
-**Strings that stay put.** The `Str` that `str(sym)` returns points into the table's arena. It never moves and stays valid until `destroy()`, however many strings are interned after it. Views into a `StrBuf` or an `Array` do not survive growth; these do.
+**Strings that stay put.** The `Str` that `str(sym)` returns points into the table's arena. It never moves and stays valid until `destroy()`, however many strings are interned after it.
 
 **A zero byte at the end.** The table stores a terminator after each string, so the view from `str()` can go to a C function. The program above passes `name.data()` straight to `%s`. That is not safe for a `Str` in general, so say so in a comment when you rely on it.
 
@@ -123,7 +123,7 @@ bool same = potion == cave;          // true: each is the first string of its ta
 
 Nothing catches this. Most programs avoid it by having one table for the whole program and passing it by reference to whatever needs names.
 
-**The number is not the name.** Which `Sym` a string gets depends on the order strings were interned in this run. Never write `sym.id` to a file or send it over a network: write the string, and intern it again when you read it back. For the same reason, sorting by `id` gives the order of first appearance, not the alphabet. To sort names, compare `names.str(a) < names.str(b)`.
+**Do not save `sym.id`.** Which `Sym` a string gets depends on the order strings were interned in this run. Never write `sym.id` to a file or send it over a network: write the string, and intern it again when you read it back. For the same reason, sorting by `id` gives the order of first appearance, not the alphabet. To sort names, compare `names.str(a) < names.str(b)`.
 
 **A table only grows.** There is no call to remove one string. That is what makes the views permanent, and it means a table is for a vocabulary, not for arbitrary text.
 
@@ -132,7 +132,7 @@ Nothing catches this. Most programs avoid it by having one table for the whole p
 
 **One thread interns.** `intern` changes the table and nothing locks it. A mutex is not enough either: the table's strings live in an [arena](../2-thinking/02-arenas.md), which belongs to the thread that created it, so in a debug build interning a new string from any other thread stops with `Arena used from a thread that does not own it`. Intern on the thread that created the table. Reading with `str` and `find` from several threads is fine only while no thread is interning.
 
-**It is a struct like the others.** Copying a `StrTable` gives two structs that own the same memory. Pass it as `StrTable&`.
+**Pass it by reference.** Copying a `StrTable` gives two structs that own the same memory. Pass it as `StrTable&`.
 
 ## Looking up without adding
 

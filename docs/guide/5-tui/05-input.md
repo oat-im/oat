@@ -10,9 +10,9 @@ struct Model;
 enum class Command : u8 { Quit, Redraw };
 -->
 
-## One struct, seven kinds
+## One struct for every kind of message
 
-A `Msg` is a small struct with a `kind` and, depending on the kind, one of seven payloads in the same memory:
+A `Msg` is a small struct with a `kind` and, depending on the kind, one of these payloads in the same memory:
 
 | `msg.kind` | Payload | It arrives when |
 | --- | --- | --- |
@@ -191,7 +191,7 @@ int main() {
 
 ![A terminal with a box titled "Messages, newest last". Lines appear one by one as keys are pressed: a, A, é, Up, Ctrl+s, Shift+Tab, Alt+x, F5, then a mouse press and release, a wheel step and an 18-byte paste. A small diamond marks where the mouse clicked.](../../images/guide/tui-input.svg "`tui-input` while someone types, clicks and pastes. Run it and try your own keys.")
 
-The program stores the messages themselves, which are 24 bytes each, in a `RingBuffer` and lets `view` put them into words. Run it when you are not sure what a key sends: the answer is on screen.
+The program stores the messages themselves, which are at most 24 bytes each, in a `RingBuffer` and lets `view` put them into words. Run it when you are not sure what a key sends: the answer is on screen.
 
 ## Keys
 
@@ -210,7 +210,7 @@ A `KeyMsg` has three fields: `key`, `mods` and `codepoint`.
 
 Three rules explain the table:
 
-- **A shifted character is the character.** Shift+`a` is `'A'` with no `mod::Shift`, because that is all the terminal sends. Compare with `'A'`, or with `'?'`, and do not look for the modifier.
+- **Shift+letter arrives as the shifted character.** Shift+`a` is `'A'` with no `mod::Shift`, because that is all the terminal sends. Compare with `'A'`, or with `'?'`, and do not look for the modifier.
 - **Ctrl+letter is the lower-case letter with `mod::Ctrl`.** So Ctrl+C is `key == Key::Char && codepoint == 'c' && (mods & mod::Ctrl)`.
 - **`codepoint` is 0 unless `key` is `Key::Char`.** Test `key` before you compare `codepoint`.
 
@@ -224,7 +224,7 @@ Some keys cannot be told apart, and no library can fix that: terminals send the 
 
 ![Rows of bytes on the left and the message each row becomes on the right: byte 61 becomes the character a, byte 13 becomes Ctrl+s, the three bytes 1b 5b 41 become the Up key, a longer sequence becomes a mouse press, and a single byte 1b becomes Esc after a wait.](../../images/guide/tui-bytes.svg "What the terminal really sends, and what `Input` makes of it.")
 
-The last row of the figure is why Esc is slow. The byte for Esc also starts every arrow and function key, so a lone Esc byte is held for 50 milliseconds in case more follow. You will not notice it when you press Esc; you would notice an arrow key that sometimes quit the program.
+The last row of the figure is why Esc is slow. The byte for Esc also starts every arrow and function key, so a lone Esc byte is held for `Input::esc_timeout_ns`, 50 milliseconds by default, in case more follow. You will not notice it when you press Esc; you would notice an arrow key that sometimes quit the program.
 
 ## The mouse
 
@@ -248,7 +248,7 @@ Turning the mouse on has a cost for the user: the terminal stops handling the mo
 
 ## Paste
 
-When the user pastes, the text does not arrive as a storm of key messages. It arrives as `Paste` messages, so a pasted `q` does not quit your program and a pasted newline does not press Enter.
+When the user pastes, the text does not arrive as key messages. It arrives as `Paste` messages, so a pasted `q` does not quit your program and a pasted newline does not press Enter.
 
 A paste comes in chunks. Each `PasteMsg` has `str()` for its bytes, and the final one has `last` set. The bytes belong to the input buffer and are gone after the next `app.wait()`, so copy what you want to keep:
 
@@ -264,23 +264,23 @@ void on_paste(Note& n, const PasteMsg& p, Allocator& a) {
 }
 ```
 
-A paste longer than 64 KB is cut there and its last chunk has `truncated` set.
+A paste longer than `Input::paste_cap`, 64 KB by default, is cut there and its last chunk has `truncated` set.
 
 ## Messages of your own
 
-`Msg::make_user(id, payload)` makes a message with a number and 64 bits of your choosing. The loop of `tui-input` uses one to tell `update` that the terminal has finished saying what it can draw. That keeps a rule intact: the model changes in `update` and nowhere else, even when the news comes from the loop.
+`Msg::make_user(id, payload)` makes a message with a number and 64 bits of your choosing. The loop of `tui-input` uses one to tell `update` that the terminal has finished saying what it can draw. So the model still changes only in `update`, even for events the loop detects.
 
-Know one limit. `app.wait()` wakes for input, a resize and a tick, and for nothing else. If another thread finishes a download, the loop does not hear of it until one of those happens. Give such a program a tick and have the loop look for finished work on each trip.
+`app.wait()` wakes for input, a resize, a tick or a signal, and not for anything another thread does. If another thread finishes a download, the loop does not see it until one of those happens. Give such a program a tick and have the loop look for finished work on each trip.
 
-## Commands: side effects without side effects
+## Commands: side effects requested by `update`
 
-`update` in this chapter has two more parameters than before, and they are the point of the program:
+`update` in this chapter has two more parameters than before:
 
 ```cpp decl
 void update(Model& m, const Msg& msg, Array<Command>& commands, Allocator& a);
 ```
 
-`update` must not quit the application, redraw the screen or write a file. It has no `Application` to call, and with good reason: a function that only changes a struct can be tested by comparing structs. So when it wants something done, it says so by pushing a `Command`, and the loop does it after all the messages are handled:
+`update` must not quit the application, redraw the screen or write a file. It has no `Application` to call, so it only changes a struct and can be tested by comparing structs. So when it wants something done, it says so by pushing a `Command`, and the loop does it after all the messages are handled:
 
 | In `update` | In the loop |
 | --- | --- |

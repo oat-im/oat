@@ -2,11 +2,11 @@
 
 Find the error you are looking at, read what caused it in one sentence, and fix it.
 
-This chapter is a catalogue, not a story. Every message in it was produced by doing the wrong thing on purpose, with GCC 14; Clang and Visual Studio word the compiler's own messages differently, but the text that comes from oat is the same everywhere. Long lines are wrapped here, and long paths cut short with `...`. Search the page for a few words of your error, or start from the table below.
+Every message in it was produced by doing the wrong thing on purpose, with GCC; Clang and Visual Studio word the compiler's own messages differently, but the text that comes from oat is the same everywhere. Long lines are wrapped here, and long paths cut short with `...`. Search the page for a few words of your error, or start from the table below.
 
 ## Which stage stopped
 
-![A build has four stages, and each fails in its own voice. CMake configuring prints CMake Error at. The lint prints oat lint with a file and a line. The compiler prints a file, a line, a column and error. The running program prints oat assert failed.](../../images/guide/start-error-stages.svg "The first words of an error say which stage stopped, and so which section of this chapter to read.")
+![A build has four stages, and each prints a different prefix when it fails. CMake configuring prints CMake Error at. The lint prints oat lint with a file and a line. The compiler prints a file, a line, a column and error. The running program prints oat assert failed.](../../images/guide/start-error-stages.svg "The first words of an error say which stage stopped, and so which section of this chapter to read.")
 
 Read the *first* error, not the last. One mistake often produces a screen of follow-on messages, and the lines from `gmake` or `ninja` at the bottom only repeat that something failed.
 
@@ -115,7 +115,7 @@ CMake Error at build/_deps/oat-src/tools/check_oat.cmake:51 (message):
 | --- | --- | --- |
 | `#include <...>` | Sources include nothing: oat's headers are already there. | Delete it. For a system header, add it to `target_precompile_headers`. |
 | `#include "name"` with no extension | It is a standard header in quotes. | The same. |
-| `std::` or `using namespace std` | Project code uses oat's names. | `Str` for `std::string_view`, `Array` for `std::vector`; the whole list is in [the reference](../../reference.md#the-standard-library-as-oat-spells-it). |
+| `std::` or `using namespace std` | Project code uses oat's names. | `Str` for `std::string_view`, `Array` for `std::vector`; the whole list is in [the reference](../../reference.md#standard-types-under-oat-names). |
 | `std::` in a comment | The lint reads comments too. | Reword the comment. |
 | `.value()` or `->value()` | On an error it would end the program. | `if (n)` first, then `*n`. |
 
@@ -130,7 +130,7 @@ include/oat/base.h:166:23: error: no template named 'expected' in
 namespace 'std'
 ```
 
-The compiler or its standard library predates C++23's `std::expected`: this is Clang 18. Use GCC 14, Clang 19, Apple Clang 21 or Visual Studio 2022 17.8, and check which one CMake picked on the first line of its output.
+The compiler or its standard library predates C++23's `std::expected`: this is Clang 18. Use a compiler from [the table of supported versions](01-what-is-oat.md#where-it-runs), and check which one CMake picked on the first line of its output.
 
 ### A C function is not declared
 
@@ -177,7 +177,7 @@ error: static assertion failed: oat containers never run element
 destructors; give the type an explicit destroy()
 ```
 
-A container moves its elements as raw bytes and never calls a destructor, so it refuses a type that has a destructor, a copy constructor of its own, or a member that has one. GCC reports a destructor with both messages. Remove the destructor and release the resource with a function you call; [Plain data that moves](../2-thinking/03-plain-data.md) shows the pattern.
+A container moves its elements as raw bytes and never calls a destructor, so it refuses a type that has a destructor, a copy constructor of its own, or a member that has one. GCC reports a destructor with both messages. Remove the destructor and release the resource with a function you call; [Plain-data containers](../2-thinking/03-plain-data.md) shows the pattern.
 
 ### The key type has padding or a float
 
@@ -198,7 +198,7 @@ error: static assertion failed: raw-byte hash keys must have no padding
 and no floats; specialize oat::KeyTraits for this key type
 ```
 
-A `Map` hashes the bytes of its key. `Tile` has three unused bytes between `layer` and `x`, and their contents are not defined, so two equal tiles could hash differently. Make the fields fill the struct (`u32 layer`), or teach the map how to hash the type: [Maps and sets](../3-core/03-maps-and-sets.md).
+A `Map` hashes the bytes of its key. `Tile` has three unused bytes between `layer` and `x`, and their contents are not defined, so two equal tiles could hash differently. Make the fields fill the struct (`u32 layer`), or specialize `oat::KeyTraits` for the type: [Maps and sets](../3-core/03-maps-and-sets.md).
 
 ### Exceptions and RTTI are off
 
@@ -226,7 +226,7 @@ int main() {
 error: cannot convert 'std::unexpected<oat::Error>' to 'int' in return
 ```
 
-`OAT_TRY` returns the error to the caller, so it only fits in a function that itself returns a `Result`; [Errors are values](../2-thinking/05-errors-are-values.md) explains both. In `main`, test the result with `if`:
+`OAT_TRY` returns the error to the caller, so it only fits in a function that itself returns a `Result`; [Errors and asserts](../2-thinking/05-errors-and-asserts.md) explains both. In `main`, test the result with `if`:
 
 ```cpp
 Result<i64> n = parse_int("42");
@@ -245,7 +245,7 @@ oat::parse_int(Str)', declared with attribute 'nodiscard'
 [-Wunused-result]
 ```
 
-A warning, not an error, unless you build with `-Werror=unused-result`, which is worth doing. The call can fail and nothing looked. Store the result and test it, or write `(void)` in front of the call to say that you mean it.
+This is a warning. Build with `-Werror=unused-result` to make it an error. The call can fail, and its result was not checked. Store the result and test it, or write `(void)` in front of the call to say that you mean it.
 
 ### `len` or `len()`
 
@@ -290,7 +290,7 @@ Frame 7 is the line to fix, and frame 6 says the index was 5. Asserts exist only
 .../oat-src/src/core/memory.cpp:112: oat assert failed: out of memory
 ```
 
-The system refused an allocation. oat treats that as fatal in every build, so no call ever hands you a null pointer to check. Before you suspect the machine, suspect the size: a count that went below zero wraps round to four billion. The same `bt` shows what was asked for.
+The system refused an allocation. oat treats that as fatal in every build, so no call ever hands you a null pointer to check. Check the requested size first: a count that went below zero wraps round to four billion. The same `bt` shows what was asked for.
 
 ## In short
 

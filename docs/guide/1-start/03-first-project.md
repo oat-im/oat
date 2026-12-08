@@ -39,9 +39,9 @@ Line by line:
 
 | Line | What it does |
 | --- | --- |
-| `cmake_minimum_required`, `project` | Every CMake project starts with these two. `3.29` is the oldest CMake oat accepts. |
+| `cmake_minimum_required`, `project` | Every CMake project starts with these two. The version is the oldest CMake oat accepts. |
 | `set(OAT_BUILD_OS OFF)` | oat is several libraries. This turns off the one that needs SDL3, so there is nothing else to install. [The operating system](../4-os/README.md) shows when to turn it back on. |
-| `FetchContent_...` | Downloads oat at the release `v0.2.5` into the build folder and adds it to this build. |
+| `FetchContent_...` | Downloads the oat release named by `GIT_TAG` into the build folder and adds it to this build. |
 | `add_executable` | The program is called `hello` and is made from `src/main.cpp`. |
 | `oat_use(hello LINT src)` | Sets `hello` up to use oat. [The next chapter](04-how-the-build-works.md) takes this line apart. |
 | `target_precompile_headers` | Makes `printf` available to the program. Also explained in the next chapter. |
@@ -72,7 +72,7 @@ int main() {
 }
 ```
 
-There is no `#include` at the top, and that is not a mistake: `oat_use` already put oat's headers in front of every source file of `hello`.
+There is no `#include` at the top: `oat_use` already put oat's headers in front of every source file of `hello`.
 
 ## Build it and run it
 
@@ -135,17 +135,17 @@ If you got that line, oat works on your machine. If you got an error instead, fi
 
 ![The array squares is three fields on the stack that point at eight slots on the heap; five of them hold 1, 4, 9, 16 and 25.](../../images/guide/hello-memory.svg "After the loop: squares is 16 bytes on the stack, and its elements live in a block that h handed out.")
 
-Ten lines, and four of oat's ideas are already in them.
+The program uses four of oat's conventions.
 
-**`Allocator h = heap();`** Nothing in oat gets memory on its own. An `Allocator` is where memory comes from, and `heap()` is the ordinary one, backed by `malloc`. You make it once and pass it along.
+**`Allocator h = heap();`** An `Allocator` hands out memory, and `heap()` is the ordinary one, backed by `malloc`. You make it once and pass it along.
 
 **`squares.push(i * i, h);`** An `Array<u32>` is a growable list of `u32`, oat's name for an unsigned 32-bit number. Because `push` may need more room, it takes the allocator as its last argument. Every oat call that can grow something does, so a glance at a line tells you whether it can allocate.
 
-**`OAT_DEFER(squares.free(h));`** oat's containers have no destructor: nothing is freed behind your back when a variable goes out of scope. You free a container with a call, and `OAT_DEFER` schedules that call for the end of the enclosing `{ }`, however the function leaves it. Writing the `OAT_DEFER` on the line after the declaration is the habit to form.
+**`OAT_DEFER(squares.free(h));`** oat's containers have no destructor: nothing is freed when a variable goes out of scope. You free a container with a call, and `OAT_DEFER` schedules that call for the end of the enclosing `{ }`, however the function leaves it. Writing the `OAT_DEFER` on the line after the declaration is the habit to form.
 
 **`line.appendf(h, "%u ", n);`** A `StrBuf` is a growable string, and `appendf` adds to it with the same `%` formats as `printf`. Here the allocator comes first, because the values to format have to come last. The text is read back with `c_str()`.
 
-[Thinking in oat](../2-thinking/README.md) is a whole guide about why the library is built this way. For now it is enough to have seen it work.
+[Thinking in oat](../2-thinking/README.md) explains why the library is built this way.
 
 ## Three things to try
 
@@ -161,7 +161,7 @@ Change one thing at a time, then run `cmake --build build` and `./build/hello` a
 printf("len %u, cap %u\n", squares.len, squares.cap);
 ```
 
-With five elements you will see `len 5, cap 8`; with nine, `len 9, cap 16`. The array asked `h` for a bigger block when the ninth did not fit.
+With five elements you will see something like `len 5, cap 8`. With nine, `cap` is larger again: the array asked `h` for a bigger block when an element did not fit.
 
 **2. Pass the allocator the wrong way.** Change the `push` line to call `heap()` in place of naming `h`:
 

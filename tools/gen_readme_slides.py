@@ -118,7 +118,7 @@ def slide_containers():
         "Allocator h = heap();",
         "",
         "Array<Enemy> enemies;               // 16 bytes",
-        "enemies.push(Enemy{.hp = 10}, h);   // the allocator goes to calls that grow",
+        "enemies.push(Enemy{.hp = 10}, h);   // calls that can grow take the allocator",
         "",
         "Map<Sym, u32> score;                // flat, open addressing",
         'score.get_or_insert(names.intern("eric"), h) += 100;',
@@ -126,18 +126,18 @@ def slide_containers():
         'Result<Span<u8>> file = os::read_entire_file("levels/1.txt", temp);',
         "if (!file) return err(file.error());",
     ]
-    return heading("Containers whose memory is optimized for speed", "Sixteen-byte arrays, flat maps, arenas, and errors as values.") + panel(64, 240, 1072, 350) + code(96, 290, lines)
+    return heading("Containers that take the allocator when they grow", "16-byte arrays, flat maps, arenas, and Result<T> for errors.") + panel(64, 240, 1072, 350) + code(96, 290, lines)
 
 
 def slide_compile():
     rows = [("oat", 324, True), ("std", 3190, False)]
-    out = heading("Builds in a fraction of the time", "Every container, 20 element types, -O0.")
+    out = heading("Compile time of the containers", "Every container, 20 element types, -O0.")
     out += panel(64, 240, 1072, 350) + bars(104, 330, rows, "ms", width=700, step=110, label_w=120)
     return out
 
 
 def slide_debug():
-    out = heading("Lightning-fast debug builds", "Nanoseconds per element at -O0.")
+    out = heading("Container speed in debug builds", "Nanoseconds per element at -O0.")
     out += panel(64, 240, 1072, 350)
     out += text(104, 300, "push", 20, "tx3", "mono") + bars(104, 340, [("oat", 2.80, True), ("std", 21.47, False), ("EASTL", 13.46, False)], "ns", width=240, step=70, label_w=110)
     out += text(640, 300, "map insert", 20, "tx3", "mono") + bars(640, 340, [("oat", 47.2, True), ("std", 251.7, False), ("EASTL", 188.2, False)], "ns", width=240, step=70, label_w=110)
@@ -145,7 +145,7 @@ def slide_debug():
 
 
 def slide_tui():
-    out = heading("A modern TUI in C++", "Bytes in, bytes out: a diffing renderer, layout, widgets, input, charts, images.")
+    out = heading("A terminal UI library", "A diffing renderer, layout, widgets, input, charts and images, over a byte sink.")
     out += panel(64, 240, 1072, 350, "term")
     # Spectrum analyzer: bars with a ramp and peak marks.
     out += text(92, 276, "╭─ Spectrum ───────────────────────────────╮", 17, "tt", "mono")
@@ -169,7 +169,7 @@ def slide_tui():
 
 
 def slide_math():
-    out = heading("Signal math on every vector width", "A 4,096-point complex FFT, in microseconds.")
+    out = heading("FFT on NEON, SSE2, AVX2 and AVX-512", "A 4,096-point complex FFT, in microseconds.")
     out += panel(64, 240, 1072, 350)
     out += text(104, 296, "Core i9-11900F", 20, "tx3", "mono")
     out += bars(104, 326, [("oat, AVX-512", 4.4, True), ("oat, AVX2", 6.2, True), ("oat, SSE2", 7.4, True), ("FFTW 3 (f64)", 8.0, False)], "\u00b5s", width=250, step=60, label_w=220)
@@ -188,19 +188,19 @@ def slide_use():
         "find_package(oat CONFIG REQUIRED)",
         "target_link_libraries(server PRIVATE oat::core oat::posix oat::tui oat::math)",
     ]
-    out = heading("Drops into a CMake project", "A subdirectory, an installed package, or a vcpkg port. Static libraries, built as unity files.")
+    out = heading("Adding oat to a CMake project", "A subdirectory, an installed package, or a vcpkg port. Static libraries, built as unity files.")
     return out + panel(64, 240, 1072, 350) + code(96, 300, lines, 20, 36)
 
 
 def slide_tests():
     items = [
         ("Sanitizers", "ASan and UBSan over every test executable, TSan over the threaded ones"),
-        ("Fuzzing", "seven libFuzzer harnesses that check properties, not only crashes"),
+        ("Fuzzing", "libFuzzer harnesses that check properties as well as crashes"),
         ("Backends", "one set of OS tests, linked against sdl3 and against posix"),
         ("Rules", "every static assert has a file that must fail to compile"),
         ("Compilers", "GCC 14, Clang 19, Apple Clang and MSVC, warnings as errors"),
     ]
-    out = heading("Tested and fuzzed", "Sanitizers, seven fuzz harnesses and four compilers, on every change.")
+    out = heading("Testing in CI", "Sanitizers, fuzzing and warnings-as-errors builds, on each pull request.")
     out += panel(64, 240, 1072, 350)
     for i, (name, what) in enumerate(items):
         y = 300 + i * 58

@@ -2,13 +2,13 @@
 
 Turn arrays of numbers into bar charts, line charts, histograms, heatmaps and more, and pick the right chart for the data you have.
 
-A chart is a widget that takes numbers: a struct of data in, a `draw_` call, cells out. There are eight, they share a few conventions, and one program shows them all. The chapter assumes [Widgets](04-widgets.md).
+Charts are widgets for numbers, called the same way: fill in a struct, call `draw_`. They share a few conventions, and one program shows them all. The chapter assumes [Widgets](04-widgets.md).
 
 <!-- prelude
 using namespace oat::tui;
 -->
 
-## What every chart agrees on
+## Conventions shared by all charts
 
 ```cpp
 Buffer frame = Buffer::create(40, 12, h);
@@ -17,7 +17,7 @@ draw_bar_chart(frame, frame.area(), BarChartData{.values = cups});
 ```
 
 - **Values are `f32`, in a `Span`.** The chart looks at your array and copies nothing, so any array, `Array<f32>` or part of one will do.
-- **A NaN is a gap.** A value that is "not a number" is left out: a line breaks there, a bar is missing. Use `NAN` from `<math.h>` for a measurement you do not have, instead of a 0 that would look like a real one.
+- **NaN values are not drawn.** A value that is "not a number" is left out: a line breaks there, a bar is missing. Use `NAN` from `<math.h>` for a measurement you do not have, instead of a 0 that would look like a real one.
 - **A `Range` is the two ends of an axis.** `Range{0, 100}` fixes it. Leave it at its default, where both ends are equal, and the chart takes the range from the data.
 - **A ramp is a list of colours.** Charts that colour by value take a `Span<const Color>` and spread it evenly from the lowest value to the highest, blending between RGB neighbours. Leave it empty for the chart's own.
 - **Nothing is allocated and nothing is kept**, as with every widget.
@@ -204,7 +204,7 @@ int main() {
 
 **`draw_bar_chart`** is for a handful of amounts with names. `labels` go under the bars, `colors` repeats if it is shorter than `values`, and `numbers` (on by default) writes each value at the foot of its bar. `horizontal = true` turns the chart on its side, with labels on the left, which suits long names. Bars that do not fit in the width are left out, so check the arithmetic: seven bars of width 4 with a gap of 1 need 34 columns.
 
-**`draw_chart`** plots one or more `Series` against shared axes. A series is its `y` values, a `name` for the legend, a `color`, and how to plot it: `Plot::Line`, `Plot::Dots` or `Plot::Area`. Without `x` values the points are spread evenly over the width; give `x` as well and you have a scatter plot. In the screenshot the orange line breaks once: that is the pair of NaN values the program stores at 30 and 31.
+**`draw_chart`** plots one or more `Series` against shared axes. A series is its `y` values, a `name` for the legend, a `color`, and how to plot it: `Plot::Line`, `Plot::Dots` or `Plot::Area`. Without `x` values the points are spread evenly over the width; give `x` as well and you have a scatter plot. In the screenshot the `waiting` line breaks once: that is the pair of NaN values the program stores at 30 and 31.
 
 `draw_chart` returns the rectangle inside the axes, so that you can draw on top of it. The program adds a horizontal line at "8 people waiting" with `plot_line`, which joins two points given in dots, not cells: a plot area of `w` by `h` cells is `2 * w` dots wide and `4 * h` dots high, with (0, 0) at the top left. `plot_dot` sets a single dot.
 
@@ -222,7 +222,7 @@ int main() {
 
 **`draw_heatmap`** shows a grid of values as colour. `values` is row after row, top row first, and `columns` says how long a row is. The grid is stretched over the rectangle, and each cell shows two values, one above the other, by drawing a half block with a different foreground and background. A grid with one row per moment in time is a spectrogram.
 
-**`draw_eye`** is the specialist: it cuts a signal that carries bits into stretches of a few bit periods and draws them on top of each other. Where the traces leave a clear hole, the "eye", the bits can be told apart. `period` is the number of samples per bit.
+**`draw_eye`** cuts a signal that carries bits into stretches of `symbols` bit periods, 2 unless you say otherwise, and draws them on top of each other. Where the traces leave a clear hole, the "eye", the bits can be told apart. `period` is the number of samples per bit.
 
 ## Choosing a chart
 
@@ -255,7 +255,7 @@ error: could not convert 'hours' from 'const oat::f64 [3]' {aka 'const double [3
 to 'oat::Span<const float>' {aka 'std::span<const float, 18446744073709551615>'}
 ```
 
-That is GCC 14's wording. Declare the array as `f32`, or keep the data as `f32` from the start.
+That is GCC's wording. Declare the array as `f32`, or keep the data as `f32` from the start.
 
 The quieter mistakes:
 
@@ -265,7 +265,7 @@ The quieter mistakes:
 
 ## When not to use a chart
 
-When the reader needs the number, show the number: a table of seven values is clearer than seven bars if exact figures matter. Charts are for shape: a trend, an outlier, a comparison at a glance.
+When exact figures matter, a table of seven values is clearer than seven bars. Use a chart to show trends, outliers and comparisons.
 
 ## In short
 

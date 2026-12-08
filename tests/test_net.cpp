@@ -213,7 +213,7 @@ TEST(net_udp_loopback) {
   CHECK(reply && reply->size == 6 && reply->port == UDP_PORT_B && std::memcmp(buf, "world!", 6) == 0);
   if (reply) reply->from.release();
 
-  // A packet larger than the buffer is cut, and says so.
+  // A packet larger than the buffer is cut, and the result is marked truncated.
   CHECK(a->send(addr, UDP_PORT_B, as_bytes("0123456789")).has_value());
   u8 tiny[4];
   Result<net::Datagram> cut = poll([&] { return b->receive(tiny); });

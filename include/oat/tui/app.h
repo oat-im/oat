@@ -36,7 +36,7 @@ struct Application {
   Allocator* allocator = nullptr; // term's
   u16 cols = 0;
   u16 rows = 0;
-  // Set once the terminal has said what it can draw; term.caps is final from
+  // Set once capability detection has finished; term.caps is final from
   // then on. Until then frames are drawn as text with half-block images.
   bool ready = false;
   bool quitting = false;
@@ -49,19 +49,19 @@ struct Application {
   bool flushed = true;
   u8 bytes[4096];
 
-  // Takes the terminal: raw mode, the alternate screen, and with them the
-  // promise to put it back, which close, a failed assert, exit() and a
-  // signal all keep. False, with the reason on stderr, if input and output
-  // are not a terminal. One Application is open at a time.
+  // Switches the terminal to raw mode and the alternate screen; close, a
+  // failed assert, exit() and a signal all restore it. False, with the reason
+  // on stderr, if input and output are not a terminal. One Application is
+  // open at a time.
   [[nodiscard]] bool open(const AppOptions& opts, Allocator& a);
   // Sleeps until there are messages or a frame is due. False once quit was
-  // called, a signal asked the program to end or the terminal went away.
+  // called, a termination signal arrived or the terminal went away.
   [[nodiscard]] bool wait();
   // The next message since the last wait: keys, mouse, paste chunks, a
   // Resize after the window changed (term is resized already), a Tick.
   bool next(Msg& out);
   void quit() { quitting = true; }
-  // Gives the terminal back and frees term. If a signal ended the loop, the
+  // Restores the terminal and frees term. If a signal ended the loop, the
   // process then ends the way that signal would have, so do what must be
   // done on the way out before calling this.
   void close();

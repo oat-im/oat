@@ -36,7 +36,7 @@ def backends():
         option = "set(OAT_BUILD_OS ON)" if i == 0 else "set(OAT_BUILD_POSIX ON)"
         chip = f.chip(0, 0, option, colour, 16)
         out += f.chip(500 if i == 0 else 460 - chip.w, 270, option, colour, 16)
-        out += caption(f, 476, i + 1, ["A game turns on the sdl3 backend, and SDL3 does the work.",
+        out += caption(f, 476, i + 1, ["A game turns on the sdl3 backend, which calls SDL3.",
                                        "A server turns on posix instead. The call above does not change."][i])
         frames.append(out)
     f.add(f.steps(frames, 4.0, rest=1))
@@ -83,9 +83,9 @@ def atomic_write():
     sentences = ["Before: the name slot1.sav leads to the old save.",
                  "The new contents go into a second file. The save is not touched.",
                  "That file is forced onto the disk. This is the slow step.",
-                 "One rename moves the name across. The old contents are let go."]
+                 "One rename moves the name across. The old contents are freed."]
     f.add(f.steps([s + caption(f, 404, i + 1, sentences[i]) for i, s in enumerate(steps)], 3.4))
-    f.add(f.note(690, 150, 230, ["Before the rename,", "slot1.sav is level 3.", "After it, level 4.", "Never half of either."],
+    f.add(f.note(690, 150, 230, ["Before the rename,", "slot1.sav is level 3.", "After it, level 4."],
                  "sky", title="If the power fails"))
     return f
 
@@ -130,7 +130,7 @@ def jobs():
 def hot_reload():
     f = Figure("os-hot-reload", 960, 560, "Hot reload: the host loads a private copy of the library, so the linker "
                "can write the next build; when the build settles the host loads a new copy and unloads the old one")
-    f.add(f.text(40, 54, "Swap the code, keep the state", 26, weight=700),
+    f.add(f.text(40, 54, "Hot reload of a game library", 26, weight=700),
           f.text(40, 112, "the host: os-reload, still running", 16, "tx2"),
           f.text(500, 112, "the build folder", 16, "tx2"))
     host = f.box(40, 128, 380, 300)
@@ -185,13 +185,13 @@ def hot_reload():
 def event_loop():
     f = Figure("os-event-loop", 960, 530, "A poll loop: wait() sleeps until a watched descriptor is ready, the program "
                "reads and writes what it can, adjusts its interest, and waits again")
-    f.add(f.text(40, 54, "One thread, one loop", 26, weight=700),
+    f.add(f.text(40, 54, "A poll loop on one thread", 26, weight=700),
           f.text(920, 52, "posix::Poller", 16, "tx2", "mono", anchor="end"))
     lines = ["for (;;) {",
              "  ready = poller.wait(events);",
              "  for (each event) {",
              "    if (readable) read, queue the echo;",
-             "    write what is owed;",
+             "    write what is queued;",
              "    set the interest;",
              "  }",
              "}"]
@@ -209,7 +209,7 @@ def event_loop():
         (4, [("Read", "", None), ("Read", "", None), ("ReadWrite", "writing", "hi")], 3,
          "The next wait() says client 2 is writable. The last 2 bytes go."),
         (1, [("Read", "", None), ("Read", "", None), ("Read", "", None)], None,
-         "Nothing is owed, so interest goes back to Read, and wait() sleeps."),
+         "Nothing is queued, so interest goes back to Read, and wait() sleeps."),
     ]
     names = ["listener", "client 1", "client 2"]
     frames = []
@@ -246,9 +246,9 @@ def net_queue():
         (["", "", "", "", "", ""], "honey", "stream.pending_writes()", False, True,
          "pending_writes() is 0", "Your next call on the stream sends more of the queue as the other side makes room."),
         (["2 KB"] * 6, "berry", "stream.write(snapshot);", True, False,
-         "pending_writes() keeps growing", "A slow reader: nothing leaves, and the queue has no limit. Hold back."),
+         "pending_writes() keeps growing", "A slow reader: nothing leaves, and the queue has no limit. Stop writing."),
         (["", "", "", "", "", "bye"], "matcha", "stream.drain(1000);", False, True,
-         "then stream.close()", "close() throws the queue away. drain() first, so the last write arrives."),
+         "then stream.close()", "close() discards the queue. drain() first, so the last write arrives."),
     ]
     frames = []
     for i, (cells, colour, code, writing, flowing, label, sentence) in enumerate(plan):

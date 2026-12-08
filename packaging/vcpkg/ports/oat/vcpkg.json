@@ -1,7 +1,7 @@
 {
   "name": "oat",
   "version": "0.2.5",
-  "description": "A fast-compiling, game-ready replacement for the parts of the C++ standard library a game uses.",
+  "description": "A C++ library that replaces the parts of the standard library a game uses: containers, memory, strings, files, threads, a terminal UI and signal math.",
   "homepage": "https://github.com/oat-im/oat",
   "license": "BSD-3-Clause",
   "dependencies": [

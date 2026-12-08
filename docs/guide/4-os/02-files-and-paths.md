@@ -146,13 +146,13 @@ $ ./build/os-save clear
 removed saves/ and the 3 files in it
 ```
 
-Every piece of memory the program asks for comes from one arena that `main` destroys on the way out, which is why there is no `free` anywhere in it. File functions return paths, lists and file contents; an arena is the natural home for all three.
+Every piece of memory the program asks for comes from one arena that `main` destroys on the way out, which is why there is no `free` anywhere in it. File functions return paths, lists and file contents, and an arena frees all of them together.
 
 ## Where the file is
 
-`os::exe_dir()` is the folder the program itself is in, ending in `/`. The program builds every path from it, so it finds `saves/` wherever it is started from.
+`os::exe_dir()` is the folder the program itself is in, ending in `/`. Inside a macOS `.app` bundle the `sdl3` backend returns the bundle's `Resources` folder instead. The program builds every path from it, so it finds `saves/` wherever it is started from.
 
-A relative path such as `"saves/slot1.sav"` is looked up in the *working directory*: the folder the terminal was in, or whatever the editor's Run button chose. That is the usual reason a file "is not there" when it plainly is. Start from `exe_dir()` for files that ship with the program. An installed program is often not allowed to write next to itself, so its saves and settings start from `os::user_data_dir("studio", "game", a)`: it creates a per-user folder and returns its path as a `Result<Str>` (`~/.local/share/studio/game/` on Linux, `~/Library/Application Support/studio/game/` on macOS). The program above keeps its saves beside the executable only so that you can see them in the build folder.
+A relative path such as `"saves/slot1.sav"` is looked up in the *working directory*: the folder the terminal was in, or whatever the editor's Run button chose. That is the usual reason a file "is not there" when it plainly is. Start from `exe_dir()` for files that ship with the program. An installed program is often not allowed to write next to itself, so its saves and settings start from `os::user_data_dir("studio", "game", a)`: it creates a per-user folder and returns its path as a `Result<Str>` (`$XDG_DATA_HOME/studio/game/`, by default `~/.local/share/studio/game/`, on Linux, `~/Library/Application Support/studio/game/` on macOS). The program above keeps its saves beside the executable only so that you can see them in the build folder.
 
 Paths are UTF-8 text with `/` between the parts, on Windows too. The path helpers only cut and join strings; none of them touches the disk:
 

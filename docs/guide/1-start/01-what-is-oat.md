@@ -1,19 +1,19 @@
 # What oat is
 
-What the library is for, the six pieces it comes in, what it asks of your code, and where to read next.
+What the library is for, the libraries it comes in, the rules your code must follow, and where to read next.
 
-oat is a C++ library that stands in for the parts of the standard library a game or a small server uses every day: lists, hash tables, strings, files, threads. This chapter has no commands to type. It is the map; [the next chapter](02-tools.md) starts the work.
+oat is a C++ library that stands in for the parts of the standard library a game or a small server uses every day: lists, hash tables, strings, files, threads. This chapter has no commands to type. Installation starts in [the next chapter](02-tools.md).
 
 ## What it is for
 
 A C++ program usually gets its growable arrays, strings and hash tables (containers that find a value by its key) from the standard library, under the name `std`. oat gives you the same kinds of thing, built for a different set of priorities:
 
-- **The build is quick.** A file that uses every oat container for 20 element types compiles in 324 ms, where the same code on `std` takes 3,190 ms ([measurements](../../benchmarks.md)).
-- **Debug builds stay fast.** oat's own code is optimized even when yours is not. Pushing a million numbers onto an array in an unoptimized build takes 2.80 ns each with oat and 21.47 ns with `std`.
-- **You can see where memory comes from.** Every call that can ask for memory takes an `Allocator` as an argument. No container allocates behind your back, and none frees itself.
-- **Failure is a return value.** There are no exceptions, C++'s `throw` and `catch`. A function that can fail returns a `Result`, and the compiler warns when you ignore one.
+- **The build is quick.** A file that uses every oat container for many element types compiles in about a tenth of the time the same code takes on `std` ([measurements](../../benchmarks.md)).
+- **Debug builds stay fast.** oat's own code is optimized even when yours is not. In an unoptimized build, pushing numbers onto an array is several times faster with oat than with `std` ([measurements](../../benchmarks.md)).
+- **You can see where memory comes from.** Every call that can ask for memory takes an `Allocator` as an argument. No container allocates without one, and none frees its memory without a call.
+- **No exceptions.** oat does not use C++'s `throw` and `catch`. A function that can fail returns a `Result`, and the compiler warns when you ignore one.
 
-Here is a fragment in that style, from the middle of a function: `h` is an allocator and `names` a table of strings, both made earlier. Every line of it is explained in the guides that follow; for now, notice the `h` that travels with each call that grows something.
+Here is a fragment in that style, from the middle of a function: `h` is an allocator and `names` a table of strings, both made earlier. Every line of it is explained in the guides that follow. Every call that can grow something takes `h`.
 
 ```cpp decl
 struct Enemy {
@@ -43,17 +43,17 @@ oat suits a project when most of these are true:
 - Your data is, or can be, plain structs: numbers, fixed arrays, indices, and other plain structs.
 - You are willing to free what you allocate with a call, or to group allocations in an [arena](../2-thinking/02-arenas.md) and free them together.
 
-Look elsewhere, or use oat only at the edges, when:
+Look elsewhere, or use oat only in code that does not share containers with other libraries, when:
 
 - The code base is built on exceptions, or on types that manage themselves in constructors and destructors, the functions C++ runs by itself when a value is made and when it goes away (`std::string`, `std::shared_ptr`). Those types cannot be stored in oat's containers.
 - You need a library that other `std`-based libraries can exchange containers with. An `oat::Array` is not a `std::vector`, and nothing converts one to the other for you.
 - Your compiler is older than the ones in [the table below](#where-it-runs).
 
-## Six libraries
+## The libraries
 
-oat is not one library but six small ones. You build and link only what you use: to link a library is to join its compiled code to your program. The first of them needs nothing but a compiler.
+oat comes as the libraries in the table below. You build and link only what you use: to link a library is to join its compiled code to your program. The first of them needs nothing but a compiler.
 
-![The six oat libraries. oat::core is at the bottom and needs nothing. On it stand oat::tui, oat::math and the two OS backends, oat::sdl3 and oat::posix, of which a program links one. oat::net stands on oat::sdl3.](../../images/guide/start-libraries.svg "Everything stands on the core. A program links at most one of the two OS backends.")
+![The oat libraries. oat::core is at the bottom and needs nothing. Above it are oat::tui, oat::math and the two OS backends, oat::sdl3 and oat::posix, of which a program links one. oat::net is above oat::sdl3.](../../images/guide/start-libraries.svg "Every library depends on oat::core. A program links at most one of the two OS backends.")
 
 | Library | CMake name | Needs | What is in it | Guide |
 | --- | --- | --- | --- | --- |
@@ -71,19 +71,19 @@ The two OS libraries are two implementations of one header, `<oat/os.h>`, and ar
 
 ## What oat is not
 
-oat is not a drop-in replacement for `std`. You cannot rename `std::vector` to `oat::Array` and rebuild. It asks three things of your code that `std` does not, and the compiler checks the first:
+oat is not a drop-in replacement for `std`. You cannot rename `std::vector` to `oat::Array` and rebuild. It has three rules that `std` does not, and the compiler checks the first:
 
 1. **Elements are plain data.** A container moves its elements with `memcpy`, a raw copy of their bytes, and never runs a destructor on them. A struct of numbers qualifies. A type that owns memory and frees it in its destructor does not, and will not compile as an element.
 2. **You free containers yourself.** An `Array` that goes out of scope frees nothing. You call `free` on it, usually through `OAT_DEFER`, or you allocate from an arena and reset the arena.
-3. **No pointer survives growth.** When a container grows, its elements may move to a new block of memory. A pointer or reference you took before that is now wrong. You keep an index or a `Handle` instead.
+3. **Growing a container can move its elements.** When a container grows, its elements may move to a new block of memory. A pointer or reference you took before that is now wrong. You keep an index or a `Handle` instead.
 
 On top of those, a program that links oat is compiled without exceptions and without run-time type information, so `throw`, `try` and `dynamic_cast` are not available in your own code either.
 
-All of it is different from `std`, and [Thinking in oat](../2-thinking/README.md) spends a chapter on each. The complete list, each rule with the check that enforces it, is in [PRECONDITIONS.md](../../../PRECONDITIONS.md).
+[Thinking in oat](../2-thinking/README.md) spends a chapter on each. The complete list, each rule with the check that enforces it, is in [PRECONDITIONS.md](../../../PRECONDITIONS.md).
 
 ## Where it runs
 
-oat is written in C++23 and tested on three platforms.
+oat is written in C++23 and runs on these platforms and compilers.
 
 | Platform | Compiler | Oldest version |
 | --- | --- | --- |
@@ -92,18 +92,18 @@ oat is written in C++23 and tested on three platforms.
 | macOS | Apple Clang | 21 |
 | Windows | Visual Studio 2022 (MSVC) | 17.8 |
 
-CMake, the build tool that [the next chapter](02-tools.md) installs, has to be 3.29 or newer. The `posix` backend does not exist on Windows; everything else is the same on all three. [Tests and status](../../testing.md) lists what is run where.
+[The next chapter](02-tools.md) gives the oldest CMake that works, and installs it. The `posix` backend does not exist on Windows; everything else is the same on all three. [Tests and status](../../testing.md) lists what is run where.
 
-## Twenty names
+## Names to know
 
-Twenty of oat's names carry most programs. You do not need to learn them now. This table is here so that you can come back to it.
+The names most programs use, for reference. You do not need to learn them now.
 
 | Name | What it is | Taught in |
 | --- | --- | --- |
-| `Allocator` | Where memory comes from, passed to every call that can grow | [Memory is an argument](../2-thinking/01-memory-is-an-argument.md) |
-| `heap()` | The ordinary allocator, backed by `malloc` | [Memory is an argument](../2-thinking/01-memory-is-an-argument.md) |
+| `Allocator` | Where memory comes from, passed to every call that can grow | [Allocators](../2-thinking/01-allocators.md) |
+| `heap()` | The ordinary allocator, backed by `malloc` | [Allocators](../2-thinking/01-allocators.md) |
 | `Arena` | An allocator that frees everything it handed out at once | [Arenas and lifetimes](../2-thinking/02-arenas.md) |
-| `OAT_DEFER` | Runs a statement when the enclosing `{ }` ends | [Memory is an argument](../2-thinking/01-memory-is-an-argument.md) |
+| `OAT_DEFER` | Runs a statement when the enclosing `{ }` ends | [Allocators](../2-thinking/01-allocators.md) |
 | `Array<T>` | A growable list | [Arrays, rings and bit sets](../3-core/02-arrays.md) |
 | `Map<K, V>` | A hash table | [Maps and sets](../3-core/03-maps-and-sets.md) |
 | `Span<T>` | A pointer and a length: a view of elements someone else owns | [The standard library, as oat spells it](../2-thinking/06-oat-names.md) |
@@ -113,11 +113,11 @@ Twenty of oat's names carry most programs. You do not need to learn them now. Th
 | `StrTable` | The table that turns strings into `Sym`s and back | [Interned strings](../3-core/05-interning.md) |
 | `Pool<T>` | Storage whose elements never move | [Pools, handles and lists](../3-core/06-pools-and-lists.md) |
 | `Handle<T>` | A reference into a `Pool` that knows when its element is gone | [Pools, handles and lists](../3-core/06-pools-and-lists.md) |
-| `Result<T>` | A `T`, or the reason there is none | [Errors are values](../2-thinking/05-errors-are-values.md) |
-| `err(...)` | Returns an error from a function that returns a `Result` | [Errors are values](../2-thinking/05-errors-are-values.md) |
-| `OAT_TRY` | Unwraps a `Result`, or returns its error to the caller | [Errors are values](../2-thinking/05-errors-are-values.md) |
-| `Option<T>` | A `T`, or nothing | [Errors are values](../2-thinking/05-errors-are-values.md) |
-| `OAT_ASSERT` | Stops a debug build when something that must be true is not | [Errors are values](../2-thinking/05-errors-are-values.md) |
+| `Result<T>` | A `T`, or the reason there is none | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
+| `err(...)` | Returns an error from a function that returns a `Result` | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
+| `OAT_TRY` | Unwraps a `Result`, or returns its error to the caller | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
+| `Option<T>` | A `T`, or nothing | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
+| `OAT_ASSERT` | Stops a debug build when something that must be true is not | [Errors and asserts](../2-thinking/05-errors-and-asserts.md) |
 | `os::read_entire_file` | A whole file as bytes, in one call | [Files, paths and time](../4-os/02-files-and-paths.md) |
 | `tui::Application` | A terminal program's window: input in, frames out | [Your first terminal app](../5-tui/01-first-app.md) |
 
@@ -139,10 +139,10 @@ Read this guide to the end first: it is short, and it leaves you with a project 
 | | |
 | --- | --- |
 | What it is | Containers, memory, strings, files, threads, a terminal UI and signal math for C++23 |
-| What it buys | Quick builds, fast debug builds, visible allocation, errors as values |
-| What it costs | Plain-data elements, freeing by hand or by arena, no pointers across growth, no exceptions |
+| Benefits | Quick builds, fast debug builds, visible allocation, errors as values |
+| Requirements | Plain-data elements, freeing by hand or by arena, no pointers across growth, no exceptions |
 | The pieces | `oat::core`, one of `oat::sdl3` or `oat::posix`, and `oat::tui`, `oat::math`, `oat::net` as needed |
-| The floor | CMake 3.29; GCC 14, Clang 19, Apple Clang 21 or Visual Studio 2022 17.8 |
+| The floor | The compilers in [Where it runs](#where-it-runs), and the CMake in [Install the tools](02-tools.md) |
 
 ---
 

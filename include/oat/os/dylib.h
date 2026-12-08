@@ -7,7 +7,7 @@ namespace oat::os {
 
 struct LibraryHandle; // defined by the backend
 
-// Hot reload, the whole recipe:
+// Hot reload:
 //
 //   os::FileChange changed;                 // see os/fs.h
 //   os::Library game = *os::Library::load_copy(path);

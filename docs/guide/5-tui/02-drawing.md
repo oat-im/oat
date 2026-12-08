@@ -152,7 +152,7 @@ to 'oat::u16' {aka 'short unsigned int'} [-Wnarrowing]
     6 |     frame.fill(Rect{2 + i * 3, 4, 3, 1}, " ", on);
 ```
 
-That is GCC 14; Clang makes it an error. Either keep a `u16` variable and step it, as the program does with `x += 3`, or write `static_cast<u16>(2 + i * 3)`.
+That is GCC's warning; Clang makes it an error. Either keep a `u16` variable and step it, as the program does with `x += 3`, or write `static_cast<u16>(2 + i * 3)`.
 
 ## Styles and colours
 
@@ -174,11 +174,11 @@ Style loud{.fg = taro, .bg = red, .attrs = attr::Bold | attr::Underline};
 
 The attributes are `attr::Bold`, `Dim`, `Italic`, `Underline`, `Reverse` and `Strike`. They are bits, so `attr::Bold | attr::Italic` is both. `Reverse` swaps foreground and background; a reversed space is how the charts draw solid blocks.
 
-## Text is wider than it looks
+## Wide and zero-width characters
 
-One character is not always one cell. Chinese, Japanese and Korean characters and most emoji take two columns, and an accent that combines with the letter before it takes none. `put` knows: it writes one *cluster*, a character with everything attached to it, per step and moves on by its width.
+One character is not always one cell. Chinese, Japanese and Korean characters and most emoji take two columns, and an accent that combines with the letter before it takes none. `put` handles this: it writes one *cluster*, a character with everything attached to it, per step and moves on by its width.
 
-![A row of cells holding the text "Special: " followed by two wide characters and " latte". Each wide character covers two cells: a cell of width 2 that holds the character and an empty cell of width 0 after it.](../../images/guide/tui-cells.svg "Row 2 of the program. A wide character owns two cells: its own, and an empty one that says “the rest of my neighbour”.")
+![A row of cells holding the text "Special: " followed by two wide characters and " latte". Each wide character covers two cells: a cell of width 2 that holds the character and an empty cell of width 0 after it.](../../images/guide/tui-cells.svg "Row 2 of the program. A wide character takes two cells: its own, and an empty cell of width 0 after it.")
 
 So when you line text up, count columns, not bytes or characters. `text_width` gives the columns:
 
@@ -200,11 +200,11 @@ The program writes its pearl as `"\xe2\x97\x8f"`, the three bytes of `●` in UT
 
 ## What happens to a frame
 
-`end_frame` does not send the screen. The renderer keeps two buffers, the one `view` just drew and the one it sent last time, and sends only the cells that differ, each with the shortest cursor move and colour change that gets there.
+`end_frame` does not send the screen. The renderer keeps two buffers, the one `view` just drew and the one it sent last time, and sends only the cells that differ. A cell gets a cursor move in front of it only if the cursor is not already there, and a style change only if its colours or attributes differ from the last cell sent.
 
 ![Two grids of cells, the last frame and the new one, that differ in one cell. Only that cell, with a cursor move in front of it, is sent to the terminal.](../../images/guide/tui-diff.svg "The renderer compares what `view` drew with what the terminal already shows.")
 
-The effect is large. The test in [the last chapter](08-beyond-the-console.md) measures it on a 64 by 10 window: 733 bytes for the first frame, 31 when one digit changed, 16 when nothing did. That is why `view` can redraw everything without a thought for speed, and why a program over a slow connection stays usable.
+The test in [the last chapter](08-beyond-the-console.md) measures it on a 64 by 10 window: the first frame takes several hundred bytes, a frame in which one digit changed a few dozen, and a frame in which nothing changed fewer still. So `view` can redraw the whole screen every frame, and a program over a slow connection sends only what changed.
 
 ## When to draw by hand
 

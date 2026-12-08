@@ -8,16 +8,16 @@
 //
 // An unfinished sequence at the end of the bytes (a lone ESC, half a UTF-8
 // character, a CSI cut by a read) waits in a fixed buffer for the next feed.
-// flush() past esc_timeout_ns gives up waiting: the first byte becomes Esc
+// flush() past esc_timeout_ns stops waiting: the first byte becomes Esc
 // (or U+FFFD) and the rest is read again as ordinary input. A lone ESC plus
 // one byte (ESC [, ESC O, ESC P...) becomes Alt plus that key instead.
 //
 // Nothing allocates, and every sequence is bounded: a CSI longer than 64
 // bytes or a string (DCS, OSC, APC, SOS, PM) longer than 256 is skipped
-// through its end and produces nothing. If the end never comes, flush() gives
-// up on it the same way: esc_timeout_ns after its last byte, input is read
-// normally again. A paste is different: it lasts until its end marker however
-// long that takes, since giving up would turn the rest of a slow paste into keys.
+// through its end and produces nothing. If the end never comes, flush() ends
+// the skip the same way: esc_timeout_ns after its last byte, input is read
+// normally again. A paste has no timeout: it lasts until its end marker, since
+// a timeout would turn the rest of a slow paste into keys.
 #pragma once
 
 #include "msg.h"
@@ -67,7 +67,7 @@ struct Input {
   // next() until it returns false afterwards.
   void flush(u64 now_ns);
   // True while an unfinished sequence waits for more bytes, so while flush()
-  // has something to give up on: wake within esc_timeout_ns to call it.
+  // has something to resolve: wake within esc_timeout_ns to call it.
   bool has_pending() const {
     return pending_len > 0 || mode == Mode::SkipCsi || mode == Mode::SkipString;
   }

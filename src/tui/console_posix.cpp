@@ -1,4 +1,4 @@
-// posix.cpp - the console on Linux and macOS: termios raw mode,
+// console_posix.cpp - the console on Linux and macOS: termios raw mode,
 // signals through a self-pipe, select() for waiting (macOS poll() does not
 // support terminal devices).
 
@@ -30,7 +30,8 @@ static void on_signal(int sig) {
   if (sig == SIGWINCH) {
     g_winch = 1;
   } else if (g_quit_signal != 0) {
-    // Asked twice: the loop is not getting round to it. Restore and go.
+    // A second quit signal before the loop has handled the first: restore the
+    // terminal and exit.
     if (g_open) tcsetattr(STDIN_FILENO, TCSANOW, &g_saved);
     _exit(128 + sig);
   } else {

@@ -7,8 +7,8 @@
 //   void view(const Model& model, Buffer& frame);
 // Its loop calls update for each message, and once per frame
 // view(model, term.begin_frame()) and term.end_frame(a). update never draws
-// and view never changes the model. Application (app.h) is that loop's
-// messages and Terminal on the process's own terminal.
+// and view never changes the model. Application (app.h) provides that loop's
+// messages and a Terminal on the process's own terminal.
 #pragma once
 
 #include "../array.h"
@@ -86,7 +86,7 @@ struct Terminal {
   void resize(u16 cols, u16 rows, Allocator& a);
   void invalidate() { full_redraw = true; }
   // Draws with other capabilities from the next frame on, a full redraw: once
-  // detection has answered, or when the user picks another graphics mode.
+  // detection has finished, or when the user picks another graphics mode.
   // Images and placements stay; leaving Kitty deletes what the terminal holds.
   void set_caps(const Caps& c);
 
@@ -99,11 +99,11 @@ struct Terminal {
   void end_frame(Allocator& a);
 
   // Images placed on cell rectangles: RGBA8 pixels registered once under an
-  // id, then shown by any number of placements. The terminal keeps the placements between frames: the application changes
-  // them when its model changes, and view goes on drawing text. Nothing here
-  // writes to the sink; the next end_frame sends only what changed, so an
-  // unchanged frame sends no image bytes. How images are drawn depends on
-  // caps.graphics:
+  // id, then shown by any number of placements. The Terminal keeps the
+  // placements between frames: the application changes them when its model
+  // changes, and view goes on drawing text. Nothing here writes to the sink;
+  // the next end_frame sends only what changed, so an unchanged frame sends no
+  // image bytes. How images are drawn depends on caps.graphics:
   //   Kitty: each image is uploaded once and shown as an overlay. Kitty and
   //     Ghostty scale a placement with linear filtering, so pixel art blurs
   //     unless it is registered at the placement's pixel size (cols * cell_w

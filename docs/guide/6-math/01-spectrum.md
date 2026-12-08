@@ -2,7 +2,7 @@
 
 Turn a buffer of samples into a spectrum with `Fft` and `spectrum`, and read off which frequencies are in it and how loud.
 
-`oat::math` is one header, [`oat/math/signal.h`](../../../include/oat/math/signal.h), that answers one question: which frequencies does this signal contain? This chapter assumes you have built [your first project](../1-start/03-first-project.md) and know what an [allocator](../2-thinking/01-memory-is-an-argument.md) is. It assumes no signal processing at all.
+`oat::math` is one header, [`oat/math/signal.h`](../../../include/oat/math/signal.h), for finding which frequencies a signal contains. This chapter assumes you have built [your first project](../1-start/03-first-project.md) and know what an [allocator](../2-thinking/01-allocators.md) is. It assumes no signal processing at all.
 
 ## Samples, sample rate and frequency
 
@@ -159,7 +159,7 @@ A **window** multiplies the samples by a curve that fades to zero at both ends, 
 
 ![Without a window the buffer's end does not meet its start, and the spectrum of the loud tone is a wide skirt that covers the quiet tone. With a Hann window the samples fade to zero at both ends, the skirt falls away steeply, and the quiet tone stands clear.](../../images/guide/math-leakage.svg "The same 1,024 samples, with and without a Hann window. The vertical scale is in decibels, explained in the next section.")
 
-A window has a price. It widens every peak: with `Window::Hann` a tone exactly on bin 64 reads 0.80 there and 0.40 on bins 63 and 65. And a tone between two bins still reads low, because it is shared between them: 0.74 above instead of 0.80, and 0.68 in the worst case, half-way between.
+A window has two side effects. It widens every peak: with `Window::Hann` a tone exactly on bin 64 reads 0.80 there and 0.40 on bins 63 and 65. And a tone between two bins still reads low, because it is shared between them: 0.74 above instead of 0.80, and 0.68 in the worst case, half-way between.
 
 | Window | Use it when |
 | --- | --- |
@@ -186,7 +186,7 @@ f32 levels[4] = {1.0f, 0.1f, 0.01f, 0.001f};
 to_levels(levels, -60);
 ```
 
-`decibels` never returns less than its second argument, the floor, which is -120 unless you pass another. `to_levels` is what a display wants: it converts a whole span in place to values from 0 to 1, where 0 is the floor you pass, which must be negative, and 1 is a magnitude of 1, evenly spaced in decibels between. Everything in [the last chapter of this guide](03-spectrum-analyzer.md) is drawn from levels.
+`decibels` never returns less than its second argument, the floor, which is -120 unless you pass another. `to_levels` prepares magnitudes for drawing: it converts a whole span in place to values from 0 to 1, where 0 is the floor you pass, which must be negative, and 1 is a magnitude of 1, evenly spaced in decibels between. Everything in [the last chapter of this guide](03-spectrum-analyzer.md) is drawn from levels.
 
 ![Four magnitudes, 1, 0.1, 0.01 and 0.001, drawn as bars. On a plain scale only the first two are visible. As levels they are 1, two thirds, one third and nothing.](../../images/guide/math-decibels.svg "`to_levels(m, -60)` spreads sixty decibels evenly over the height of a bar.")
 
@@ -204,7 +204,7 @@ If your data is not a power of two long, analyse the last 1,024 (or 2,048) sampl
 
 ## When not to use it
 
-`oat::math` is what a display needs and no more. There are no filters, no resampling and no `f64` transform, and sizes are powers of two only. If all you want is how loud a buffer is, average the squares of its samples: you do not need a spectrum for that.
+`oat::math` holds the transform and the helpers for drawing a spectrum, and nothing else. There are no filters, no resampling and no `f64` transform, and sizes are powers of two only. If all you want is how loud a buffer is, average the squares of its samples: you do not need a spectrum for that.
 
 ## In short
 

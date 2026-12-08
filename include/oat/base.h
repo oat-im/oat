@@ -121,7 +121,7 @@ namespace oat {
 // True when a T can be moved to a new address with memcpy and the old bytes
 // forgotten. Every container element must satisfy this.
 //
-// The default only knows how the type is copied. A trivially copyable type
+// The default checks only how the type is copied. A trivially copyable type
 // that holds a pointer into itself (`struct B { char buf[8]; char* p = buf; }`)
 // passes and is still wrong in a container: that cannot be detected, so do
 // not write one. A type that owns a
@@ -152,7 +152,7 @@ enum class Error : u32 {
 const char* error_name(Error);
 
 // ---------------------------------------------------------------------------
-// The standard library, as oat spells it
+// Standard library aliases
 //
 // These are the only standard types oat is built on. They are aliases, not
 // wrappers, so they cost nothing and convert freely; project code uses these
@@ -216,7 +216,7 @@ Defer(F) -> Defer<F>;
 
 // OAT_DEFER(enemies.free(h));   runs the statement when the enclosing scope
 // ends, on every way out of it; several in one scope run newest first. It
-// refers to the variables it names, so it sees them as they are at the end.
+// captures by reference, so it uses the variables' values at the end.
 #define OAT_DEFER(...)                                                                             \
   ::oat::detail::Defer OAT_CONCAT(oat_defer_, __LINE__) { [&] { __VA_ARGS__; } }
 

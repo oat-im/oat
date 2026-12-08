@@ -1,8 +1,8 @@
 # Arenas and lifetimes
 
-Give memory a lifetime instead of an owner: allocate from an arena, then release everything in it with one call.
+Allocate things that are finished with at the same time from an arena, then release all of them with one call.
 
-[The last chapter](01-memory-is-an-argument.md) ended with a chore: every container gets a `free`, and a missed one is a leak. An arena removes most of that chore. This chapter shows what an arena is, how to decide what goes in one, and the few things it cannot do.
+[The last chapter](01-allocators.md) ended with a chore: every container gets a `free`, and a missed one is a leak. An arena removes most of that chore. This chapter shows what an arena is, how to decide what goes in one, and the few things it cannot do.
 
 ## An arena moves one pointer
 
@@ -91,9 +91,9 @@ Read the last column. Thousands of pushes and three strings were made, and the h
 
 ![A loop of four stages: begin the frame, allocate from the arena while working, use the results, reset. A bar under it shows the arena filling during each frame and dropping to empty at each reset, three times, on the same block.](../../images/guide/thinking-frame-loop.svg "Each frame fills the same block again. The heap is not involved after the first.")
 
-## Think in lifetimes
+## Choosing an allocator by lifetime
 
-With the heap you ask "who owns this, and when do they free it" about every object. With arenas you ask one question about a group: "when is all of this finished". Most of a program's memory falls into a few such groups.
+With the heap you ask "who owns this, and when do they free it" about every object. With arenas you ask one question about a group: "when is all of this finished". The table lists the common cases.
 
 | The memory is needed until | Use | Give it back with |
 | --- | --- | --- |
@@ -205,4 +205,4 @@ Note the `a = {};` lines. After `reset()` the arrays still hold pointers into me
 
 ---
 
-Next: [Plain data that moves](03-plain-data.md)
+Next: [Plain-data containers](03-plain-data.md)

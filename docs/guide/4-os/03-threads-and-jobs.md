@@ -67,12 +67,12 @@ two threads counted to 200000
 
 `os::Thread::start(name, fn, ctx)` starts a thread that calls `fn(ctx)`. The name is what a debugger shows. `join()` waits for the thread to finish and returns what its function returned; every thread that started must be joined exactly once.
 
-The function is a plain function and the context is a `void*`, here the address of a `Tally` that both threads share. `tally->count += 1` is three steps (read, add, write), and two threads doing them at once lose counts. A `Mutex` is a lock only one thread can hold: `MutexLock` takes it and gives it back at the end of the block, so the three steps happen whole. Take the `MutexLock` line out and the program prints a different, smaller number on each run; on the machine this was written on, `121254`, then `122757`.
+The function is a plain function and the context is a `void*`, here the address of a `Tally` that both threads share. `tally->count += 1` is three steps (read, add, write), and two threads doing them at once lose counts. A `Mutex` is a lock only one thread can hold: `MutexLock` takes it and gives it back at the end of the block, so the three steps happen whole. Take the `MutexLock` line out and the program prints a different, smaller number on each run.
 
 > [!WARNING]
 > Never lock a `Mutex` the thread already holds. oat does not promise what happens then. With the `posix` backend on Linux the thread waits for itself, for ever.
 
-## A callback is a function and a pointer
+## Callbacks
 
 Every callback in oat has this shape: a function pointer and a `void* ctx`. A lambda, which is a function written in place where it is used, works only if it captures nothing, because only then is it a plain function. One that captures a local variable is refused:
 
@@ -82,7 +82,7 @@ auto add = [&](void*) -> i32 { total += 1; return 0; };   // captures `total`
 Result<os::Thread> t = os::Thread::start("adder", add, nullptr);
 ```
 
-GCC 14 words it `cannot convert 'main()::<lambda(void*)>' to 'oat::os::Thread::Fn' {aka 'int (*)(void*)'}`. Pass `&total` as the context and cast it back inside, as `count_up` does. What the context points at must outlive the thread, which `join` before the end of the scope guarantees.
+GCC words it `cannot convert 'main()::<lambda(void*)>' to 'oat::os::Thread::Fn' {aka 'int (*)(void*)'}`. Pass `&total` as the context and cast it back inside, as `count_up` does. What the context points at must outlive the thread, which `join` before the end of the scope guarantees.
 
 ## Other ways to wait and to share
 
@@ -93,7 +93,7 @@ GCC 14 words it `cannot convert 'main()::<lambda(void*)>' to 'oat::os::Thread::F
 | `os::Semaphore` | A counter that threads wait on: `signal()` adds one, `wait()` takes one or sleeps. |
 | `Atomic<T>` | One number shared without a lock: `load`, `store`, `fetch_add`. |
 
-Like a `Mutex`, a `CondVar` and a `Semaphore` are made with `create()` and released with `destroy()`. A `CondVar` always goes with a mutex and a condition, and the wait sits in a loop, because a wait can return when nothing has changed:
+Like a `Mutex`, a `CondVar` is made with `create()` and a `Semaphore` with `create(initial_value)`, and both are released with `destroy()`. A `CondVar` always goes with a mutex and a condition, and the wait sits in a loop, because a wait can return when nothing has changed:
 
 ```cpp decl
 struct Mailbox {
@@ -193,7 +193,7 @@ all threads: checksum 510031896
 511 ms on one thread, 120 ms on 4
 ```
 
-There is no mutex in `fill`, and it needs none: every index belongs to exactly one batch, so no two threads write the same slot. That is the rule for a parallel loop. Share what is read, split what is written, and add things up afterwards.
+There is no mutex in `fill`, and it needs none: every index belongs to exactly one batch, so no two threads write the same slot. In any parallel loop, batches may read shared data, each slot must be written by one batch only, and totals are added up after `parallel_for` returns.
 
 The batch size is how much one thread takes at a time. Too small and the threads spend their time fetching batches; too large and one slow batch leaves the others idle. Start with a batch that takes well under a millisecond, then measure.
 
@@ -219,9 +219,9 @@ static void load_all(os::JobSystem& jobs, Span<Level> levels) {
 }
 ```
 
-Three rules, all about addresses. The context must stay valid until the job has run. The `JobGroup` must stay where it is until `wait()` returns. The `JobSystem` must not be moved or copied between `start()` and `stop()`, because the workers hold a pointer to it. `stop()` lets the workers finish whatever is still queued and then joins them; call it before the program ends.
+The rules here are about addresses. The context must stay valid until the job has run. The `JobGroup` must stay where it is until `wait()` returns. The `JobSystem` must not be moved or copied between `start()` and `stop()`, because the workers hold a pointer to it. `stop()` lets the workers finish whatever is still queued and then joins them; call it before the program ends.
 
-A job may itself call `parallel_for` or wait for a group: the waiting thread runs queued jobs in the meantime, each on top of the last on its stack. A few levels of that are fine. A chain of jobs that wait on jobs with no end to it is not.
+A job may itself call `parallel_for` or wait for a group: the waiting thread runs queued jobs in the meantime, each on top of the last on its stack. A few levels, such as `parallel_for` inside a job, are fine; do not build unbounded chains of jobs that wait on jobs.
 
 ## Memory inside a job
 
@@ -247,7 +247,7 @@ static void build_path(void*) {
 
 ## When not to use threads
 
-For work that is already fast. Waking a worker and handing it a batch has a cost of its own, so a loop over a few hundred small items is quicker on one thread. Threads also make bugs that depend on timing and show up one run in a thousand. Reach for `parallel_for` when you have measured one loop taking milliseconds, with `os::now_ns()` as above or with a profiler, and keep everything else on one thread.
+For work that is already fast. Waking a worker and handing it a batch has a cost of its own, so a loop over a few hundred small items is quicker on one thread. Threads also make bugs that depend on timing and may not show up on every run. Reach for `parallel_for` when you have measured one loop taking milliseconds, with `os::now_ns()` as above or with a profiler, and keep everything else on one thread.
 
 ## In short
 

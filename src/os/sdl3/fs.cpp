@@ -40,7 +40,7 @@ static SDL_EnumerationResult SDLCALL list_dir_callback(void* userdata, const cha
   Str name(fname);
   if (name == "." || name == "..") return SDL_ENUM_CONTINUE;
 
-  // SDL promises that dirname ends with a separator.
+  // SDL documents that dirname ends with a separator.
   Allocator h = heap();
   state->full_path.clear();
   state->full_path.append(dirname, h);

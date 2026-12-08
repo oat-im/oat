@@ -1,14 +1,14 @@
-# Indices, not pointers
+# Indices and handles
 
 Why a pointer into a container goes stale when the container grows, and the three things to keep in its place.
 
-This is the rule that bites newcomers hardest, because breaking it often seems to work. The chapter shows the bug running, shows how to make it visible, and then gives the habits that make it impossible. It builds on [Plain data that moves](03-plain-data.md).
+Keeping a pointer into a container while it grows is a bug that often appears to work, so it can go unnoticed. The chapter shows the bug running, shows how to make it visible with AddressSanitizer, and then gives three ways to avoid it. It builds on [Plain-data containers](03-plain-data.md).
 
 ## Growth moves the elements
 
-An `Array` keeps its elements in one block. When a `push` finds the block full, the array gets a block twice the size, the elements are copied across, and the old block goes back to the allocator. The elements now live at a different address, unless the allocator was able to extend the old block where it stood.
+An `Array` keeps its elements in one block. When a `push` finds the block full, the array gets a bigger block, the elements are copied across, and the old block goes back to the allocator. The elements now live at a different address, unless the allocator was able to extend the old block where it stood.
 
-![An array of four elements is full. A push asks for a block twice the size, copies the four elements into it with memcpy, frees the old block and stores the fifth element. A pointer that was taken to the fourth element before the push still points into the old, freed block.](../../images/guide/array-growth.svg "A push that does not fit moves every element. A pointer taken earlier is left behind.")
+![An array of four elements is full. A push asks for a bigger block, copies the four elements into it with memcpy, frees the old block and stores the fifth element. A pointer that was taken to the fourth element before the push still points into the old, freed block.](../../images/guide/array-growth.svg "A push that does not fit moves every element. A pointer taken earlier is left behind.")
 
 Anything that remembered the old address is now wrong: a pointer, a reference, a `Span` or `Str` that views the storage, or the hidden pointer inside a range-`for` loop (`for (Enemy& e : enemies)`).
 
@@ -72,7 +72,7 @@ $ ./build/dangle
 boss hp: 100
 ```
 
-No crash and no warning: the hit landed in memory that no longer belongs to the array, and the boss is untouched. It gets stranger. Delete the three `scores` lines and the same program prints `boss hp: 75`, because `malloc` then happens to have room to extend the block where it stands and the old address stays good. The bug is still there. Whether you see it depends on what else the program allocated, which is why it tends to appear weeks after the line that caused it was written.
+No crash and no warning: the hit landed in memory that no longer belongs to the array, and the boss is untouched. Delete the three `scores` lines and the same program prints `boss hp: 75`, because `malloc` then happens to have room to extend the block where it stands and the old address stays good. The bug is still there. Whether you see it depends on what else the program allocated, so it can appear after a change to unrelated code.
 
 ## Make it visible
 
@@ -98,7 +98,7 @@ freed by thread T0 here:
     #8 0x55644ee83ce0 in main /home/you/dangle/src/main.cpp:20
 ```
 
-The report, shortened here, names both ends of the bug: line 21 used the memory, and the `push` on line 20 freed it by growing the array. [The debugging chapter](../7-shipping/02-debugging.md) has more on sanitizers. Running your tests in an ASan build is the single most useful habit for catching this.
+The report, shortened here, names both ends of the bug: line 21 used the memory, and the `push` on line 20 freed it by growing the array. [The debugging chapter](../7-shipping/02-debugging.md) has more on sanitizers. Run your tests in an ASan build to catch this.
 
 ## Keep an index
 
@@ -187,7 +187,7 @@ e->hp -= 25;
 by_id.free(h);
 ```
 
-## Three places the rule hides
+## Three common cases
 
 **A loop that adds to what it loops over.** A range-`for` holds a pointer to the current element. Loop by index when the body can push:
 
@@ -224,13 +224,13 @@ a.free(h);
 **Text.** `buf.view()` and `buf.c_str()` point into a `StrBuf`'s block, and a `Str` is a pointer and a length. Appending to the buffer can move it, so take the view after the last append.
 
 > [!CAUTION]
-> In an arena the bug is quieter still. Growth there does not free the old block, so a stale pointer reads the old copy of the element: valid memory, wrong data. An ASan build catches that too, because oat tells the sanitizer which arena bytes have been abandoned.
+> In an arena, growth does not free the old block, so a stale pointer reads the old copy of the element without crashing. An ASan build catches that too, because oat tells the sanitizer which arena bytes have been abandoned.
 
 ## Sizes are 32-bit
 
-Lengths, capacities and indices in oat are `u32`. That is what makes an `Array` 16 bytes instead of 24, a `Handle` 8, and an index 4. The limit is 4,294,967,295 elements per container, and it is checked in every build: a container that would pass it stops the program with `oat container exceeds 2^32 - 1 elements`.
+Lengths, capacities and indices in oat are `u32`. That is what makes an `Array` 16 bytes instead of 24, a `Handle` 8, and an index 4. An `Array` holds at most 4,294,967,295 elements, and the limit is checked in every build: an array that would pass it stops the program with `oat container exceeds 2^32 - 1 elements`. A `Map` and a `Pool` have limits of their own, checked the same way.
 
-Write loops with `u32`. When a size comes from elsewhere as a `usize`, the 64-bit unsigned type the standard library uses, say so with a cast:
+Write loops with `u32`. When a size comes from elsewhere as a `usize`, the pointer-width unsigned type the standard library uses for sizes, say so with a cast:
 
 ```cpp
 Str name = "harbour";
@@ -251,4 +251,4 @@ u32 length = static_cast<u32>(name.size());
 
 ---
 
-Next: [Errors are values](05-errors-are-values.md)
+Next: [Errors and asserts](05-errors-and-asserts.md)

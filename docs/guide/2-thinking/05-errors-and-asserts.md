@@ -1,8 +1,8 @@
-# Errors are values
+# Errors and asserts
 
 How an oat function says it failed, how you pass a failure up in one line, and what an assert is for.
 
-A file that is missing, text that is not a number, a connection that drops: these happen in correct programs, and a function has to be able to say so. oat has no exceptions. A function that can fail returns a `Result`, which holds either its answer or the reason there is none. This chapter covers `Result`, its small relative `Option`, and the separate tool for mistakes in the code itself: the assert.
+A file that is missing, text that is not a number, a connection that drops: these happen in correct programs, and a function has to be able to say so. oat has no exceptions. A function that can fail returns a `Result`, which holds either its answer or the reason there is none. This chapter covers `Result`, the simpler `Option`, and the separate tool for mistakes in the code itself: the assert.
 
 ## A result is a value or an error
 
@@ -103,9 +103,9 @@ Most of the time a function cannot do anything about a failure below it except s
 - if it holds an error, the enclosing function returns that error at once;
 - otherwise `name` is declared and refers to the value.
 
-So after `OAT_TRY(width, parse_int(left));` the next line can use `width` as a plain `i64`. In the last row of the output, `parse_int` found a number too big for 64 bits, and its `OutOfRange` travelled through `pixel_count` to `main` without `pixel_count` saying a word about it. When a function can do something about a failure, such as fall back to a default, it tests the result with `if` instead.
+So after `OAT_TRY(width, parse_int(left));` the next line can use `width` as a plain `i64`. In the last row of the output, `parse_int` found a number too big for 64 bits, and the `OAT_TRY` in `pixel_count` returned its `OutOfRange` to `main`. When a function can do something about a failure, such as fall back to a default, it tests the result with `if` instead.
 
-![main calls pixel_count with the text 640xabc, which calls parse_int on abc. parse_int returns an InvalidArgument error. The OAT_TRY line in pixel_count returns that same error to main, skipping the rest of the function, and main tests the result and prints it.](../../images/guide/thinking-try-chain.svg "An error travels up through each `OAT_TRY` until a function decides what to do about it.")
+![main calls pixel_count with the text 640xabc, which calls parse_int on abc. parse_int returns an InvalidArgument error. The OAT_TRY line in pixel_count returns that same error to main, skipping the rest of the function, and main tests the result and prints it.](../../images/guide/thinking-try-chain.svg "Each `OAT_TRY` returns the error to its caller, until a function tests it with `if`.")
 
 `OAT_TRY` expands to several statements, which gives it two restrictions.
 
@@ -139,7 +139,7 @@ static Result<u32> add_player(Str name) {
 }
 ```
 
-The `[[nodiscard]]` in front of `check_name` asks the compiler to warn when a caller drops the result on the floor. Every oat function that returns a `Result` has it; put it on yours. Then make the warning an error with one more line at the end of `CMakeLists.txt`, and a forgotten check cannot be built:
+The `[[nodiscard]]` in front of `check_name` asks the compiler to warn when a caller ignores the result. Every oat function that returns a `Result` has it; put it on yours. Then make the warning an error with one more line at the end of `CMakeLists.txt`, and a forgotten check cannot be built:
 
 ```cmake
 # GCC and Clang
@@ -150,7 +150,7 @@ target_compile_options(pixels PRIVATE -Werror=unused-result)
 check_name("Ada");
 ```
 
-When a failure really does not matter, say so with `(void)`, which reads as "I know, and I mean it":
+When a failure does not matter, say so with `(void)`:
 
 ```cpp
 (void)check_name("Ada");
@@ -158,7 +158,7 @@ When a failure really does not matter, say so with `(void)`, which reads as "I k
 
 ## The error codes
 
-`Error` is a short, fixed list, not a class hierarchy and not a string. `error_name` gives its text.
+`Error` is an enum, and the table lists its codes. `error_name` gives a code's text.
 
 | Code | Typical meaning |
 | --- | --- |
@@ -170,7 +170,7 @@ When a failure really does not matter, say so with `(void)`, which reads as "I k
 | `Timeout`, `WouldBlock` | Not finished yet: try again later. |
 | `Unsupported`, `Unknown` | This platform cannot do it, or the cause is unclear. |
 
-A small code is enough for a program to decide what to do next. When a person needs the detail, the OS library keeps the system's own message for the last failure; [Choosing a backend](../4-os/01-backends.md) shows where.
+When a person needs the detail, the OS library keeps the system's own message for the last failure; [Choosing a backend](../4-os/01-backends.md) shows where.
 
 ## Something or nothing: `Option`
 
@@ -205,7 +205,7 @@ throw Error::Io;
 error: exception handling disabled, use '-fexceptions' to enable
 ```
 
-The reason is the first chapter of this guide. Nothing in oat frees itself, so cleanup is a line you write, and a line you write only runs if control reaches it. With exceptions, any call might leave the function by a path that is not in its text. Without them, the only ways out are the `return` statements you can see, including the one inside `OAT_TRY`, and `OAT_DEFER` covers all of them. The function's type also tells the whole truth: if it can fail it returns a `Result`, and the compiler notices when you ignore one.
+The reason is cleanup. oat's containers have no destructor, so cleanup is a line you write, and a line you write only runs if control reaches it. With exceptions, any call might leave the function by a path that is not in its text. Without them, the only ways out are the `return` statements you can see, including the one inside `OAT_TRY`, and `OAT_DEFER` covers all of them. A function's return type also shows whether it can fail: if it can, it returns a `Result`, and the compiler notices when you ignore one.
 
 ## Asserts are for bugs
 

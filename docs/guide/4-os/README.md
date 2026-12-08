@@ -7,7 +7,7 @@ oat talks to the operating system through one set of declarations with two imple
 ## Chapters
 
 <!-- chapters -->
-1. [Choosing a backend](01-backends.md): Pick the `sdl3` or the `posix` backend, turn it on in CMake, and run a program that asks the operating system three questions.
+1. [Choosing a backend](01-backends.md): Pick the `sdl3` or the `posix` backend, turn it on in CMake, and run a program that starts the OS layer, reads the clock and opens a file.
 2. [Files, paths and time](02-files-and-paths.md): Read and write whole files safely, walk folders, build paths that work on every system, and read the clock.
 3. [Threads and jobs](03-threads-and-jobs.md): Start a thread, protect what two threads share, and spread a loop over every core with the job system.
 4. [Hot reload](04-hot-reload.md): Put the code you are working on in a shared library, and see a change take effect while the program is still running.

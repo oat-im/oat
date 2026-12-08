@@ -1,6 +1,6 @@
 // oat/net.h - oat_net: TCP and UDP sockets and address resolution, over
-// SDL3_net. It stops at sockets: reliability, ordering, encryption and
-// replication belong to the layer above.
+// SDL3_net. Sockets only: reliability, ordering, encryption and replication
+// are left to the caller.
 //
 // Every call returns at once except resolve(), TcpStream::drain() and
 // wait_for_input(), which take a timeout. After a function returns an error,

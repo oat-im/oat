@@ -9,7 +9,7 @@ option(OAT_BENCH_EASTL "Benchmark against EASTL too (downloads it from GitHub)" 
 
 if(OAT_BENCH_EASTL)
   include(FetchContent)
-  # EABase still asks for a CMake older than current releases accept.
+  # EABase asks for a minimum CMake version older than CMake 4 accepts.
   set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
   set(EASTL_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(EASTL_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)

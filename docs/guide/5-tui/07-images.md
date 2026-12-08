@@ -2,7 +2,7 @@
 
 Show pixel images in the terminal, move and swap them, and write a program that still works where the terminal has no graphics at all.
 
-Some terminals can draw real pixels, most cannot, and a program does not know which it has until it asks. `oat::tui` asks for you and draws an image the best way the terminal offers. This chapter assumes [Cells, colours and text](02-drawing.md).
+Some terminals can draw real pixels, most cannot, and a program does not know which it has until it asks. `oat::tui` asks for you and, from the answer, draws an image with Kitty graphics, Sixel or half blocks. This chapter assumes [Cells, colours and text](02-drawing.md).
 
 <!-- prelude
 using namespace oat::tui;
@@ -194,7 +194,7 @@ int main() {
 
 ## Images and placements
 
-Two ideas, two kinds of id:
+There are two kinds of id:
 
 - An **image** is pixels you hand to the terminal once. `add_image(pixels, h)` copies them and returns an image id.
 - A **placement** is an image shown over a rectangle of cells. `place(image, cells, h)` returns a placement id. One image can have many placements, which is how a map draws a hundred tiles from four pictures.
@@ -216,7 +216,7 @@ Placements are not part of `view`. `view` fills a buffer that is thrown away eac
 
 ## Sharp pixels
 
-Pixel art should stay blocky when it is enlarged. Terminals with real graphics scale an image smoothly to fit its cells, which blurs it. The fix is to scale it yourself, with hard edges, to exactly the size in pixels that the placement covers:
+Pixel art should stay blocky when it is enlarged. With Kitty graphics the terminal scales an image smoothly to fit its cells, which blurs it. (With Sixel, oat scales it itself with hard edges.) The fix is to scale it yourself, with hard edges, to exactly the size in pixels that the placement covers:
 
 ```cpp
 u8 art[16 * 16 * 4] = {};          // a 16 x 16 picture
@@ -234,13 +234,13 @@ With Kitty and Sixel, the cells under a placement are blanked, and whatever `vie
 
 The rules:
 
-- **Placements must not overlap.** Two that share a cell stop the program with `placement.cpp:135: oat assert failed: placements overlap`.
+- **Placements must not overlap.** Two that share a cell stop a debug build with `oat assert failed: placements overlap`.
 - **An image must outlive its placements.** Remove the placements first; `remove_image` asserts otherwise.
 - **A placement that is not wholly on screen is not shown.** It comes back once it fits again. This is what the last lines of `update` are for: they keep the cup inside the window after a move or a resize.
 
-## Asking for less
+## Checking for graphics support
 
-Half blocks are honest about being coarse: a 16 by 16 picture needs 16 columns and 8 rows. For a tile that should fit in two cells, that is two pixels by two, which is mud. A program with small tiles checks first and draws something else:
+Half blocks give two pixels per cell: a 16 by 16 picture needs 16 columns and 8 rows. A tile that should fit in two cells gets two pixels by two, too few to show a picture. A program with small tiles checks first and draws something else:
 
 ```cpp
 Caps caps;                            // from app.term.caps, once app.ready
@@ -252,7 +252,7 @@ You can also override the choice. `term.set_caps(caps)` with a `graphics` of you
 
 ## When not to use images
 
-For anything that is text, a border or a chart, use cells: they work everywhere, in any font, and cost a few bytes. Images are for content that really is a picture: a tile, a thumbnail, a logo. Under `screen` and `tmux` the questions are not asked at all, so plan for half blocks to be what many users see.
+For anything that is text, a border or a chart, use cells: they work everywhere, in any font, and cost a few bytes. Use images for content that is a picture: a tile, a thumbnail, a logo. Under `screen` and `tmux` the questions are not asked at all, so plan for half blocks to be what many users see.
 
 ## In short
 

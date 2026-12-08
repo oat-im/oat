@@ -1,10 +1,10 @@
-# Plain data that moves
+# Plain-data containers
 
-What an oat container really is, what copying one copies, and which types are allowed inside one.
+The fields of an oat container, what copying one copies, and which types are allowed inside one.
 
-A `std::vector` is a class with a constructor and a destructor, code that runs by itself when a value is made and when it goes away, and with rules about copying and moving that fill a chapter of any C++ book. An oat `Array` is a struct with three fields. This chapter is about what follows from that: what you gain, the one surprise it brings, and the rule it places on the types you store. It builds on [Memory is an argument](01-memory-is-an-argument.md).
+A `std::vector` is a class with a constructor and a destructor, code that runs by itself when a value is made and when it goes away, and with rules about copying and moving. An oat `Array` is a struct with three fields. This chapter covers what that means for copying a container and for the types you store in one. It builds on [Allocators](01-allocators.md).
 
-## A container is a struct you could have written
+## The fields of an `Array`
 
 This is the whole of an `Array<T>`, apart from its functions:
 
@@ -28,13 +28,13 @@ Array<u32> a;     // all zeros: nothing is allocated yet
 printf("%u elements\n", a.len);
 ```
 
-Being a plain struct is what lets a container be a field of another struct, an element of another container, or a resident of an arena that never calls a destructor. It also explains the two things the rest of this chapter is about.
+Because it is a plain struct, a container can be a field of another struct or an element of another container, and it can be allocated in an arena, which never calls a destructor.
 
 ## Elements move with memcpy
 
-When an `Array` grows, its elements go to a bigger block. oat moves them the cheapest way there is: it copies the bytes, with `memcpy` or `realloc`, and forgets the old ones. It does not call a function of the element type for each element, the way `std::vector` must. That is one call instead of a loop, in a build with optimization and without, and it is a large part of why oat is quick in a debug build.
+When an `Array` grows, its elements go to a bigger block. oat moves them by copying the bytes and forgets the old ones. It does not call a function of the element type for each element, the way `std::vector` must. That is one call instead of a loop, in a build with optimization and without.
 
-The price is a rule: **an element type must still be correct after its bytes are copied somewhere else and the original is forgotten.** Numbers, structs of numbers, handles, `Str`, and oat's own containers all qualify. The compiler checks two things for you.
+So element types follow one rule: **an element type must still be correct after its bytes are copied somewhere else and the original is forgotten.** Numbers, structs of numbers, handles, `Str`, and oat's own containers all qualify. The compiler checks two things for you.
 
 A type that says copying it needs code, by declaring a *copy constructor*, is refused:
 
@@ -70,7 +70,7 @@ This time the message is `static assertion failed: oat containers never run elem
 
 ## Copying the struct does not copy the elements
 
-Here is the surprise. `Array<u32> b = a;` copies the struct: the pointer, the length and the capacity. It does not copy the elements. Afterwards two arrays point at one block.
+`Array<u32> b = a;` copies the struct: the pointer, the length and the capacity. It does not copy the elements. Afterwards two arrays point at one block.
 
 ![Array a is three fields pointing at a block that holds 1, 2 and 3. Assigning it to b copies the three fields, so both point at the same block. Writing 99 through b changes what a sees. Pushing through b changes b's length and not a's. A real copy made with push_many has a block of its own.](../../images/guide/thinking-struct-copy.svg "`b = a` copies 16 bytes. Only `push_many` copies the elements.")
 
@@ -213,7 +213,7 @@ In an `Array<Buffer>`, growth copies the bytes to a new block, and every `cursor
 
 ## When this is the wrong tool
 
-If a type must have a destructor, perhaps a class from another library that closes a file when it dies, it cannot be an element of an oat container. Keep such objects as ordinary variables or fields, and store plain handles or indices to them in containers.
+If a type must have a destructor, perhaps a class from another library that closes a file when it is destroyed, it cannot be an element of an oat container. Keep such objects as ordinary variables or fields, and store plain handles or indices to them in containers.
 
 ## In short
 
@@ -229,4 +229,4 @@ If a type must have a destructor, perhaps a class from another library that clos
 
 ---
 
-Next: [Indices, not pointers](04-indices-not-pointers.md)
+Next: [Indices and handles](04-indices-and-handles.md)

@@ -21,7 +21,7 @@ def choose():
         ("sky", "Find by key", "a name, an id, a position",
          [("Map", "a value for each key"), ("Set", "seen this key?"), ("BitSet", "keys are 0 to N")]),
         ("berry", "Others refer to it", "and it can go away",
-         [("Pool + Handle", "stale handles show"), ("IntrusiveList", "an order or a group")]),
+         [("Pool + Handle", "detects stale handles"), ("IntrusiveList", "an order or a group")]),
         ("matcha", "Text", "to read, build or compare",
          [("Str", "reading: a view"), ("StrBuf", "building: a buffer"), ("StrTable + Sym", "names as numbers")]),
     ]
@@ -35,7 +35,7 @@ def choose():
         for name, when in answers:
             f.add(f.box(x, y + 8, 186, height - 16, name, sub=when, font="mono", size=17, shadow=False))
             x += 200
-    f.add(f.note(40, top + 4 * step - 4, 880, ["Unsure? Use an Array. Move to something else when you can say which row you are in."],
+    f.add(f.note(40, top + 4 * step - 4, 880, ["When unsure, use an Array, and change it once you know which row you are in."],
                  "honey"))
     return f
 
@@ -73,7 +73,7 @@ def remove():
             if note:
                 out.append(f.text(left + 5 * cw + 30, y + 31, note, 18, "tx2"))
         out.append(caption(f, 412, i + 1, [
-            "Both calls start from the same array. Element 1 is to go.",
+            "Both calls start from the same array. Element 1 is removed.",
             "remove_ordered shifts every later element; remove_swap moves only the last.",
             "len is now 4 for both. Only remove_ordered kept 30 before 50.",
         ][i]))
@@ -188,7 +188,7 @@ def str_split():
         ("key = trim(key);  value = trim(value);", [(0, 5, "matcha", "key: 5 bytes"), (9, 19, "sky", "value: 10 bytes")],
          "trim returns a view without the spaces at its ends."),
         ("out->title = value;", [(9, 19, "sky", "title: 10 bytes")],
-         "The setting keeps the view. It is good for as long as these bytes are."),
+         "The setting keeps the view. It is valid for as long as these bytes are."),
     ]
     frames = []
     for i, (call, views, sentence) in enumerate(plan):
@@ -216,7 +216,7 @@ def str_split():
 def intern():
     f = Figure("core-intern", 960, 470, "Interning: the first intern of a string copies it into the table and numbers "
                "it; a later intern of the same string returns the same number")
-    f.add(f.text(40, 54, "Each name once, and a number for it", 26, weight=700))
+    f.add(f.text(40, 54, "Each name stored once, with a number", 26, weight=700))
     lines = ['Sym a = names.intern("potion");',
              'Sym b = names.intern("arrow");',
              'Sym c = names.intern("potion");',

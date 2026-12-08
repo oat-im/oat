@@ -8,7 +8,7 @@ Analyse radio samples with `spectrum_iq`, run the transform forwards and back yo
 
 A software radio, a receiver that hands its samples to a program, delivers two numbers per sample, called I and Q. Think of a sample as a point on a sheet of paper: I is how far right it is, Q how far up. A steady tone is a point going round a circle. The radius is the tone's amplitude and the turns per second are its frequency.
 
-The second number is there for the direction. Anticlockwise is a positive frequency, clockwise a negative one. A radio tuned to 100 MHz reports every signal by its distance from 100 MHz, so a station at 99.97 MHz is a tone at -30 kHz and one at 100.1 MHz is a tone at +100 kHz. One real number per sample could not tell above from below. Two can.
+The second number is there for the direction. Anticlockwise is a positive frequency, clockwise a negative one. A radio tuned to 100 MHz reports every signal by its distance from 100 MHz, so a station at 99.97 MHz is a tone at -30 kHz and one at 100.1 MHz is a tone at +100 kHz. With one real number per sample, -30 kHz and +30 kHz look the same; with I and Q they do not.
 
 ![A point going round a circle anticlockwise. Its horizontal position traces a cosine labelled I, its vertical position a sine labelled Q.](../../images/guide/math-iq-circle.svg "One IQ sample is a point. A tone is the point going round: I and Q are its two coordinates, a quarter of a turn apart.")
 
@@ -183,25 +183,20 @@ printf("%u f32 at a time\n", simd_lanes());
 16 f32 at a time
 ```
 
-That was the machine this guide was written on; yours may say something else.
+That output is from a processor with AVX-512; yours may say something else.
 
 | `simd_lanes()` | Instructions | Found on |
 | ---: | --- | --- |
-| 16 | AVX-512 | Recent server and some desktop x86-64 processors. |
+| 16 | AVX-512 | Some server and desktop x86-64 processors. |
 | 8 | AVX2 with FMA | Most x86-64 processors since about 2013. |
 | 4 | SSE2, NEON | Every x86-64 processor; every 64-bit ARM one, Apple silicon included. |
 | 0 | none: plain C++ | Other processors, and any build with the CMake option `OAT_SIMD` set to `OFF`. |
 
-You configure nothing. On x86-64 one build of oat holds all four sets, so the same program runs on an old laptop and uses AVX-512 on a new server.
+No configuration is needed: on x86-64 one build of oat holds all four sets, so the same program runs on any x86-64 processor and uses the widest set that processor has.
 
-![Four rows of sixteen cells. In the plain row one cell is lit, in the SSE2 and NEON row four, in the AVX2 row eight, in the AVX-512 row all sixteen. Beside each row is the time for one transform of 1,024 values: 11.3, 3.2, 2.5 and 1.8 microseconds.](../../images/guide/math-simd-lanes.svg "How many `f32` one instruction handles, and what it buys: microseconds for one transform of 1,024 values on a Xeon Gold 6154, from the benchmarks.")
+![Four rows of sixteen cells. In the plain row one cell is lit, in the SSE2 and NEON row four, in the AVX2 row eight, in the AVX-512 row all sixteen. Beside each row is the time for one transform relative to the plain row: about a quarter, a fifth and a sixth.](../../images/guide/math-simd-lanes.svg "How many `f32` one instruction handles, and the time for one transform relative to the plain C++ kernels.")
 
-The numbers, from [the benchmarks](../../benchmarks.md), in microseconds for one transform on a Xeon Gold 6154:
-
-| `n` | AVX-512 | AVX2 | SSE2 | Plain C++ |
-| ---: | ---: | ---: | ---: | ---: |
-| 1,024 | 1.8 | 2.5 | 3.2 | 11.3 |
-| 65,536 | 191 | 270 | 312 | 1,334 |
+On the x86-64 processors in [the benchmarks](../../benchmarks.md#the-fourier-transform), a transform with the AVX-512 kernels takes about a sixth of the time it takes with the plain C++ ones, with AVX2 about a fifth, and with SSE2 about a quarter. The benchmarks have the exact figures.
 
 An `Fft` remembers the width it was created with in its `lanes` field. Lower it to run a narrower set of kernels:
 

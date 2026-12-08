@@ -1,4 +1,4 @@
-// windows.cpp - the console on Windows 10 1809 and later: virtual
+// console_windows.cpp - the console on Windows 10 1809 and later: virtual
 // terminal input and output, UTF-8 code pages, ReadConsoleInputW for input.
 //
 // ReadFile on a UTF-8 console input corrupts non-ASCII characters, so input
