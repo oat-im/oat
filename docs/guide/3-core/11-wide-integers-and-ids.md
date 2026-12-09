@@ -83,7 +83,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(ids src/main.cpp)
@@ -182,4 +182,4 @@ A `Uuid` works as the key of a `Map` or a `Set` with nothing more to write: it i
 
 ---
 
-Next: [The operating system](../4-os/README.md)
+Next: [Writing an allocator](12-custom-allocators.md)

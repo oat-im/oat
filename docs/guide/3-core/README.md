@@ -18,4 +18,5 @@ Each chapter starts from the problem a type solves and the terms it uses, then s
 9. [Sorting and searching](09-sorting-and-searching.md): Sort an array of structs by any field, break ties by a second field, and find things in sorted data.
 10. [Hashing and random numbers](10-hashing-and-random.md): Hash your own key types for a `Map`, and draw random numbers that repeat from a seed.
 11. [128-bit integers and ids](11-wide-integers-and-ids.md): Do arithmetic that does not fit 64 bits with `u128` and `i128`, and keep, compare, print and parse ids with `Uuid`.
+12. [Writing an allocator](12-custom-allocators.md): Write an allocator of your own: first one that puts a budget on the heap, then a buddy allocator that serves a fixed pool of memory.
 <!-- /chapters -->

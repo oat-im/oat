@@ -10,7 +10,7 @@
 /// | Source | [`include/oat/memory.h`](../../include/oat/memory.h) |
 /// | Library | `oat::core` |
 /// | Namespace | `oat` |
-/// | Guide | [Allocators](../guide/2-thinking/01-allocators.md), [Arenas and lifetimes](../guide/2-thinking/02-arenas.md) |
+/// | Guide | [Allocators](../guide/2-thinking/01-allocators.md), [Arenas and lifetimes](../guide/2-thinking/02-arenas.md), [Writing an allocator](../guide/3-core/12-custom-allocators.md) |
 ///
 /// ## Types
 ///

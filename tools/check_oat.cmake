@@ -2,7 +2,7 @@
 #   - no #include <...> of a system or standard header, and no quoted include
 #     of a name without an extension ("vector")
 #   - no std:: at all: use oat's names (Str, Span, Option, none, Result, err,
-#     Expected, Atomic, oat::move, oat::forward)
+#     Expected, Atomic, oat::move, oat::forward, memcpy, bit_width)
 #   - no .value() or ->value() on a Result or Option (it aborts with
 #     exceptions off)
 # Comments are not skipped, so a banned name in a comment is flagged too. The
@@ -16,7 +16,7 @@
 
 set(inc_ok "oat/[a-z_/]+\\.h")
 set(bad "#[ \t]*include[ \t]*<|#[ \t]*include[ \t]*\"[^\".]*\"|std::|using[ \t]+namespace[ \t]+std|(\\.|->)value\\(\\)")
-set(hint "use oat's names instead of std:: (Str, Span, Option, none, Result, err, Expected, Atomic, oat::move, oat::forward)")
+set(hint "use oat's names instead of std:: (Str, Span, Option, none, Result, err, Expected, Atomic, oat::move, oat::forward, memcpy, bit_width)")
 if(OAT_LINT_MODE STREQUAL "oat")
   set(std_ok "expected|unexpected|optional|nullopt|nullopt_t|string_view|span|move|forward|atomic"
              "|size_t|ptrdiff_t|uint8_t|uint16_t|uint32_t|uint64_t|int8_t|int16_t|int32_t|int64_t"

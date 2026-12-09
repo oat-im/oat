@@ -36,6 +36,11 @@
 /// | [`Span`](base/Span.md) | `std::span<T>`: a view of a run of elements that someone else owns. |
 /// | [`move`](base/move.md) | `std::move`: casts a value so that it can be moved from. |
 /// | [`forward`](base/forward.md) | `std::forward`: passes an argument on with the value category it arrived with. |
+/// | [`memcpy`](base/memcpy.md) | `std::memcpy`: copies bytes between two blocks that do not overlap. |
+/// | [`memmove`](base/memmove.md) | `std::memmove`: copies bytes between two blocks that may overlap. |
+/// | [`memset`](base/memset.md) | `std::memset`: sets every byte of a block to one value. |
+/// | [`memcmp`](base/memcmp.md) | `std::memcmp`: compares two blocks byte by byte. |
+/// | [`bit_width`](base/bit_width.md) | `std::bit_width`: the number of bits needed to hold an unsigned value. |
 ///
 /// `Atomic<T>`, the name for `std::atomic<T>`, is declared in [`oat/atomic.h`](atomic.md), not in this header.
 ///
@@ -1256,6 +1261,173 @@ using std::forward;
 /// | [`forward`](forward.md) | Passes an argument on with the value category it arrived with. |
 /// | [`swap`](swap.md) | Exchanges two values by moving them. |
 using std::move;
+/// @page memcpy
+/// Brings `std::memcpy` into the namespace `oat`. `memcpy(dst, src, n)` copies `n` bytes from `src` to `dst`.
+///
+/// ## Parameters
+///
+/// | Name | Description |
+/// | --- | --- |
+/// | `dst` | The address to copy to. |
+/// | `src` | The address to copy from. |
+/// | `n` | The number of bytes to copy. |
+///
+/// ## Return value
+///
+/// `dst`.
+///
+/// ## Preconditions
+///
+/// The two blocks must not overlap. Both pointers must be valid even when `n` is 0.
+///
+/// ## Notes
+///
+/// Copy only types for which [`is_relocatable`](is_relocatable.md) is `true`. For blocks that may overlap, call [`memmove`](memmove.md).
+///
+/// ## Example
+///
+/// ```cpp
+/// u32 from[3] = {1, 2, 3};
+/// u32 to[3] = {};
+/// memcpy(to, from, sizeof(from));
+/// OAT_ASSERT(to[2] == 3);
+/// ```
+///
+/// ## See also
+///
+/// | | |
+/// | --- | --- |
+/// | [`memmove`](memmove.md) | Copies between blocks that may overlap. |
+/// | [`memset`](memset.md) | Sets every byte of a block to one value. |
+/// | [`Allocator`](../memory/Allocator.md) | An allocator copies a block with `memcpy` when it resizes the block to a new address. |
+using std::memcpy;
+/// @page memmove
+/// Brings `std::memmove` into the namespace `oat`. `memmove(dst, src, n)` copies `n` bytes from `src` to `dst`, and the two blocks may overlap.
+///
+/// ## Parameters
+///
+/// | Name | Description |
+/// | --- | --- |
+/// | `dst` | The address to copy to. |
+/// | `src` | The address to copy from. |
+/// | `n` | The number of bytes to copy. |
+///
+/// ## Return value
+///
+/// `dst`.
+///
+/// ## Example
+///
+/// ```cpp
+/// u32 v[4] = {1, 2, 3, 4};
+/// memmove(v + 1, v, 3 * sizeof(u32));   // shift three elements up by one
+/// OAT_ASSERT(v[1] == 1 && v[3] == 3);
+/// ```
+///
+/// ## See also
+///
+/// | | |
+/// | --- | --- |
+/// | [`memcpy`](memcpy.md) | Copies between blocks that do not overlap. |
+using std::memmove;
+/// @page memset
+/// Brings `std::memset` into the namespace `oat`. `memset(dst, value, n)` sets each of the `n` bytes at `dst` to `value`.
+///
+/// ## Parameters
+///
+/// | Name | Description |
+/// | --- | --- |
+/// | `dst` | The address of the block. |
+/// | `value` | The value for each byte. It is an `int` that is converted to `unsigned char`. |
+/// | `n` | The number of bytes to set. |
+///
+/// ## Return value
+///
+/// `dst`.
+///
+/// ## Example
+///
+/// ```cpp
+/// u8 bytes[16];
+/// memset(bytes, 0xff, sizeof(bytes));
+/// OAT_ASSERT(bytes[15] == 0xff);
+/// ```
+///
+/// ## See also
+///
+/// | | |
+/// | --- | --- |
+/// | [`memcpy`](memcpy.md) | Copies bytes from another block. |
+using std::memset;
+/// @page memcmp
+/// Brings `std::memcmp` into the namespace `oat`. `memcmp(a, b, n)` compares the first `n` bytes of two blocks as `unsigned char` values.
+///
+/// ## Parameters
+///
+/// | Name | Description |
+/// | --- | --- |
+/// | `a` | The address of the first block. |
+/// | `b` | The address of the second block. |
+/// | `n` | The number of bytes to compare. |
+///
+/// ## Return value
+///
+/// 0 if the blocks are equal. Otherwise a negative value if the first byte that differs is smaller in `a`, and a positive value if it is smaller in `b`.
+///
+/// ## Notes
+///
+/// Padding bytes inside a struct have no defined value, so two structs with equal members can compare unequal.
+///
+/// ## Example
+///
+/// ```cpp
+/// u8 a[3] = {1, 2, 3};
+/// u8 b[3] = {1, 2, 4};
+/// OAT_ASSERT(memcmp(a, b, 2) == 0);
+/// OAT_ASSERT(memcmp(a, b, 3) < 0);
+/// ```
+///
+/// ## See also
+///
+/// | | |
+/// | --- | --- |
+/// | [`memcpy`](memcpy.md) | Copies bytes from one block to another. |
+using std::memcmp;
+/// @page bit_width
+/// Brings `std::bit_width` into the namespace `oat`. `bit_width(x)` returns the number of bits needed to hold the unsigned value `x`: 0 for 0, and otherwise one more than the position of the highest set bit.
+///
+/// ## Parameters
+///
+/// | Name | Description |
+/// | --- | --- |
+/// | `x` | The value. Its type must be an unsigned integer type. |
+///
+/// ## Return value
+///
+/// The number of bits, as an `int`.
+///
+/// ## Notes
+///
+/// For `n` above zero, `bit_width(n - 1)` is the exponent of the smallest power of two that is not less than `n`. An allocator that hands out blocks in power-of-two sizes uses that to pick the size of a block.
+///
+/// ## Example
+///
+/// ```cpp
+/// OAT_ASSERT(bit_width(0u) == 0);
+/// OAT_ASSERT(bit_width(1u) == 1);
+/// OAT_ASSERT(bit_width(255u) == 8);
+/// OAT_ASSERT(bit_width(256u) == 9);
+///
+/// usize size = 100;
+/// OAT_ASSERT((usize{1} << bit_width(size - 1)) == 128);
+/// ```
+///
+/// ## See also
+///
+/// | | |
+/// | --- | --- |
+/// | [`Allocator`](../memory/Allocator.md) | The interface a custom allocator implements. |
+using std::bit_width;
 
 } // namespace oat
 

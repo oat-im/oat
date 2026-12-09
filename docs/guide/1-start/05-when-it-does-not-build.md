@@ -106,9 +106,10 @@ The lint is the check of your sources that `LINT src` in `oat_use` turns on. It 
 /home/you/hello/src/main.cpp:1: oat lint: #include <vector>
 /home/you/hello/src/main.cpp:4: oat lint: // was: std::vector<int> v_
 /home/you/hello/src/main.cpp:8: oat lint:   return (int)n.value()_
-CMake Error at build/_deps/oat-src/tools/check_oat.cmake:51 (message):
+CMake Error at build/_deps/oat-src/tools/check_oat.cmake:54 (message):
   oat lint: 3 violation(s); use oat's names instead of std:: (Str, Span,
-  Option, none, Result, err, Expected, Atomic, oat::move, oat::forward)
+  Option, none, Result, err, Expected, Atomic, oat::move, oat::forward,
+  memcpy, bit_width)
 ```
 
 | The line has | Cause | Fix |

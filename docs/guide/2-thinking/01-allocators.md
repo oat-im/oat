@@ -16,7 +16,7 @@ block = h.resize(block, 64, 256, 16); // grow it; it may move
 h.free(block, 256);                   // you say how big it was
 ```
 
-Those three calls are the whole interface. The second number given to `alloc` is the alignment: the block's address will be a multiple of it. You will rarely write these calls yourself: containers make them for you. Any function that handles all three, paired with its context, is an allocator, and every container works with any allocator.
+Those three calls are the whole interface. The second number given to `alloc` is the alignment: the block's address will be a multiple of it. You will rarely write these calls yourself: containers make them for you. Any function that handles all three, paired with its context, is an allocator, and every container works with any allocator. [Writing an allocator](../3-core/12-custom-allocators.md) shows how to write one.
 
 ## Calls that can grow take the allocator
 
@@ -96,7 +96,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(leak src/main.cpp)

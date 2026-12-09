@@ -64,15 +64,15 @@ set(OAT_BUILD_TUI ON)
 set(OAT_BUILD_MATH ON)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(analyzer src/main.cpp)
 oat_use(analyzer tui math LINT src)
-target_precompile_headers(analyzer PRIVATE <math.h> <string.h>)
+target_precompile_headers(analyzer PRIVATE <math.h>)
 ```
 
-The whole program is one file, `src/main.cpp`. `<string.h>` joins the precompiled headers for `memmove` and `memcpy`.
+The whole program is one file, `src/main.cpp`. It calls `memmove` and `memcpy`, which `oat/base.h` brings into the namespace `oat`.
 
 ```cpp file=math-analyzer/src/main.cpp
 using namespace oat;

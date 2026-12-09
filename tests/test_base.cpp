@@ -67,6 +67,23 @@ static int defer_early_return(int v, int& ran) {
   return v;
 }
 
+TEST(base_bytes_and_bits) {
+  u32 from[4] = {1, 2, 3, 4};
+  u32 to[4] = {};
+  CHECK(oat::memcpy(to, from, sizeof(from)) == to);
+  CHECK(oat::memcmp(to, from, sizeof(from)) == 0);
+  oat::memmove(to + 1, to, 3 * sizeof(u32));
+  CHECK(to[0] == 1 && to[1] == 1 && to[2] == 2 && to[3] == 3);
+  CHECK(oat::memcmp(to, from, sizeof(from)) < 0);
+  oat::memset(to, 0, sizeof(to));
+  CHECK(to[0] == 0 && to[3] == 0);
+
+  CHECK(oat::bit_width(0u) == 0);
+  CHECK(oat::bit_width(1u) == 1);
+  CHECK(oat::bit_width(255u) == 8);
+  CHECK(oat::bit_width(u64{1} << 40) == 41);
+}
+
 TEST(base_defer) {
   int order[3] = {};
   int n = 0;

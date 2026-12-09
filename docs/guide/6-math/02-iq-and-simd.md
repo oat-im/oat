@@ -33,9 +33,10 @@ Complex twice = v + v;
 ```console
 $ cmake --build build
 /home/you/iq/src/main.cpp:10: oat lint:   Complex v = std::polar(amplitude, angle)_
-CMake Error at build/_deps/oat-src/tools/check_oat.cmake:51 (message):
+CMake Error at build/_deps/oat-src/tools/check_oat.cmake:54 (message):
   oat lint: 1 violation(s); use oat's names instead of std:: (Str, Span,
-  Option, none, Result, err, Expected, Atomic, oat::move, oat::forward)
+  Option, none, Result, err, Expected, Atomic, oat::move, oat::forward,
+  memcpy, bit_width)
 ```
 
 ## A spectrum of IQ samples
@@ -51,7 +52,7 @@ set(OAT_BUILD_OS OFF)
 set(OAT_BUILD_MATH ON)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(iq src/main.cpp)

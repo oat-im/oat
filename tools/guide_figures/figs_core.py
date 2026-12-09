@@ -428,6 +428,38 @@ def uuid_layout():
     return f
 
 
+# ---------------------------------------------------------------- chapter 12
+
+def buddy():
+    f = Figure("core-buddy", 960, 300, "A buddy allocator serves a request for 100 bytes from a free pool of 512: it "
+               "splits the pool into two blocks of 256, splits the first of them into two of 128 and hands out the "
+               "first 128. When that block is freed it merges with the free block beside it into 256, and "
+               "that block merges with its neighbour into the whole pool again")
+    f.add(f.text(40, 54, "A request for 100 bytes, then its free", 26, weight=700))
+    unit = 880 / 512
+    frames = [
+        ([(512, "512 free", "empty")],
+         "The pool starts as one free block of 512 bytes."),
+        ([(256, "256 free", "honey"), (256, "256 free", "honey")],
+         "No block of 128 is free, so the pool is split into two buddies."),
+        ([(128, "128 in use", "used"), (128, "128 free", "empty"), (256, "256 free", "empty")],
+         "The first half is split again, and the request gets the first 128 bytes."),
+        ([(256, "256 free", "matcha"), (256, "256 free", "empty")],
+         "On free, the block's buddy is free too, so the two become one block."),
+        ([(512, "512 free", "matcha")],
+         "That block's buddy is free as well, and the pool is whole again."),
+    ]
+
+    def frame(i):
+        blocks, sentence = frames[i]
+        cells = f.cells(40, 110, [b[1] for b in blocks], h=64, widths=[b[0] * unit for b in blocks],
+                        states=[b[2] for b in blocks])
+        return cells + caption(f, 244, i + 1, sentence)
+
+    f.add(f.steps([frame(i) for i in range(len(frames))], 3.4, rest=2))
+    return f
+
+
 FIGURES = {
     "core-choose": choose,
     "core-remove": remove,
@@ -442,4 +474,5 @@ FIGURES = {
     "core-seed": seed,
     "core-print": print_types,
     "core-uuid": uuid_layout,
+    "core-buddy": buddy,
 }

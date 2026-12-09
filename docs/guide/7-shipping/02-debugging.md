@@ -25,7 +25,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(scores src/main.cpp)
@@ -126,7 +126,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(leak src/main.cpp)
@@ -223,7 +223,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(stale src/main.cpp)
@@ -278,7 +278,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(stale src/main.cpp)

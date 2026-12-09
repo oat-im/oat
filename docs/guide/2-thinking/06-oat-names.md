@@ -6,7 +6,7 @@ The earlier chapters covered allocators, arenas, plain-data containers, indices 
 
 ## The names oat keeps
 
-oat does not replace all of the standard library. It uses a few standard types directly, under names of its own:
+oat does not replace all of the standard library. It uses a few standard types and functions directly, under names of its own:
 
 | oat name | What it is | Use it for |
 | --- | --- | --- |
@@ -17,8 +17,10 @@ oat does not replace all of the standard library. It uses a few standard types d
 | `Span<T>` | `std::span<T>` | A view of elements owned elsewhere |
 | `Atomic<T>` | `std::atomic<T>` | A value several threads may change |
 | `oat::move`, `oat::forward` | `std::move`, `std::forward` | Rarely needed: plain data is copied |
+| `memcpy`, `memmove`, `memset`, `memcmp` | `std::memcpy` and the rest | Copy, fill and compare raw bytes |
+| `bit_width` | `std::bit_width` | The number of bits an unsigned value needs |
 
-These are other names for the same types, not copies of them. A `Str` *is* a `string_view`: it has `size()`, `substr()`, `starts_with()` and the rest, and it can be handed to any library that takes one.
+These are other names for the same types and functions, not copies of them. A `Str` *is* a `string_view`: it has `size()`, `substr()`, `starts_with()` and the rest, and it can be handed to any library that takes one.
 
 The numeric types are spelled the short way as well: `u8`, `u16`, `u32`, `u64`, the signed `i8` to `i64`, `f32`, `f64`, and `usize` for a size the width of a pointer.
 
@@ -143,7 +145,7 @@ include(FetchContent)
 set(OAT_BUILD_OS OFF)
 FetchContent_Declare(oat
   GIT_REPOSITORY https://github.com/oat-im/oat.git
-  GIT_TAG        v0.2.4)
+  GIT_TAG        v0.2.5)
 FetchContent_MakeAvailable(oat)
 
 add_executable(words src/main.cpp)
