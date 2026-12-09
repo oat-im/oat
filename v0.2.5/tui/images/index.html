@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Images and what the terminal can draw · oat</title>
+<meta name="description" content="Show pixel images in the terminal, move and swap them, and write a program that still works where the terminal has no graphics at all.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Images and what the terminal can draw · oat">
+<meta property="og:description" content="Show pixel images in the terminal, move and swap them, and write a program that still works where the terminal has no graphics at all.">
+<meta property="og:image" content="https://library.oat.im/v0.2.5/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-magenta" data-root="../../" data-page="tui/images/" data-version="v0.2.5">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.5</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.5</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/" aria-current="page"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../tui/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg>Terminal UI</a><span>chapter 8 of 9</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i></span></p><h1>Images and what the terminal can draw</h1><p>Show pixel images in the terminal, move and swap them, and write a program that still works where the terminal has no graphics at all.</p>
+<p>Some terminals can draw real pixels, most cannot, and a program does not know which it has until it asks. <code>oat::tui</code> asks for you and, from the answer, draws an image with Kitty graphics, Sixel or half blocks. This chapter assumes you have read <a href="../../tui/drawing/">Cells, colours and text</a>.</p>
+<h2 id="the-stand-needs-a-picture">The stand needs a picture</h2>
+<p>Customers in the queue at your bubble tea stand cannot see a drink until Mina, who makes the drinks, hands it over, and many of them ask what the green flavour looks like. You want a picture of a cup on the screen in the colour of that flavour, one key to switch the flavour, and the arrow keys to move the picture to an empty part of the screen. The old laptop's terminal cannot draw pixels, so the picture has to work there as well. You try it in a program of its own before it goes next to the counter.</p>
+<p>You will get there in three steps:</p>
+<ol>
+<li>The picture, written as text and turned into pixels.</li>
+<li>A model that moves the cup and picks its flavour.</li>
+<li>A loop that waits for the terminal's answer and hands it the pictures.</li>
+</ol>
+<h2 id="three-ways-to-draw-a-picture">Three ways to draw a picture</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th><code>Graphics::</code></th>
+<th>How the image is drawn</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Kitty</code></td>
+<td>Real pixels, uploaded once and shown as an overlay.</td>
+<td>A terminal with the Kitty graphics protocol, such as Kitty or Ghostty.</td>
+</tr>
+<tr>
+<td><code>Sixel</code></td>
+<td>Real pixels, sent again whenever the image moves or changes.</td>
+<td>A terminal that reports Sixel, and a known cell size in pixels.</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>Half blocks: characters that split a cell into an upper and a lower half, each with its own colour. Two &quot;pixels&quot; per cell.</td>
+<td>Nothing. Every terminal can do it.</td>
+</tr>
+</tbody>
+</table></div>
+<p>You write the same code for all three. The renderer picks by looking at <code>term.caps</code>, a <code>Caps</code> struct that says what this terminal can do: the graphics mode, whether colours are 24-bit or a palette of 256, and the size of a cell in pixels if it is known.</p>
+<p><span class="figure"><a href="../../assets/img/guide/tui-halfblock.svg"><img src="../../assets/img/guide/tui-halfblock.svg" alt="On the left a small pixel image, four pixels wide and four high. On the right the same image as two rows of four terminal cells: each cell holds the upper-half-block character, with the upper pixel as its foreground colour and the lower pixel as its background colour." width="960" height="400" loading="lazy"></a><span class="caption">Half blocks: one character, two colours, two pixels.</span></span></p>
+<p>Every screenshot in this guide is taken on a terminal without graphics, so the pictures in this chapter show the half-block version. On a terminal with Kitty graphics the same program draws the image at full resolution.</p>
+<h2 id="step-1-the-picture-as-pixels">Step 1: the picture as pixels</h2>
+<p>Before any terminal can show the cup, the program needs it as pixels. The cup is small enough to type in by hand.</p>
+<details><summary>The build file</summary>
+<p>The build file is the one from the first chapter. This program calls no C function, so it does not need the <code>&lt;math.h&gt;</code> line from the chapter on charts.</p>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">tea-stand</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)   <span class="co"># nothing here needs the OS layer, or SDL3
+</span><span class="kw">set</span>(<span class="st">OAT_BUILD_TUI</span> <span class="st">ON</span>)   <span class="co"># build oat::tui, which is off by default
+</span><span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.5</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">tea-stand</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">tea-stand</span> <span class="st">tui</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<h3 id="the-picture">The picture</h3>
+<p>This <code>src/main.cpp</code> replaces the one from the chapter before. The model, <code>update</code>, <code>view</code>, the loop and the <code>Resize</code> message carry over from earlier chapters; the picture and the calls that show it are new. The menu, the sales and the charts are left out, because this program only tries the picture.</p>
+<p><code>src/main.cpp</code> is the five blocks that follow, in order. The first block holds the picture, written as text with one character per pixel:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+<span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>::<span class="ty">tui</span>;
+
+<span class="kw">inline</span> <span class="kw">constexpr</span> <a href="../../reference/base/u8/"><span class="ty">u16</span></a> PX = <span class="nu">16</span>;       <span class="co">// the picture is 16 x 16 pixels
+</span><span class="kw">inline</span> <span class="kw">constexpr</span> <a href="../../reference/base/u8/"><span class="ty">u16</span></a> <span class="mc">CUP_COLS</span> = <span class="nu">16</span>; <span class="co">// and is shown over 16 x 8 cells
+</span><span class="kw">inline</span> <span class="kw">constexpr</span> <a href="../../reference/base/u8/"><span class="ty">u16</span></a> <span class="mc">CUP_ROWS</span> = <span class="nu">8</span>;
+
+<span class="co">// One character per pixel. &#x27;.&#x27; is transparent.
+</span><span class="kw">static</span> <span class="kw">constexpr</span> <span class="kw">const</span> <span class="ty">char</span>* <span class="mc">CUP</span>[PX] = {
+    <span class="st">&quot;</span><span class="st">...........ss...</span><span class="st">&quot;</span>, <span class="co">// s: the straw
+</span>    <span class="st">&quot;</span><span class="st">..........ss....</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">.........ss.....</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">..llllllssllll..</span><span class="st">&quot;</span>, <span class="co">// l: the lid
+</span>    <span class="st">&quot;</span><span class="st">.llllllllllllll.</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">..cttttttttttc..</span><span class="st">&quot;</span>, <span class="co">// c: the cup, t: the tea
+</span>    <span class="st">&quot;</span><span class="st">..cttttttttttc..</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">..cttttttttttc..</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">...cttttttttc...</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">...cttttttttc...</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">...ctptttptpc...</span><span class="st">&quot;</span>, <span class="co">// p: pearls
+</span>    <span class="st">&quot;</span><span class="st">...cptptptttc...</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">....ctptptpc....</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">....cpptpppc....</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">....cccccccc....</span><span class="st">&quot;</span>,
+    <span class="st">&quot;</span><span class="st">................</span><span class="st">&quot;</span>,
+};</code></pre></div>
+<p><code>cup_pixels</code> turns the text into the bytes an image is made of: red, green, blue and alpha for each pixel:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="co">// The picture as RGBA bytes, with the tea in the colour given.
+</span><span class="kw">static</span> <span class="ty">void</span> <span class="fn">cup_pixels</span>(<a href="../../reference/tui/base/Color/"><span class="ty">Color</span></a> tea, <a href="../../reference/base/u8/"><span class="ty">u8</span></a> out[PX * PX * <span class="nu">4</span>]) {
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; PX * PX; ++i) {
+    <a href="../../reference/tui/base/Color/"><span class="ty">Color</span></a> c;
+    <span class="kw">switch</span> (<span class="mc">CUP</span>[i / PX][i % PX]) {
+    <span class="kw">case</span> <span class="st">&#x27;</span><span class="st">s</span><span class="st">&#x27;</span>: c = <a href="../../reference/tui/base/Color/rgb/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/rgb/">rgb</a>(<span class="nu">240</span>, <span class="nu">106</span>, <span class="nu">203</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="st">&#x27;</span><span class="st">l</span><span class="st">&#x27;</span>: c = <a href="../../reference/tui/base/Color/rgb/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/rgb/">rgb</a>(<span class="nu">255</span>, <span class="nu">255</span>, <span class="nu">255</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="st">&#x27;</span><span class="st">c</span><span class="st">&#x27;</span>: c = <a href="../../reference/tui/base/Color/rgb/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/rgb/">rgb</a>(<span class="nu">169</span>, <span class="nu">179</span>, <span class="nu">189</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="st">&#x27;</span><span class="st">p</span><span class="st">&#x27;</span>: c = <a href="../../reference/tui/base/Color/rgb/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/rgb/">rgb</a>(<span class="nu">60</span>, <span class="nu">40</span>, <span class="nu">30</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="st">&#x27;</span><span class="st">t</span><span class="st">&#x27;</span>: c = tea; <span class="kw">break</span>;
+    <span class="kw">default</span>: <span class="kw">break</span>;
+    }
+    <a href="../../reference/base/u8/"><span class="ty">u8</span></a>* px = out + i * <span class="nu">4</span>;
+    px[<span class="nu">0</span>] = c.<a href="../../reference/tui/base/Color/#Color.r">r</a>;
+    px[<span class="nu">1</span>] = c.<a href="../../reference/tui/base/Color/#Color.g">g</a>;
+    px[<span class="nu">2</span>] = c.<a href="../../reference/tui/base/Color/#Color.b">b</a>;
+    px[<span class="nu">3</span>] = c.<a href="../../reference/tui/base/Color/#Color.kind">kind</a> == <a href="../../reference/tui/base/ColorKind/"><span class="ty">ColorKind</span></a>::<a href="../../reference/tui/base/ColorKind/#ColorKind.Rgb"><span class="ty">Rgb</span></a> ? <span class="nu">255</span> : <span class="nu">0</span>; <span class="co">// alpha: opaque or transparent
+</span>  }
+}</code></pre></div>
+<h2 id="step-2-a-cup-that-moves">Step 2: a cup that moves</h2>
+<p>Where the cup stands and which flavour it shows are things the program knows, so they go in the model.</p>
+<h3 id="the-model-and-update">The model and <code>update</code></h3>
+<p>The model holds where the cup is, in cells, and which flavour it has. <code>update</code> moves it and keeps it inside the window:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">struct</span> <span class="ty">Model</span> {
+  <a href="../../reference/base/u8/"><span class="ty">u16</span></a> cols = <span class="nu">80</span>;
+  <a href="../../reference/base/u8/"><span class="ty">u16</span></a> rows = <span class="nu">24</span>;
+  <a href="../../reference/base/u8/"><span class="ty">u16</span></a> x = <span class="nu">4</span>; <span class="co">// where the cup is, in cells
+</span>  <a href="../../reference/base/u8/"><span class="ty">u16</span></a> y = <span class="nu">3</span>;
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> flavour = <span class="nu">0</span>;
+  <span class="ty">bool</span> quit = <span class="kw">false</span>;
+};
+
+<span class="ty">void</span> <span class="fn">update</span>(<span class="ty">Model</span>&amp; m, <span class="kw">const</span> <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a>&amp; msg) {
+  <span class="kw">if</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a> == <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Resize"><span class="ty">Resize</span></a>) {
+    m.cols = msg.<a href="../../reference/tui/msg/Msg/#Msg.resize">resize</a>.<a href="../../reference/tui/msg/ResizeMsg/#ResizeMsg.cols">cols</a>;
+    m.rows = msg.<a href="../../reference/tui/msg/Msg/#Msg.resize">resize</a>.<a href="../../reference/tui/msg/ResizeMsg/#ResizeMsg.rows">rows</a>;
+  }
+  <span class="kw">if</span> (msg.<a href="../../reference/tui/msg/Msg/#Msg.kind">kind</a> == <a href="../../reference/tui/msg/MsgKind/"><span class="ty">MsgKind</span></a>::<a href="../../reference/tui/msg/MsgKind/#MsgKind.Key"><span class="ty">Key</span></a>) {
+    <span class="kw">const</span> <a href="../../reference/tui/msg/KeyMsg/"><span class="ty">KeyMsg</span></a>&amp; k = msg.<a href="../../reference/tui/msg/Msg/#Msg.key">key</a>;
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Left"><span class="ty">Left</span></a> &amp;&amp; m.x &gt;= <span class="nu">2</span>) m.x -= <span class="nu">2</span>;
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Right"><span class="ty">Right</span></a>) m.x += <span class="nu">2</span>;
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Up"><span class="ty">Up</span></a> &amp;&amp; m.y &gt;= <span class="nu">1</span>) m.y -= <span class="nu">1</span>;
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Down"><span class="ty">Down</span></a>) m.y += <span class="nu">1</span>;
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a> &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">f</span><span class="st">&#x27;</span>) m.flavour = <span class="nu">1</span> - m.flavour;
+    <span class="kw">if</span> (k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.key">key</a> == <a href="../../reference/tui/msg/Key/"><span class="ty">Key</span></a>::<a href="../../reference/tui/msg/Key/#Key.Char"><span class="ty">Char</span></a> &amp;&amp; k.<a href="../../reference/tui/msg/KeyMsg/#KeyMsg.codepoint">codepoint</a> == <span class="st">&#x27;</span><span class="st">q</span><span class="st">&#x27;</span>) m.quit = <span class="kw">true</span>;
+  }
+  <span class="co">// A placement that is not wholly on screen is not shown: keep it inside.
+</span>  <span class="kw">if</span> (m.cols &gt;= <span class="mc">CUP_COLS</span>) m.x = min&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(m.x, m.cols - <span class="mc">CUP_COLS</span>);
+  <span class="kw">if</span> (m.rows &gt;= <span class="mc">CUP_ROWS</span> + <span class="nu">2</span>) m.y = clamp&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(m.y, <span class="nu">1</span>, m.rows - <span class="mc">CUP_ROWS</span> - <span class="nu">1</span>);
+}</code></pre></div>
+<h3 id="view"><code>view</code></h3>
+<p><code>view</code> draws a status line that says which way of drawing a picture this terminal uses (half blocks, Sixel or Kitty graphics), and a pattern of dots. It does not draw the cup:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="co">// caps: what the terminal can draw. A fact about it, not part of the model.
+</span><span class="ty">void</span> <span class="fn">view</span>(<span class="kw">const</span> <span class="ty">Model</span>&amp; m, <span class="kw">const</span> <a href="../../reference/tui/base/Caps/"><span class="ty">Caps</span></a>&amp; caps, <a href="../../reference/tui/buffer/Buffer/"><span class="ty">Buffer</span></a>&amp; frame) {
+  <span class="kw">static</span> <span class="kw">constexpr</span> <span class="kw">const</span> <span class="ty">char</span>* <span class="mc">MODES</span>[] = {<span class="st">&quot;</span><span class="st">half blocks</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">Sixel</span><span class="st">&quot;</span>,
+                                          <span class="st">&quot;</span><span class="st">Kitty graphics</span><span class="st">&quot;</span>};
+  <span class="ty">char</span> text[<span class="nu">96</span>];
+  <span class="ty">char</span> size[<span class="nu">24</span>];
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> cell = <span class="st">&quot;</span><span class="st">unknown</span><span class="st">&quot;</span>;
+  <span class="kw">if</span> (caps.<a href="../../reference/tui/base/Caps/#Caps.cell_w">cell_w</a>)
+    cell = <a href="../../reference/str/format_into/">format_into</a>(size, <span class="st">&quot;</span><span class="st">%u x %u pixels</span><span class="st">&quot;</span>, caps.<a href="../../reference/tui/base/Caps/#Caps.cell_w">cell_w</a>, caps.<a href="../../reference/tui/base/Caps/#Caps.cell_h">cell_h</a>);
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> status = <a href="../../reference/str/format_into/">format_into</a>(text, <span class="st">&quot;</span><span class="st"> images: %s   colour: %s   cell: %s</span><span class="st">&quot;</span>,
+                           <span class="mc">MODES</span>[<span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(caps.<a href="../../reference/tui/base/Caps/#Caps.graphics">graphics</a>)],
+                           caps.<a href="../../reference/tui/base/Caps/#Caps.depth">depth</a> == <a href="../../reference/tui/base/ColorDepth/"><span class="ty">ColorDepth</span></a>::<a href="../../reference/tui/base/ColorDepth/#ColorDepth.TrueColor"><span class="ty">TrueColor</span></a> ? <span class="st">&quot;</span><span class="st">24-bit</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">256</span><span class="st">&quot;</span>,
+                           cell);
+  <span class="co">// A pattern behind the picture: it shows through the transparent pixels.
+</span>  frame.<a href="../../reference/tui/buffer/Buffer/fill/">fill</a>(<a href="../../reference/tui/base/Rect/"><span class="ty">Rect</span></a>{<span class="nu">0</span>, <span class="nu">1</span>, frame.<a href="../../reference/tui/buffer/Buffer/#Buffer.w">w</a>, <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(frame.<a href="../../reference/tui/buffer/Buffer/#Buffer.h">h</a> - <span class="nu">2</span>)}, <span class="st">&quot;</span><span class="st">\xc2</span><span class="st">\xb7</span><span class="st">&quot;</span>,
+             <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.fg = <a href="../../reference/tui/base/Color/indexed/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/indexed/">indexed</a>(<span class="nu">240</span>)});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">0</span>, <span class="nu">0</span>, status, <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Bold</span></a>});
+  frame.<a href="../../reference/tui/buffer/Buffer/put/">put</a>(<span class="nu">1</span>, <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(frame.<a href="../../reference/tui/buffer/Buffer/#Buffer.h">h</a> - <span class="nu">1</span>), <span class="st">&quot;</span><span class="st">arrows move   f flavour   q quit</span><span class="st">&quot;</span>,
+            <a href="../../reference/tui/base/Style/"><span class="ty">Style</span></a>{.attrs = <a href="../../reference/tui/base/Bold/">attr</a>::<a href="../../reference/tui/base/Bold/"><span class="ty">Dim</span></a>});
+}</code></pre></div>
+<h2 id="step-3-hand-the-picture-to-the-terminal">Step 3: hand the picture to the terminal</h2>
+<p>The loop in <code>main</code> is the part that talks to the terminal, so it puts the cup on the screen once the terminal has said what it can draw.</p>
+<h3 id="the-terminal-has-to-answer-first">The terminal has to answer first</h3>
+<p><code>open</code> sends the terminal three questions and returns without waiting. The answers arrive as messages a moment later, <code>Application</code> reads them, and then sets <code>app.ready</code> to <code>true</code> and fills in <code>app.term.caps</code>. A terminal that never answers is given up on after one second and gets text only.</p>
+<p>Until <code>ready</code> is true the caps are the cautious default: no graphics, 256 colours. Text drawn in that time is fine. Anything that depends on the caps, above all the size of an image in pixels, has to wait.</p>
+<h3 id="main"><code>main</code></h3>
+<p><code>main</code> waits for the terminal's answer, hands it the two pictures once, then on every trip tells it where the cup is and which picture to show. The sections after the screenshot explain each call:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code><span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+  <a href="../../reference/tui/app/Application/"><span class="ty">Application</span></a> app;
+  <span class="kw">if</span> (!app.<a href="../../reference/tui/app/Application/open/">open</a>({}, h)) <span class="kw">return</span> <span class="nu">1</span>;
+
+  <span class="ty">Model</span> model;
+  model.cols = app.<a href="../../reference/tui/app/Application/#Application.cols">cols</a>;
+  model.rows = app.<a href="../../reference/tui/app/Application/#Application.rows">rows</a>;
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> images[<span class="nu">2</span>] = {};
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> cup = <span class="nu">0</span>; <span class="co">// the placement; 0 until the terminal has answered
+</span>
+  <a href="../../reference/tui/msg/Msg/"><span class="ty">Msg</span></a> msg;
+  <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/wait/">wait</a>()) {
+    <span class="kw">while</span> (app.<a href="../../reference/tui/app/Application/next/">next</a>(msg)) update(model, msg);
+    <span class="kw">if</span> (model.quit) app.<a href="../../reference/tui/app/Application/quit/">quit</a>();
+    <span class="kw">if</span> (!app.<a href="../../reference/tui/app/Application/#Application.ready">ready</a>) <span class="kw">continue</span>; <span class="co">// nothing is drawn until the terminal has answered
+</span>
+    <a href="../../reference/tui/base/Rect/"><span class="ty">Rect</span></a> where{model.x, model.y, <span class="mc">CUP_COLS</span>, <span class="mc">CUP_ROWS</span>};
+    <span class="kw">if</span> (cup == <span class="nu">0</span>) {
+      <span class="kw">const</span> <a href="../../reference/tui/base/Caps/"><span class="ty">Caps</span></a>&amp; caps = app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/#Terminal.caps">caps</a>;
+      <span class="co">// With a known cell size, scale to the exact pixels the cells cover.
+</span>      <a href="../../reference/base/u8/"><span class="ty">u16</span></a> w = caps.<a href="../../reference/tui/base/Caps/#Caps.cell_w">cell_w</a> ? <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(<span class="mc">CUP_COLS</span> * caps.<a href="../../reference/tui/base/Caps/#Caps.cell_w">cell_w</a>) : PX;
+      <a href="../../reference/base/u8/"><span class="ty">u16</span></a> h_px = caps.<a href="../../reference/tui/base/Caps/#Caps.cell_h">cell_h</a> ? <span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u16</span></a>&gt;(<span class="mc">CUP_ROWS</span> * caps.<a href="../../reference/tui/base/Caps/#Caps.cell_h">cell_h</a>) : PX;
+      <a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u8</span></a>&gt; scaled;
+      scaled.<a href="../../reference/array/Array/resize/">resize</a>(<span class="kw">static_cast</span>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt;(w) * h_px * <span class="nu">4</span>, h);
+      <span class="kw">static</span> <span class="kw">constexpr</span> <a href="../../reference/tui/base/Color/"><span class="ty">Color</span></a> <span class="mc">TEAS</span>[<span class="nu">2</span>] = {<a href="../../reference/tui/base/Color/rgb/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/rgb/">rgb</a>(<span class="nu">214</span>, <span class="nu">170</span>, <span class="nu">120</span>),
+                                        <a href="../../reference/tui/base/Color/rgb/"><span class="ty">Color</span></a>::<a href="../../reference/tui/base/Color/rgb/">rgb</a>(<span class="nu">75</span>, <span class="nu">224</span>, <span class="nu">138</span>)};
+      <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">2</span>; ++i) {
+        <a href="../../reference/base/u8/"><span class="ty">u8</span></a> art[PX * PX * <span class="nu">4</span>];
+        cup_pixels(<span class="mc">TEAS</span>[i], art);
+        images[i] = app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/add_image/">add_image</a>(
+            <a href="../../reference/tui/image/scale_nearest/">scale_nearest</a>(<a href="../../reference/tui/image/Pixels/"><span class="ty">Pixels</span></a>{art, PX, PX}, w, h_px, scaled.<a href="../../reference/array/Array/span/">span</a>()), h);
+      }
+      scaled.<a href="../../reference/array/Array/free/">free</a>(h);
+      cup = app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/place/">place</a>(images[<span class="nu">0</span>], where, h);
+    }
+    app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/move_placement/">move_placement</a>(cup, where);
+    app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/set_placement_image/">set_placement_image</a>(cup, images[model.flavour]);
+
+    view(model, app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/#Terminal.caps">caps</a>, app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/begin_frame/">begin_frame</a>());
+    app.<a href="../../reference/tui/app/Application/#Application.term">term</a>.<a href="../../reference/tui/terminal/Terminal/end_frame/">end_frame</a>(h);
+  }
+  app.<a href="../../reference/tui/app/Application/close/">close</a>();
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<p><span class="figure"><a href="../../assets/img/guide/tui-images.svg"><img src="../../assets/img/guide/tui-images.svg" alt="A terminal with a status line that reads &quot;images: half blocks, colour: 24-bit, cell: unknown&quot; above a field of dots. A blocky picture of a bubble tea cup with a pink straw moves to the right in steps, changes its tea from brown to green, and moves down. The dots show through the empty corners of the picture." width="577" height="337" loading="lazy"></a><span class="caption"><code>tea-stand</code>: arrows move the cup, <code>f</code> changes the flavour.</span></span></p>
+<h3 id="images-and-placements">Images and placements</h3>
+<p>There are two kinds of id:</p>
+<ul>
+<li>An <strong>image</strong> is pixels you hand to the terminal once. <code>add_image(pixels, h)</code> copies them and returns an image id.</li>
+<li>A <strong>placement</strong> is an image shown over a rectangle of cells. <code>place(image, cells, h)</code> returns a placement id. One image can have many placements, which is how a map draws a hundred tiles from four pictures.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>term.add_image(Pixels{rgba, w, h}, a)</code></td>
+<td>Registers a copy of the pixels. Ids count up from 1 and are never reused.</td>
+</tr>
+<tr>
+<td><code>term.place(image, cells, a)</code></td>
+<td>Shows the image over <code>cells</code> from the next frame on.</td>
+</tr>
+<tr>
+<td><code>term.move_placement(id, cells)</code></td>
+<td>Moves or resizes a placement.</td>
+</tr>
+<tr>
+<td><code>term.set_placement_image(id, image)</code></td>
+<td>Shows another image in the same place.</td>
+</tr>
+<tr>
+<td><code>term.remove_placement(id)</code></td>
+<td>Stops showing it.</td>
+</tr>
+<tr>
+<td><code>term.remove_image(image, a)</code></td>
+<td>Frees the pixels. No placement may still use the image.</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of these draw. They change what the terminal <em>should</em> show, and the next <code>end_frame</code> sends whatever is needed to get there. A frame in which no placement changed sends no image bytes at all, so calling <code>move_placement</code> with the same rectangle every frame, as the program does, costs nothing.</p>
+<p>Placements are not part of <code>view</code>. <code>view</code> fills a buffer that is thrown away each frame; placements stay until you change them. The loop therefore keeps them in step with the model: after <code>update</code>, it tells the terminal where the model says the cup is.</p>
+<p><code>Pixels</code> is a pointer to RGBA bytes, four per pixel, row after row, and a width and height. Alpha is all or nothing: a value below 128 is transparent, and anything else is opaque.</p>
+<h3 id="sharp-pixels">Sharp pixels</h3>
+<p>Pixel art should stay blocky when it is enlarged. With Kitty graphics the terminal scales an image smoothly to fit its cells, which blurs it. (With Sixel, oat scales it itself with hard edges.) The fix is to scale it yourself, with hard edges, to exactly the size in pixels that the placement covers:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/u8/"><span class="ty">u8</span></a> art[<span class="nu">16</span> * <span class="nu">16</span> * <span class="nu">4</span>] = {};          <span class="co">// a 16 x 16 picture
+</span><a href="../../reference/array/Array/"><span class="ty">Array</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u8</span></a>&gt; big;
+big.<a href="../../reference/array/Array/resize/">resize</a>(<span class="nu">160</span> * <span class="nu">160</span> * <span class="nu">4</span>, h);      <span class="co">// room for 160 x 160
+</span><a href="../../reference/tui/image/Pixels/"><span class="ty">Pixels</span></a> scaled = <a href="../../reference/tui/image/scale_nearest/">scale_nearest</a>(<a href="../../reference/tui/image/Pixels/"><span class="ty">Pixels</span></a>{art, <span class="nu">16</span>, <span class="nu">16</span>}, <span class="nu">160</span>, <span class="nu">160</span>, big.<a href="../../reference/array/Array/span/">span</a>());
+big.<a href="../../reference/array/Array/free/">free</a>(h);                       <span class="co">// after add_image has copied it</span></code></pre></div>
+<p><code>scale_nearest</code> repeats pixels and blends nothing. The program computes the target size from the cell size: 16 columns of <code>cell_w</code> pixels by 8 rows of <code>cell_h</code>. That is why the loop waits for <code>ready</code>: before the answer, <code>cell_w</code> is 0.</p>
+<h3 id="what-a-placement-covers">What a placement covers</h3>
+<p>With Kitty and Sixel, the cells under a placement are blanked, and whatever <code>view</code> draws there is not sent. Transparent pixels show the terminal's background. With half blocks the image is drawn into the frame as ordinary cells, on top of what <code>view</code> drew, and transparent pixels leave <code>view</code>'s cells alone. You can see that in the screenshot: the dots show through around the straw.</p>
+<p>Three rules apply to placements:</p>
+<ul>
+<li><strong>Placements must not overlap.</strong> Two that share a cell stop a debug build with <code>oat assert failed: placements overlap</code>.</li>
+<li><strong>An image must outlive its placements.</strong> Remove the placements first; <code>remove_image</code> asserts otherwise.</li>
+<li><strong>A placement that is not wholly on screen is not shown.</strong> It comes back once it fits again. This is what the last lines of <code>update</code> are for: they keep the cup inside the window after a move or a resize.</li>
+</ul>
+<h2 id="checking-for-graphics-support">Checking for graphics support</h2>
+<p>Half blocks give two pixels per cell: a 16 by 16 picture needs 16 columns and 8 rows. A tile that should fit in two cells gets two pixels by two, which is too few to show a picture. A program with small tiles checks first and draws something else:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/tui/base/Caps/"><span class="ty">Caps</span></a> caps;                            <span class="co">// from app.term.caps, once app.ready
+</span><span class="ty">bool</span> crisp = caps.<a href="../../reference/tui/base/Caps/#Caps.graphics">graphics</a> != <a href="../../reference/tui/base/Graphics/"><span class="ty">Graphics</span></a>::<a href="../../reference/tui/base/Graphics/#Graphics.None"><span class="ty">None</span></a>;
+<span class="co">// crisp: place images. Otherwise: draw a coloured letter per tile with put().</span></code></pre></div>
+<p>You can also override the choice. <code>term.set_caps(caps)</code> with a <code>graphics</code> of your own switches the mode from the next frame on, for a user who knows their terminal better than the detection does. The dashboard example in <a href="https://github.com/oat-im/oat/tree/v0.2.5/examples/tui_dashboard"><code>examples/tui_dashboard</code></a> cycles through the modes with a key, and draws its map both ways.</p>
+<h2 id="what-the-stand-has-now">What the stand has now</h2>
+<p>The screen shows a cup in the colour of the flavour a customer asks about, and the old laptop shows it too, in half blocks. One Saturday the count of cups on the screen at the end of the day is lower than the number of cups taken from the box, and you cannot tell which key press made it wrong. <a href="../../tui/beyond-the-console/">The next chapter</a> runs the program with no terminal, so that a test can press the keys, and shows the screen at the far end of a connection.</p>
+<h2 id="when-not-to-use-images">When not to use images</h2>
+<p>For anything that is text, a border or a chart, use cells: they work everywhere, in any font, and cost a few bytes. Use images for content that is a picture: a tile, a thumbnail, a logo. Under <code>screen</code> and <code>tmux</code> the questions are not asked at all, so plan for half blocks to be what many users see.</p>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You write</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app.ready</code></td>
+<td>The terminal has answered; <code>app.term.caps</code> is final.</td>
+</tr>
+<tr>
+<td><code>term.caps.graphics</code></td>
+<td><code>Kitty</code>, <code>Sixel</code> or <code>None</code>, which means half blocks.</td>
+</tr>
+<tr>
+<td><code>u32 img = term.add_image(Pixels{rgba, w, h}, a)</code></td>
+<td>Register pixels once.</td>
+</tr>
+<tr>
+<td><code>u32 p = term.place(img, Rect{x, y, cols, rows}, a)</code></td>
+<td>Show them over cells.</td>
+</tr>
+<tr>
+<td><code>move_placement</code>, <code>set_placement_image</code>, <code>remove_placement</code></td>
+<td>Change what is shown; <code>end_frame</code> sends the difference.</td>
+</tr>
+<tr>
+<td><code>scale_nearest(src, w, h, out)</code></td>
+<td>Enlarge pixel art without blur.</td>
+</tr>
+<tr>
+<td>No overlap; inside the window; image outlives placements</td>
+<td>The three rules.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../tui/charts/"><em>Back</em><strong>Charts</strong></a><a class="step next" href="../../tui/beyond-the-console/"><em>Next</em><strong>Other terminals: tests, sockets and sinks</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.5/docs/guide/5-tui/08-images.md">This page on GitHub, as of v0.2.5</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#the-stand-needs-a-picture">The stand needs a picture</a></li><li class="l2"><a href="#three-ways-to-draw-a-picture">Three ways to draw a picture</a></li><li class="l2"><a href="#step-1-the-picture-as-pixels">Step 1: the picture as pixels</a></li><li class="l3"><a href="#the-picture">The picture</a></li><li class="l2"><a href="#step-2-a-cup-that-moves">Step 2: a cup that moves</a></li><li class="l3"><a href="#the-model-and-update">The model and update</a></li><li class="l3"><a href="#view">view</a></li><li class="l2"><a href="#step-3-hand-the-picture-to-the-terminal">Step 3: hand the picture to the terminal</a></li><li class="l3"><a href="#the-terminal-has-to-answer-first">The terminal has to answer first</a></li><li class="l3"><a href="#main">main</a></li><li class="l3"><a href="#images-and-placements">Images and placements</a></li><li class="l3"><a href="#sharp-pixels">Sharp pixels</a></li><li class="l3"><a href="#what-a-placement-covers">What a placement covers</a></li><li class="l2"><a href="#checking-for-graphics-support">Checking for graphics support</a></li><li class="l2"><a href="#what-the-stand-has-now">What the stand has now</a></li><li class="l2"><a href="#when-not-to-use-images">When not to use images</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lists · oat</title>
+<meta name="description" content="Put pool elements in an order of your own, or in a group, with an IntrusiveList that allocates nothing.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Lists · oat">
+<meta property="og:description" content="Put pool elements in an order of your own, or in a group, with an IntrusiveList that allocates nothing.">
+<meta property="og:image" content="https://library.oat.im/v0.2.5/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-amber" data-root="../../" data-page="core/lists/" data-version="v0.2.5">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.5</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.5</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/" aria-current="page"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../core/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg>The core library</a><span>chapter 8 of 11</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i><i class=""></i><i class=""></i></span></p><h1>Lists</h1><p>Put pool elements in an order of your own, or in a group, with an <code>IntrusiveList</code> that allocates nothing.</p>
+<p><code>IntrusiveList</code> is in <a href="https://github.com/oat-im/oat/blob/v0.2.5/include/oat/pool.h"><code>oat/pool.h</code></a>. It is oat's only linked list. This chapter assumes you have read <a href="../../core/pools-and-handles/">Pools and handles</a>.</p>
+<h2 id="what-a-linked-list-is">What a linked list is</h2>
+<p>In a linked list every element knows its two neighbours: it holds a pointer to the one before it and a pointer to the one after. The list itself holds a pointer to the first element and one to the last.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Compared with an <code>Array</code></th>
+<th>A linked list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Insert or remove in the middle</td>
+<td>Changes the pointers of the neighbours. No other element is touched, however long the list is.</td>
+</tr>
+<tr>
+<td>Walk from start to end</td>
+<td>Follows a pointer for each step, which is slower than stepping through one block of memory.</td>
+</tr>
+<tr>
+<td>The element at position 5</td>
+<td>Not available. You walk there.</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>Not stored.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use a list when elements join and leave the middle of a sequence all the time, and the order is one you maintain by hand: a turn order, a draw order, a queue that things jump.</p>
+<h2 id="what-intrusive-means">What intrusive means</h2>
+<p>Most linked lists allocate a small node for each element. The node holds the two pointers and the element, or a pointer to it.</p>
+<p>An intrusive list has no nodes of its own. The two pointers are fields of the element. They get there by inheritance: the element's struct derives from <code>ListNode&lt;&gt;</code>, which is exactly those two pointers and nothing else.</p>
+<p><span class="figure"><a href="../../assets/img/guide/core-list.svg"><img src="../../assets/img/guide/core-list.svg" alt="Three units in a pool: knight, archer and mage. Each has a prev and a next pointer inside it, next to its name and hp. The list is a head pointer to the knight and a tail pointer to the mage; the next pointers lead knight to archer to mage, and the prev pointers lead back. No memory is used outside the units and the two pointers of the list." width="960" height="380" loading="lazy"></a><span class="caption">The links are fields of the elements. The list itself is two pointers.</span></span></p>
+<p>Four things follow from keeping the links in the element:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Because the links are in the element</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adding to a list allocates nothing.</td>
+<td>No <code>push_back</code> takes an allocator.</td>
+</tr>
+<tr>
+<td>The list does not own or store the elements.</td>
+<td>They live somewhere else, and you create and remove them there.</td>
+</tr>
+<tr>
+<td>The neighbours point at the element's address.</td>
+<td>The element must not move while it is in a list. A <code>Pool</code> element qualifies. An <code>Array</code> element does not.</td>
+</tr>
+<tr>
+<td>An element has one pair of links.</td>
+<td>It can be in one list at a time. A second list needs a second pair: see <a href="#two-lists-at-once">Two lists at once</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="one-list">One list</h2>
+<p>Units in a turn-based game take turns in an order the game keeps changing. The units are in a <code>Pool</code>; the order is a list.</p>
+<details>
+<summary>The build file for this chapter</summary>
+<p>It is the one from <a href="../../start/first-project/">Your first project</a> with the names changed.</p>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">core_list</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.5</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">list</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">list</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<h3 id="the-element-derives-from-listnode">The element derives from <code>ListNode&lt;&gt;</code></h3>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="kw">struct</span> <span class="ty">Unit</span> : <a href="../../reference/pool/ListNode/"><span class="ty">ListNode</span></a>&lt;&gt; {
+  <span class="kw">const</span> <span class="ty">char</span>* name;
+  <a href="../../reference/base/i8/"><span class="ty">i32</span></a> hp;
+};
+
+<span class="kw">static</span> <span class="ty">void</span> <span class="fn">show</span>(<span class="kw">const</span> <span class="ty">char</span>* what, <a href="../../reference/pool/IntrusiveList/"><span class="ty">IntrusiveList</span></a>&lt;<span class="ty">Unit</span>&gt;&amp; list) {
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s:</span><span class="st">&quot;</span>, what);
+  <span class="kw">for</span> (<span class="ty">Unit</span>&amp; u : list) <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st"> %s</span><span class="st">&quot;</span>, u.name);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">\n</span><span class="st">&quot;</span>);
+}</code></pre></div>
+<p><code>: ListNode&lt;&gt;</code> gives every <code>Unit</code> a <code>prev</code> and a <code>next</code> pointer. You never read or write them: the list does. <code>IntrusiveList&lt;Unit&gt;</code> is the list type for units, and a range-<code>for</code> over it yields the units in list order.</p>
+<h3 id="create-the-elements-then-link-them">Create the elements, then link them</h3>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code>
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+
+  <a href="../../reference/pool/Pool/"><span class="ty">Pool</span></a>&lt;<span class="ty">Unit</span>&gt; units;
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(units.<a href="../../reference/pool/Pool/free/">free</a>(h));
+  <a href="../../reference/pool/IntrusiveList/"><span class="ty">IntrusiveList</span></a>&lt;<span class="ty">Unit</span>&gt; turn_order;
+
+  <span class="kw">const</span> <span class="ty">char</span>* names[] = {<span class="st">&quot;</span><span class="st">knight</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">archer</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">mage</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">thief</span><span class="st">&quot;</span>};
+  <a href="../../reference/base/i8/"><span class="ty">i32</span></a> hp[] = {<span class="nu">30</span>, <span class="nu">20</span>, <span class="nu">12</span>, <span class="nu">15</span>};
+  <a href="../../reference/pool/Handle/"><span class="ty">Handle</span></a>&lt;<span class="ty">Unit</span>&gt; handles[<span class="nu">4</span>];
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">4</span>; ++i) {
+    <span class="ty">Unit</span> u;
+    u.name = names[i];
+    u.hp = hp[i];
+    handles[i] = units.<a href="../../reference/pool/Pool/add/">add</a>(u, h);
+    turn_order.<a href="../../reference/pool/IntrusiveList/push_back/">push_back</a>(*units.<a href="../../reference/pool/Pool/get/">get</a>(handles[i]));
+  }
+  show(<span class="st">&quot;</span><span class="st">turn order</span><span class="st">&quot;</span>, turn_order);</code></pre></div>
+<p>Each unit is made in two steps: it goes into the pool first, and then the pool's copy is linked into the list.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>handles[i] = units.add(u, h);</code></td>
+<td>Copies <code>u</code> into the pool. The pool's copy is the unit from now on.</td>
+</tr>
+<tr>
+<td><code>turn_order.push_back(*units.get(handles[i]));</code></td>
+<td>Links the pool's copy at the end of the list. <code>units.get(...)</code> returns a pointer to it and <code>*</code> turns that into the reference <code>push_back</code> takes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Linking the local <code>u</code> would be wrong. It is a different object from the pool's copy, and it is gone at the end of the loop body.</p>
+<p><code>IntrusiveList&lt;Unit&gt; turn_order;</code> needs no <code>create</code> and no <code>free</code>. It is two pointers, both null while the list is empty.</p>
+<h3 id="move-and-remove">Move and remove</h3>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code>
+  <span class="co">// The thief jumps the queue.
+</span>  <span class="ty">Unit</span>&amp; thief = *units.<a href="../../reference/pool/Pool/get/">get</a>(handles[<span class="nu">3</span>]);
+  turn_order.<a href="../../reference/pool/IntrusiveList/remove/">remove</a>(thief);
+  turn_order.<a href="../../reference/pool/IntrusiveList/push_front/">push_front</a>(thief);
+  show(<span class="st">&quot;</span><span class="st">thief first</span><span class="st">&quot;</span>, turn_order);
+
+  <span class="co">// The archer leaves the game: out of the list first, then out of the pool.
+</span>  turn_order.<a href="../../reference/pool/IntrusiveList/remove/">remove</a>(*units.<a href="../../reference/pool/Pool/get/">get</a>(handles[<span class="nu">1</span>]));
+  units.<a href="../../reference/pool/Pool/remove/">remove</a>(handles[<span class="nu">1</span>]);
+  show(<span class="st">&quot;</span><span class="st">archer gone</span><span class="st">&quot;</span>, turn_order);
+
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">first to act: %s</span><span class="st">\n</span><span class="st">&quot;</span>, turn_order.<a href="../../reference/pool/IntrusiveList/front/">front</a>()-&gt;name);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/list</span>
+turn order: knight archer mage thief
+thief first: thief knight archer mage
+archer gone: thief knight mage
+first to act: thief</code></pre></div>
+<p>To move an element, remove it and push it again. Both steps change a few pointers and touch no other unit.</p>
+<p>An element that leaves the pool must leave the list first. <code>units.remove</code> empties the slot, but the list does not know about the pool: its neighbours would still point at the slot.</p>
+<h2 id="the-intrusivelist-calls">The <code>IntrusiveList</code> calls</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list.push_back(item)</code>, <code>list.push_front(item)</code></td>
+<td>Links <code>item</code> at the end or at the start. <code>item</code> is the element itself, by reference, not a handle.</td>
+</tr>
+<tr>
+<td><code>list.remove(item)</code></td>
+<td>Unlinks <code>item</code>. It must be in this list.</td>
+</tr>
+<tr>
+<td><code>list.front()</code>, <code>list.back()</code></td>
+<td>A pointer to the first or last element, or <code>nullptr</code> when the list is empty.</td>
+</tr>
+<tr>
+<td><code>list.is_empty()</code></td>
+<td>Whether the list has no elements.</td>
+</tr>
+<tr>
+<td><code>for (T&amp; item : list)</code></td>
+<td>Walks in list order. Removing the element the walk is at is safe.</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no insert in the middle, no length and no access by position.</p>
+<h2 id="two-lists-at-once">Two lists at once</h2>
+<p>Some units are also on fire, and the game wants to walk only those. That is a second list, and a unit can be in both at the same moment, so it needs two pairs of links.</p>
+<p>Deriving from <code>ListNode&lt;&gt;</code> twice is not allowed in C++: a struct cannot have the same base twice. <code>ListNode</code> therefore takes a <strong>tag</strong>: a type that exists only to make two <code>ListNode</code>s different types. You declare an empty struct for each list and never define it.</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="co">// One tag for each list a Unit can be in at the same time.
+</span><span class="kw">struct</span> <span class="ty">InTurnOrder</span>;
+<span class="kw">struct</span> <span class="ty">OnFire</span>;
+
+<span class="kw">struct</span> <span class="ty">Unit</span> : <a href="../../reference/pool/ListNode/"><span class="ty">ListNode</span></a>&lt;<span class="ty">InTurnOrder</span>&gt;, <a href="../../reference/pool/ListNode/"><span class="ty">ListNode</span></a>&lt;<span class="ty">OnFire</span>&gt; {
+  <span class="kw">const</span> <span class="ty">char</span>* name;
+  <a href="../../reference/base/i8/"><span class="ty">i32</span></a> hp;
+};</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>struct InTurnOrder;</code></td>
+<td>A name and nothing else. It is never given a body.</td>
+</tr>
+<tr>
+<td><code>ListNode&lt;InTurnOrder&gt;</code></td>
+<td>One pair of links, for the turn order.</td>
+</tr>
+<tr>
+<td><code>ListNode&lt;OnFire&gt;</code></td>
+<td>A second pair, for the units on fire.</td>
+</tr>
+<tr>
+<td><code>IntrusiveList&lt;Unit, InTurnOrder&gt;</code></td>
+<td>A list that uses the first pair.</td>
+</tr>
+<tr>
+<td><code>IntrusiveList&lt;Unit, OnFire&gt;</code></td>
+<td>A list that uses the second pair.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>main</code> of this second program uses the two lists independently:</p>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp, continued</span><button class="copy" type="button">copy</button></div><pre><code>
+<span class="ty">int</span> <span class="fn">main</span>() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+
+  <a href="../../reference/pool/Pool/"><span class="ty">Pool</span></a>&lt;<span class="ty">Unit</span>&gt; units;
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(units.<a href="../../reference/pool/Pool/free/">free</a>(h));
+  <a href="../../reference/pool/IntrusiveList/"><span class="ty">IntrusiveList</span></a>&lt;<span class="ty">Unit</span>, <span class="ty">InTurnOrder</span>&gt; turn_order;
+  <a href="../../reference/pool/IntrusiveList/"><span class="ty">IntrusiveList</span></a>&lt;<span class="ty">Unit</span>, <span class="ty">OnFire</span>&gt; burning;
+
+  <span class="kw">const</span> <span class="ty">char</span>* names[] = {<span class="st">&quot;</span><span class="st">knight</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">archer</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">mage</span><span class="st">&quot;</span>, <span class="st">&quot;</span><span class="st">thief</span><span class="st">&quot;</span>};
+  <a href="../../reference/base/i8/"><span class="ty">i32</span></a> hp[] = {<span class="nu">30</span>, <span class="nu">20</span>, <span class="nu">12</span>, <span class="nu">15</span>};
+  <a href="../../reference/pool/Handle/"><span class="ty">Handle</span></a>&lt;<span class="ty">Unit</span>&gt; handles[<span class="nu">4</span>];
+  <span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; <span class="nu">4</span>; ++i) {
+    <span class="ty">Unit</span> u;
+    u.name = names[i];
+    u.hp = hp[i];
+    handles[i] = units.<a href="../../reference/pool/Pool/add/">add</a>(u, h);
+    turn_order.<a href="../../reference/pool/IntrusiveList/push_back/">push_back</a>(*units.<a href="../../reference/pool/Pool/get/">get</a>(handles[i]));
+  }
+
+  <span class="co">// The archer and the mage catch fire. Both stay in the turn order.
+</span>  burning.<a href="../../reference/pool/IntrusiveList/push_back/">push_back</a>(*units.<a href="../../reference/pool/Pool/get/">get</a>(handles[<span class="nu">1</span>]));
+  burning.<a href="../../reference/pool/IntrusiveList/push_back/">push_back</a>(*units.<a href="../../reference/pool/Pool/get/">get</a>(handles[<span class="nu">2</span>]));
+
+  <span class="co">// Fire costs 5 hp. A unit below 10 falls over, which puts the fire out.
+</span>  <span class="kw">for</span> (<span class="ty">Unit</span>&amp; u : burning) {
+    u.hp -= <span class="nu">5</span>;
+    <span class="kw">if</span> (u.hp &lt; <span class="nu">10</span>) burning.<a href="../../reference/pool/IntrusiveList/remove/">remove</a>(u);
+  }
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">still burning:</span><span class="st">&quot;</span>);
+  <span class="kw">for</span> (<span class="ty">Unit</span>&amp; u : burning) <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st"> %s (hp %d)</span><span class="st">&quot;</span>, u.name, u.hp);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">\n</span><span class="st">&quot;</span>);
+
+  <span class="co">// Leaving the game: out of every list first, then out of the pool.
+</span>  <span class="ty">Unit</span>&amp; archer = *units.<a href="../../reference/pool/Pool/get/">get</a>(handles[<span class="nu">1</span>]);
+  turn_order.<a href="../../reference/pool/IntrusiveList/remove/">remove</a>(archer);
+  burning.<a href="../../reference/pool/IntrusiveList/remove/">remove</a>(archer);
+  units.<a href="../../reference/pool/Pool/remove/">remove</a>(handles[<span class="nu">1</span>]);
+
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">turn order:</span><span class="st">&quot;</span>);
+  <span class="kw">for</span> (<span class="ty">Unit</span>&amp; u : turn_order) <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st"> %s</span><span class="st">&quot;</span>, u.name);
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">\n</span><span class="st">anything burning: %s</span><span class="st">\n</span><span class="st">&quot;</span>, burning.<a href="../../reference/pool/IntrusiveList/is_empty/">is_empty</a>() ? <span class="st">&quot;</span><span class="st">no</span><span class="st">&quot;</span> : <span class="st">&quot;</span><span class="st">yes</span><span class="st">&quot;</span>);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/list</span>
+still burning: archer (hp 15)
+turn order: knight mage thief
+anything burning: no</code></pre></div>
+<p>The fire loop removes the mage from <code>burning</code> while walking it, which is safe. The mage stays in <code>turn_order</code>: the two lists share the units and nothing else.</p>
+<p>With a single list the tag is left out, as in the first program: <code>ListNode&lt;&gt;</code> and <code>IntrusiveList&lt;Unit&gt;</code>.</p>
+<h2 id="rules">Rules</h2>
+<p>The list is made of pointers into your elements, and it checks little. These are the ways to break it:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What happens otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elements must not move while linked. Link <code>*pool.get(handle)</code>, never an <code>Array</code> element or a local copy.</td>
+<td>The neighbours point at where the element used to be.</td>
+</tr>
+<tr>
+<td>Unlink an element from every list before removing it from the pool.</td>
+<td>The list still leads to the empty slot, and later to whatever is put there.</td>
+</tr>
+<tr>
+<td><code>remove(item)</code> only an element that is in that list.</td>
+<td>The list's ends are corrupted. Nothing checks this.</td>
+</tr>
+<tr>
+<td>An element is in at most one list for each <code>ListNode</code> it derives from.</td>
+<td>A debug build asserts <code>node is already in a list</code>, except when the element is alone in another list: that it cannot see.</td>
+</tr>
+<tr>
+<td>The list has no length.</td>
+<td>Count as you walk, or keep a counter beside it.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="when-not-to-use-a-list">When not to use a list</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The order is a sort order that changes each frame</td>
+<td>An <code>Array</code> of handles, <a href="../../core/sorting-and-searching/">sorted</a> when needed.</td>
+</tr>
+<tr>
+<td>The order never changes after it is built</td>
+<td>An <code>Array</code> of handles.</td>
+</tr>
+<tr>
+<td>A queue with a known largest size</td>
+<td>A <a href="../../core/arrays/#ringbuffer"><code>RingBuffer</code></a>.</td>
+</tr>
+<tr>
+<td>You only need &quot;is this one in the group?&quot;</td>
+<td>A <code>bool</code> field, or a <a href="../../core/arrays/#bitset-and-fixedbitset"><code>BitSet</code></a> indexed by slot.</td>
+</tr>
+<tr>
+<td>The elements are in an <code>Array</code></td>
+<td>Nothing: they move, so they cannot be linked. Move them to a <code>Pool</code> first.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Remember</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>struct Unit : ListNode&lt;&gt; { ... };</code></td>
+<td>The links are fields of the element, so a list allocates nothing.</td>
+</tr>
+<tr>
+<td><code>IntrusiveList&lt;Unit&gt; list;</code></td>
+<td>Two pointers. No <code>create</code>, no <code>free</code>.</td>
+</tr>
+<tr>
+<td><code>list.push_back(*pool.get(handle))</code></td>
+<td>The list links the pool's copy, by reference.</td>
+</tr>
+<tr>
+<td><code>list.remove(item)</code>, then <code>push_front</code> or <code>push_back</code></td>
+<td>Moving is removing and adding.</td>
+</tr>
+<tr>
+<td>Unlink before <code>pool.remove</code></td>
+<td>A list does not know its element went away.</td>
+</tr>
+<tr>
+<td>One tag type for each list an element can be in at once</td>
+<td>Each <code>ListNode&lt;Tag&gt;</code> is one pair of links.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../core/pools-and-handles/"><em>Back</em><strong>Pools and handles</strong></a><a class="step next" href="../../core/sorting-and-searching/"><em>Next</em><strong>Sorting and searching</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.5/docs/guide/3-core/08-lists.md">This page on GitHub, as of v0.2.5</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#what-a-linked-list-is">What a linked list is</a></li><li class="l2"><a href="#what-intrusive-means">What intrusive means</a></li><li class="l2"><a href="#one-list">One list</a></li><li class="l3"><a href="#the-element-derives-from-listnode">The element derives from ListNode&lt;&gt;</a></li><li class="l3"><a href="#create-the-elements-then-link-them">Create the elements, then link them</a></li><li class="l3"><a href="#move-and-remove">Move and remove</a></li><li class="l2"><a href="#the-intrusivelist-calls">The IntrusiveList calls</a></li><li class="l2"><a href="#two-lists-at-once">Two lists at once</a></li><li class="l2"><a href="#rules">Rules</a></li><li class="l2"><a href="#when-not-to-use-a-list">When not to use a list</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>

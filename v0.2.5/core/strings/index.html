@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings and text · oat</title>
+<meta name="description" content="Read text through Str views, build it in a StrBuf, and turn lines of key = value into numbers with split_once, trim and parse_int.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Strings and text · oat">
+<meta property="og:description" content="Read text through Str views, build it in a StrBuf, and turn lines of key = value into numbers with split_once, trim and parse_int.">
+<meta property="og:image" content="https://library.oat.im/v0.2.5/assets/img/oat-social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body class="chapter f-amber" data-root="../../" data-page="core/strings/" data-version="v0.2.5">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Guides"><i></i><i></i><i></i></button>
+  <a class="brand" href="../../"><svg class="mark" width="30" height="30" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg><b>oat</b><span class="tag">guides</span></a>
+  <select class="ver" aria-label="Version of oat these guides are for" disabled><option>v0.2.5</option></select>
+  <div class="search" role="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <nav class="links" aria-label="Site">
+    <a href="../../" aria-current="true">Guides</a>
+    <a href="../../reference/">Reference</a>
+    <a href="../../rules/">Rules</a>
+    <a href="https://github.com/oat-im/oat">GitHub</a>
+  </nav>
+</header>
+<p class="archived">The guides as of <b>v0.2.5</b>. <a href="../../../latest/">Read the latest</a></p>
+<div class="frame">
+<nav class="side" id="side" aria-label="Guides"><details class="f-green"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.2l6 3.8-6 3.8z"/></svg><span>Start here</span></summary><ol><li class="about"><a href="../../start/">About this guide</a></li><li><a href="../../start/what-is-oat/" data-page="start/what-is-oat/"><b>1</b>What oat is</a></li><li><a href="../../start/tools/" data-page="start/tools/"><b>2</b>Install the tools</a></li><li><a href="../../start/first-project/" data-page="start/first-project/"><b>3</b>Your first project</a></li><li><a href="../../start/how-the-build-works/" data-page="start/how-the-build-works/"><b>4</b>What oat_use set up</a></li><li><a href="../../start/when-it-does-not-build/" data-page="start/when-it-does-not-build/"><b>5</b>When it does not build</a></li></ol></details><details class="f-violet"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/><path d="M12 12l4.6-4.6"/><circle cx="16.6" cy="7.4" r="1.4" fill="currentColor"/></svg><span>Thinking in oat</span></summary><ol><li class="about"><a href="../../thinking/">About this guide</a></li><li><a href="../../thinking/allocators/" data-page="thinking/allocators/"><b>1</b>Allocators</a></li><li><a href="../../thinking/arenas/" data-page="thinking/arenas/"><b>2</b>Arenas and lifetimes</a></li><li><a href="../../thinking/plain-data/" data-page="thinking/plain-data/"><b>3</b>Plain-data containers</a></li><li><a href="../../thinking/indices-and-handles/" data-page="thinking/indices-and-handles/"><b>4</b>Indices and handles</a></li><li><a href="../../thinking/errors-and-asserts/" data-page="thinking/errors-and-asserts/"><b>5</b>Errors and asserts</a></li><li><a href="../../thinking/oat-names/" data-page="thinking/oat-names/"><b>6</b>The standard library, as oat spells it</a></li></ol></details><details class="f-amber" open><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg><span>The core library</span></summary><ol><li class="about"><a href="../../core/">About this guide</a></li><li><a href="../../core/choosing-a-container/" data-page="core/choosing-a-container/"><b>1</b>Choosing a container</a></li><li><a href="../../core/arrays/" data-page="core/arrays/"><b>2</b>Arrays, rings and bit sets</a></li><li><a href="../../core/maps-and-sets/" data-page="core/maps-and-sets/"><b>3</b>Maps and sets</a></li><li><a href="../../core/strings/" data-page="core/strings/" aria-current="page"><b>4</b>Strings and text</a></li><li><a href="../../core/printing/" data-page="core/printing/"><b>5</b>Printing and formatting</a></li><li><a href="../../core/interning/" data-page="core/interning/"><b>6</b>Interned strings</a></li><li><a href="../../core/pools-and-handles/" data-page="core/pools-and-handles/"><b>7</b>Pools and handles</a></li><li><a href="../../core/lists/" data-page="core/lists/"><b>8</b>Lists</a></li><li><a href="../../core/sorting-and-searching/" data-page="core/sorting-and-searching/"><b>9</b>Sorting and searching</a></li><li><a href="../../core/hashing-and-random/" data-page="core/hashing-and-random/"><b>10</b>Hashing and random numbers</a></li><li><a href="../../core/wide-integers-and-ids/" data-page="core/wide-integers-and-ids/"><b>11</b>128-bit integers and ids</a></li></ol></details><details class="f-blue"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg><span>The operating system</span></summary><ol><li class="about"><a href="../../os/">About this guide</a></li><li><a href="../../os/backends/" data-page="os/backends/"><b>1</b>Choosing a backend</a></li><li><a href="../../os/files-and-paths/" data-page="os/files-and-paths/"><b>2</b>Files, paths and time</a></li><li><a href="../../os/threads-and-jobs/" data-page="os/threads-and-jobs/"><b>3</b>Threads and jobs</a></li><li><a href="../../os/hot-reload/" data-page="os/hot-reload/"><b>4</b>Hot reload</a></li><li><a href="../../os/sockets/" data-page="os/sockets/"><b>5</b>A TCP server with the posix backend</a></li><li><a href="../../os/net/" data-page="os/net/"><b>6</b>Networking with SDL3_net</a></li><li><a href="../../os/random-and-ids/" data-page="os/random-and-ids/"><b>7</b>Secure random numbers and ids</a></li></ol></details><details class="f-magenta"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><path d="M6.5 9.5l3 2.5-3 2.5M12.5 15h5"/></svg><span>Terminal UI</span></summary><ol><li class="about"><a href="../../tui/">About this guide</a></li><li><a href="../../tui/first-app/" data-page="tui/first-app/"><b>1</b>Your first terminal app</a></li><li><a href="../../tui/model-update-view/" data-page="tui/model-update-view/"><b>2</b>Model, update and view</a></li><li><a href="../../tui/drawing/" data-page="tui/drawing/"><b>3</b>Cells, colours and text</a></li><li><a href="../../tui/layout/" data-page="tui/layout/"><b>4</b>Layout</a></li><li><a href="../../tui/widgets/" data-page="tui/widgets/"><b>5</b>Widgets</a></li><li><a href="../../tui/input/" data-page="tui/input/"><b>6</b>Keys, mouse and messages</a></li><li><a href="../../tui/charts/" data-page="tui/charts/"><b>7</b>Charts</a></li><li><a href="../../tui/images/" data-page="tui/images/"><b>8</b>Images and what the terminal can draw</a></li><li><a href="../../tui/beyond-the-console/" data-page="tui/beyond-the-console/"><b>9</b>Other terminals: tests, sockets and sinks</a></li></ol></details><details class="f-red"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19" opacity=".45"/><path d="M3 12q2.25-9 4.5 0t4.5 0 4.5 0 4.5 0"/></svg><span>Signal math</span></summary><ol><li class="about"><a href="../../math/">About this guide</a></li><li><a href="../../math/spectrum/" data-page="math/spectrum/"><b>1</b>From samples to a spectrum</a></li><li><a href="../../math/iq-and-simd/" data-page="math/iq-and-simd/"><b>2</b>IQ data, threads and vector widths</a></li><li><a href="../../math/spectrum-analyzer/" data-page="math/spectrum-analyzer/"><b>3</b>Project: a spectrum analyzer in the terminal</a></li></ol></details><details class="f-cyan"><summary><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11v8.5h15V11"/><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/></svg><span>Shipping it</span></summary><ol><li class="about"><a href="../../shipping/">About this guide</a></li><li><a href="../../shipping/integration/" data-page="shipping/integration/"><b>1</b>Three ways to add oat to a build</a></li><li><a href="../../shipping/debugging/" data-page="shipping/debugging/"><b>2</b>Debugging: asserts, leaks, sanitizers and visualizers</a></li><li><a href="../../shipping/platforms/" data-page="shipping/platforms/"><b>3</b>Windows, macOS and Linux</a></li></ol></details><a class="section" href="../../reference/"><svg class="px" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></svg><span>Reference</span></a><a class="section minor" href="../../rules/"><span>oat preconditions</span></a><a class="section minor" href="../../benchmarks/"><span>Measurements</span></a><a class="section minor" href="../../testing/"><span>Tests and status</span></a></nav>
+<main id="main">
+<article class="doc"><p class="crumb"><a href="../../core/"><svg class="px" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor" fill-opacity=".35"/></svg>The core library</a><span>chapter 4 of 11</span><span class="gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></p><h1>Strings and text</h1><p>Read text through <code>Str</code> views, build it in a <code>StrBuf</code>, and turn lines of <code>key = value</code> into numbers with <code>split_once</code>, <code>trim</code> and <code>parse_int</code>.</p>
+<p>Everything here is declared in <a href="https://github.com/oat-im/oat/blob/v0.2.5/include/oat/str.h"><code>oat/str.h</code></a>, except <code>Str</code> itself, which comes from <a href="https://github.com/oat-im/oat/blob/v0.2.5/include/oat/base.h"><code>oat/base.h</code></a>. The chapter builds a parser for a settings file.</p>
+<h2 id="str-and-strbuf">Str and StrBuf</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What it is</th>
+<th>Owns the characters</th>
+<th>Ends with a zero byte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Str</code></td>
+<td>A pointer and a length: a view of text that lives somewhere else</td>
+<td>No</td>
+<td>Not promised</td>
+</tr>
+<tr>
+<td><code>StrBuf</code></td>
+<td>A growable buffer you append to</td>
+<td>Yes: you <code>free</code> it</td>
+<td>Always</td>
+</tr>
+</tbody>
+</table></div>
+<p>Functions that read text take a <code>Str</code>. Functions that produce text append to a <code>StrBuf</code>, or return a <code>Str</code> into memory that an arena owns. No type does both: a <code>Str</code> never owns its characters, and a <code>StrBuf</code> always does.</p>
+<h2 id="str-a-view">Str: a view</h2>
+<p>A <code>Str</code> is made from a string literal, from a <code>StrBuf</code>, or from part of another <code>Str</code>. None of these copies a character:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/Str/"><span class="ty">Str</span></a> name = <span class="st">&quot;</span><span class="st">Bubble Run</span><span class="st">&quot;</span>;
+<a href="../../reference/base/Str/"><span class="ty">Str</span></a> first = name.substr(<span class="nu">0</span>, <span class="nu">6</span>);      <span class="co">// &quot;Bubble&quot;: the same bytes, a shorter view
+</span><span class="ty">bool</span> same = first == <span class="st">&quot;</span><span class="st">Bubble</span><span class="st">&quot;</span>;      <span class="co">// == compares the characters: true
+</span>
+<a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s</span><span class="st">\n</span><span class="st">&quot;</span>, first);</code></pre></div>
+<p><code>Str</code> is oat's name for the standard <code>string_view</code>, so it has that type's members: <code>size()</code>, <code>empty()</code>, <code>s[i]</code>, <code>substr(pos, count)</code>, <code>starts_with</code>, <code>ends_with</code>, and <code>==</code> and <code>&lt;</code> between two of them.</p>
+<p>The <code>print</code> line passes <code>first</code> itself to <code>%s</code>, not <code>first.data()</code>. <code>first</code> views six bytes in the middle of a longer literal, so there is no zero byte after them, and a <code>%s</code> given only <code>first.data()</code> would print on until it found one. Given the <code>Str</code>, <code>print</code> writes exactly <code>first.size()</code> bytes.</p>
+<p>A view is only good while the characters it points at still exist. A <code>Str</code> into a file's contents dies when the file's memory is freed; a <code>Str</code> from <code>StrBuf::view()</code> dies at the buffer's next append. This is the same rule as <a href="../../thinking/indices-and-handles/">indices, not pointers</a>, for text.</p>
+<h2 id="printing-a-str">Printing a <code>Str</code></h2>
+<p>Pass the <code>Str</code> itself to <code>%s</code> in <code>print</code>, <code>appendf</code> and <code>format_into</code>. They write exactly <code>size()</code> bytes of it:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/Str/"><span class="ty">Str</span></a> line = <span class="st">&quot;</span><span class="st">title = Bubble Run</span><span class="st">&quot;</span>;
+<a href="../../reference/base/Str/"><span class="ty">Str</span></a> key = line.substr(<span class="nu">0</span>, <span class="nu">5</span>);
+<a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">[%s]</span><span class="st">\n</span><span class="st">&quot;</span>, key);   <span class="co">// [title]</span></code></pre></div>
+<p>Do not pass <code>key.data()</code>: it is a pointer to the first byte with no length, and a <code>%s</code> given that reads on to the next zero byte. <a href="../../core/printing/">Printing and formatting</a> has the rest of the directives.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>To hand a <code>Str</code> to</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>print</code>, <code>appendf</code>, <code>format_into</code></td>
+<td><code>%s</code> with the <code>Str</code> itself.</td>
+</tr>
+<tr>
+<td>Text you are building</td>
+<td><code>buf.append(s, h)</code>. It copies <code>s.size()</code> bytes.</td>
+</tr>
+<tr>
+<td>A C function that needs zero-terminated text</td>
+<td><code>to_cstr(s, a)</code>, which makes a terminated copy in memory from <code>a</code>. Hand it an arena's allocator and there is nothing to free.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="taking-a-line-apart">Taking a line apart</h2>
+<p>Two functions do most parsing. <code>trim(s)</code> returns <code>s</code> without the spaces, tabs and line ends at either end. <code>split_once(s, sep, &amp;left, &amp;right)</code> cuts <code>s</code> at the first <code>sep</code>, which ends up in neither half:</p>
+<p><span class="figure"><a href="../../assets/img/guide/core-str-split.svg"><img src="../../assets/img/guide/core-str-split.svg" alt="The line &quot;title  = Bubble Run&quot; as a row of bytes. split_once at the equals sign gives two views, one before it and one after. trim shortens each view to drop the spaces. The bytes themselves are never copied or changed." width="960" height="396" loading="lazy"></a><span class="caption"><code>split_once</code> and <code>trim</code> hand back shorter views of the same bytes. Nothing is copied and nothing is allocated.</span></span></p>
+<p>If there is no separator, <code>split_once</code> returns <code>false</code>, puts the whole of <code>s</code> in <code>left</code> and leaves <code>right</code> empty. This lets <code>split_once</code> drive a loop over lines with no special case for a last line that has no newline:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/Str/"><span class="ty">Str</span></a> text = <span class="st">&quot;</span><span class="st">first</span><span class="st">\n</span><span class="st">second</span><span class="st">\n</span><span class="st">third</span><span class="st">&quot;</span>;
+<span class="kw">for</span> (<span class="ty">bool</span> more = <span class="kw">true</span>; more;) {
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> line;
+  more = <a href="../../reference/str/split_once/">split_once</a>(text, <span class="st">&#x27;</span><span class="st">\n</span><span class="st">&#x27;</span>, &amp;line, &amp;text);   <span class="co">// one line off the front of text
+</span>  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">[%s]</span><span class="st">\n</span><span class="st">&quot;</span>, line);
+}</code></pre></div>
+<h2 id="text-to-numbers">Text to numbers</h2>
+<p><code>parse_int(s)</code> returns a <code>Result&lt;i64&gt;</code> and <code>parse_float(s)</code> returns a <code>Result&lt;f64&gt;</code>. Both are strict: the whole of <code>s</code> must be the number. To parse into another integer type, name it: <code>parse_int&lt;u8&gt;(s)</code> returns a <code>Result&lt;u8&gt;</code> and fails with <code>OutOfRange</code> for 256.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th><code>parse_int</code></th>
+<th><code>parse_float</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;42&quot;</code>, <code>&quot;-7&quot;</code>, <code>&quot;+7&quot;</code></td>
+<td>42, -7, 7</td>
+<td>42, -7, 7</td>
+</tr>
+<tr>
+<td><code>&quot;0.8&quot;</code>, <code>&quot;1e3&quot;</code>, <code>&quot;.5&quot;</code></td>
+<td><code>InvalidArgument</code></td>
+<td>0.8, 1000, 0.5</td>
+</tr>
+<tr>
+<td><code>&quot; 42&quot;</code>, <code>&quot;42 &quot;</code>, <code>&quot;42px&quot;</code></td>
+<td><code>InvalidArgument</code></td>
+<td><code>InvalidArgument</code></td>
+</tr>
+<tr>
+<td><code>&quot;&quot;</code>, <code>&quot;-&quot;</code></td>
+<td><code>InvalidArgument</code></td>
+<td><code>InvalidArgument</code></td>
+</tr>
+<tr>
+<td><code>&quot;0x10&quot;</code>, <code>&quot;1,5&quot;</code></td>
+<td><code>InvalidArgument</code></td>
+<td><code>InvalidArgument</code></td>
+</tr>
+<tr>
+<td><code>&quot;inf&quot;</code>, <code>&quot;nan&quot;</code></td>
+<td><code>InvalidArgument</code></td>
+<td>infinity, not-a-number</td>
+</tr>
+<tr>
+<td><code>&quot;99999999999999999999&quot;</code></td>
+<td><code>OutOfRange</code></td>
+<td>1e+20</td>
+</tr>
+<tr>
+<td><code>&quot;1e999&quot;</code></td>
+<td><code>InvalidArgument</code></td>
+<td><code>OutOfRange</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Call <code>trim</code> first, then parse. Strictness is what you want from a settings file: <code>width = 12 80</code> is a typing mistake, and a parser that reads it as 12 hides it.</p>
+<h2 id="the-settings-parser">The settings parser</h2>
+<details>
+<summary>The build file for this chapter</summary>
+<p>It is the one from <a href="../../start/first-project/">Your first project</a> with the names changed.</p>
+<div class="code file"><div class="bar"><span class="name">CMakeLists.txt</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">cmake_minimum_required</span>(<span class="st">VERSION</span> <span class="st">3.29</span>)
+<span class="kw">project</span>(<span class="st">core_config</span> <span class="st">LANGUAGES</span> <span class="st">CXX</span>)
+
+<span class="kw">include</span>(<span class="st">FetchContent</span>)
+<span class="kw">set</span>(<span class="st">OAT_BUILD_OS</span> <span class="st">OFF</span>)
+<span class="kw">FetchContent_Declare</span>(<span class="st">oat</span>
+  <span class="st">GIT_REPOSITORY</span> <span class="st">https://github.com/oat-im/oat.git</span>
+  <span class="st">GIT_TAG</span>        <span class="st">v0.2.5</span>)
+<span class="kw">FetchContent_MakeAvailable</span>(<span class="st">oat</span>)
+
+<span class="kw">add_executable</span>(<span class="st">config</span> <span class="st">src/main.cpp</span>)
+<span class="kw">oat_use</span>(<span class="st">config</span> <span class="st">LINT</span> <span class="st">src</span>)</code></pre></div>
+</details>
+<div class="code file"><div class="bar"><span class="name">src/main.cpp</span><button class="copy" type="button">copy</button></div><pre><code><span class="kw">using</span> <span class="kw">namespace</span> <span class="ty">oat</span>;
+
+<span class="kw">struct</span> <span class="ty">Settings</span> {
+  <a href="../../reference/base/Str/"><span class="ty">Str</span></a> title = <span class="st">&quot;</span><span class="st">untitled</span><span class="st">&quot;</span>;
+  <a href="../../reference/base/i8/"><span class="ty">i64</span></a> width = <span class="nu">640</span>;
+  <a href="../../reference/base/i8/"><span class="ty">i64</span></a> height = <span class="nu">480</span>;
+  <a href="../../reference/base/f32/"><span class="ty">f64</span></a> volume = <span class="nu">1.0</span>;
+};
+
+<span class="co">// Stores one setting, or says what was wrong with it.
+</span><span class="kw">static</span> <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<span class="ty">void</span>&gt; apply(<a href="../../reference/base/Str/"><span class="ty">Str</span></a> key, <a href="../../reference/base/Str/"><span class="ty">Str</span></a> value, <span class="ty">Settings</span>* out) {
+  <span class="kw">if</span> (key == <span class="st">&quot;</span><span class="st">title</span><span class="st">&quot;</span>) {
+    out-&gt;title = value;
+  } <span class="kw">else</span> <span class="kw">if</span> (key == <span class="st">&quot;</span><span class="st">width</span><span class="st">&quot;</span>) {
+    <a href="../../reference/base/OAT_TRY/"><span class="mc">OAT_TRY</span></a>(n, <a href="../../reference/str/parse_int/">parse_int</a>(value));
+    out-&gt;width = n;
+  } <span class="kw">else</span> <span class="kw">if</span> (key == <span class="st">&quot;</span><span class="st">height</span><span class="st">&quot;</span>) {
+    <a href="../../reference/base/OAT_TRY/"><span class="mc">OAT_TRY</span></a>(n, <a href="../../reference/str/parse_int/">parse_int</a>(value));
+    out-&gt;height = n;
+  } <span class="kw">else</span> <span class="kw">if</span> (key == <span class="st">&quot;</span><span class="st">volume</span><span class="st">&quot;</span>) {
+    <a href="../../reference/base/OAT_TRY/"><span class="mc">OAT_TRY</span></a>(v, <a href="../../reference/str/parse_float/">parse_float</a>(value));
+    out-&gt;volume = v;
+  } <span class="kw">else</span> {
+    <span class="kw">return</span> <a href="../../reference/base/err/">err</a>(<a href="../../reference/base/Error/"><span class="ty">Error</span></a>::<a href="../../reference/base/Error/#Error.NotFound"><span class="ty">NotFound</span></a>);
+  }
+  <span class="kw">return</span> {};
+}
+
+<span class="co">// Reads &quot;key = value&quot; lines. Blank lines and lines that start with # are
+</span><span class="co">// skipped. Returns how many settings were read; on an error, `problem` says
+</span><span class="co">// which line it was.
+</span><span class="kw">static</span> <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; parse_settings(<a href="../../reference/base/Str/"><span class="ty">Str</span></a> text, <span class="ty">Settings</span>* out, <a href="../../reference/str/StrBuf/"><span class="ty">StrBuf</span></a>* problem,
+                                  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a>&amp; a) {
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> count = <span class="nu">0</span>;
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> line_no = <span class="nu">0</span>;
+  <span class="kw">for</span> (<span class="ty">bool</span> more = <span class="kw">true</span>; more;) {
+    <a href="../../reference/base/Str/"><span class="ty">Str</span></a> line;
+    more = <a href="../../reference/str/split_once/">split_once</a>(text, <span class="st">&#x27;</span><span class="st">\n</span><span class="st">&#x27;</span>, &amp;line, &amp;text);
+    ++line_no;
+    line = <a href="../../reference/str/trim/">trim</a>(line);
+    <span class="kw">if</span> (line.empty() || line.starts_with(<span class="st">&#x27;</span><span class="st">#</span><span class="st">&#x27;</span>)) <span class="kw">continue</span>;
+
+    <a href="../../reference/base/Str/"><span class="ty">Str</span></a> key, value;
+    <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<span class="ty">void</span>&gt; r = <a href="../../reference/base/err/">err</a>(<a href="../../reference/base/Error/"><span class="ty">Error</span></a>::<a href="../../reference/base/Error/#Error.InvalidArgument"><span class="ty">InvalidArgument</span></a>);
+    <span class="kw">if</span> (<a href="../../reference/str/split_once/">split_once</a>(line, <span class="st">&#x27;</span><span class="st">=</span><span class="st">&#x27;</span>, &amp;key, &amp;value)) r = apply(<a href="../../reference/str/trim/">trim</a>(key), <a href="../../reference/str/trim/">trim</a>(value), out);
+    <span class="kw">if</span> (!r) {
+      problem-&gt;appendf(a, <span class="st">&quot;</span><span class="st">line %u: %s: %s</span><span class="st">&quot;</span>, line_no, <a href="../../reference/base/error_name/">error_name</a>(r.error()), line);
+      <span class="kw">return</span> <a href="../../reference/base/err/">err</a>(r.error());
+    }
+    ++count;
+  }
+  <span class="kw">return</span> count;
+}
+
+<span class="kw">static</span> <span class="ty">void</span> load(<a href="../../reference/base/Str/"><span class="ty">Str</span></a> text, <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a>&amp; a) {
+  <span class="ty">Settings</span> s;
+  <a href="../../reference/str/StrBuf/"><span class="ty">StrBuf</span></a> problem;
+  <a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(problem.<a href="../../reference/str/StrBuf/free/">free</a>(a));
+
+  <a href="../../reference/base/Result/"><span class="ty">Result</span></a>&lt;<a href="../../reference/base/u8/"><span class="ty">u32</span></a>&gt; n = parse_settings(text, &amp;s, &amp;problem, a);
+  <span class="kw">if</span> (!n) {
+    <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">error on %s</span><span class="st">\n</span><span class="st">&quot;</span>, problem);
+    <span class="kw">return</span>;
+  }
+  <a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%u settings: </span><span class="st">\&quot;</span><span class="st">%s</span><span class="st">\&quot;</span><span class="st">, %d x %d, volume %.2f</span><span class="st">\n</span><span class="st">&quot;</span>, *n, s.title, s.width,
+        s.height, s.volume);
+}
+
+<span class="ty">int</span> main() {
+  <a href="../../reference/memory/Allocator/"><span class="ty">Allocator</span></a> h = <a href="../../reference/memory/heap/">heap</a>();
+
+  load(<span class="st">&quot;</span><span class="st"># display</span><span class="st">\n</span><span class="st">&quot;</span>
+       <span class="st">&quot;</span><span class="st">title  = Bubble Run</span><span class="st">\n</span><span class="st">&quot;</span>
+       <span class="st">&quot;</span><span class="st">width  = 1280</span><span class="st">\n</span><span class="st">&quot;</span>
+       <span class="st">&quot;</span><span class="st">height = 720</span><span class="st">\n</span><span class="st">&quot;</span>
+       <span class="st">&quot;</span><span class="st">\n</span><span class="st">&quot;</span>
+       <span class="st">&quot;</span><span class="st"># sound</span><span class="st">\n</span><span class="st">&quot;</span>
+       <span class="st">&quot;</span><span class="st">volume = 0.8</span><span class="st">\n</span><span class="st">&quot;</span>,
+       h);
+  load(<span class="st">&quot;</span><span class="st">title = Tea</span><span class="st">\n</span><span class="st">width = 12 80</span><span class="st">\n</span><span class="st">&quot;</span>, h);
+  load(<span class="st">&quot;</span><span class="st">height = 99999999999999999999</span><span class="st">\n</span><span class="st">&quot;</span>, h);
+  load(<span class="st">&quot;</span><span class="st">colour = teal</span><span class="st">\n</span><span class="st">&quot;</span>, h);
+  load(<span class="st">&quot;</span><span class="st">fullscreen</span><span class="st">\n</span><span class="st">&quot;</span>, h);
+  <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre></div>
+<div class="code term"><div class="bar"><span class="name">terminal</span><button class="copy" type="button">copy</button></div><pre><code><span class="pr">$</span> <span class="cmd">./build/config</span>
+4 settings: &quot;Bubble Run&quot;, 1280 x 720, volume 0.80
+error on line 2: InvalidArgument: width = 12 80
+error on line 1: OutOfRange: height = 99999999999999999999
+error on line 1: NotFound: colour = teal
+error on line 1: InvalidArgument: fullscreen</code></pre></div>
+<ul>
+<li>The parser allocates nothing while the file is good. Every <code>Str</code> it handles is a view into <code>text</code>. The only allocation is the error message.</li>
+<li><code>Settings::title</code> is a view into <code>text</code> too. It is valid for as long as the text it was parsed from exists, and no longer. A program that frees the file's contents after loading must copy the title somewhere first, or <a href="../../core/interning/">intern it</a>.</li>
+<li><code>OAT_TRY(n, parse_int(value))</code> returns the error from <code>apply</code> if the parse failed, and otherwise names the number <code>n</code>. <a href="../../thinking/errors-and-asserts/">Errors and asserts</a> covers it.</li>
+<li>The message is one <code>appendf</code>. Its first <code>%s</code> takes the error's name, a <code>const char*</code>; the second takes the offending line, a <code>Str</code>, and copies exactly its bytes.</li>
+</ul>
+<p>In a real program <code>text</code> comes from <a href="../../os/files-and-paths/"><code>os::read_entire_file</code></a> and the rest is the same.</p>
+<h2 id="strbuf-building-text">StrBuf: building text</h2>
+<p>A <code>StrBuf</code> is <code>data</code>, <code>len</code> and <code>cap</code>, like an <code>Array&lt;char&gt;</code>, and there is always a zero byte after the text, so <code>c_str()</code> can go straight to any C function that wants zero-terminated text.</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/str/StrBuf/"><span class="ty">StrBuf</span></a> b;
+<a href="../../reference/base/OAT_DEFER/"><span class="mc">OAT_DEFER</span></a>(b.<a href="../../reference/str/StrBuf/free/">free</a>(h));
+
+b.<a href="../../reference/str/StrBuf/append/">append</a>(<span class="st">&quot;</span><span class="st">score </span><span class="st">&quot;</span>, h);              <span class="co">// a Str or a literal
+</span>b.<a href="../../reference/str/StrBuf/append_int/">append_int</a>(<span class="nu">-12</span>, h);
+b.<a href="../../reference/str/StrBuf/append_char/">append_char</a>(<span class="st">&#x27;</span><span class="st"> </span><span class="st">&#x27;</span>, h);
+b.<a href="../../reference/str/StrBuf/append_float/">append_float</a>(<span class="nu">0.1</span>, h);             <span class="co">// the shortest text that parses back to 0.1
+</span>b.<a href="../../reference/str/StrBuf/appendf/">appendf</a>(h, <span class="st">&quot;</span><span class="st"> (%5.1f%%)</span><span class="st">&quot;</span>, <span class="nu">99.5</span>);   <span class="co">// printf&#x27;s directives; the allocator comes first
+</span>
+<a href="../../reference/str/print/">print</a>(<span class="st">&quot;</span><span class="st">%s</span><span class="st">\n</span><span class="st">&quot;</span>, b);                  <span class="co">// score -12 0.1 ( 99.5%)</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b.append(s, h)</code>, <code>b.append_char(c, h)</code></td>
+<td>Add a <code>Str</code>, a literal or one character.</td>
+</tr>
+<tr>
+<td><code>b.append_int(v, h)</code>, <code>append_uint</code>, <code>append_float</code></td>
+<td>Add a number as text, without a format string.</td>
+</tr>
+<tr>
+<td><code>b.appendf(h, &quot;fmt&quot;, ...)</code></td>
+<td>Add formatted text. The format is a string literal, and the compiler checks the arguments against it.</td>
+</tr>
+<tr>
+<td><code>b.view()</code></td>
+<td>A <code>Str</code> of the text so far. Dies at the next append.</td>
+</tr>
+<tr>
+<td><code>b.c_str()</code></td>
+<td>The text as a zero-terminated <code>const char*</code>. Safe on an empty buffer.</td>
+</tr>
+<tr>
+<td><code>b.len</code>, <code>b.is_empty()</code></td>
+<td>The length in bytes, not counting the terminator.</td>
+</tr>
+<tr>
+<td><code>b.clear()</code>, <code>b.free(h)</code></td>
+<td>Empty the text but keep the memory; give the memory back.</td>
+</tr>
+</tbody>
+</table></div>
+<p>To build many strings in a loop, declare one <code>StrBuf</code> outside it and <code>clear()</code> it each time round: after the first few rounds it stops allocating. Appending a buffer to itself, <code>b.append(b.view(), h)</code>, is the self-insertion bug from <a href="../../core/arrays/#what-goes-wrong">the arrays chapter</a> and asserts in a debug build.</p>
+<h2 id="utf-8-and-byte-lengths">UTF-8 and byte lengths</h2>
+<p>oat treats text as UTF-8 and does not look inside it. <code>size()</code> and <code>len</code> count bytes, <code>s[i]</code> is a byte, and <code>substr</code> cuts at bytes. For English text a byte is a character and you never notice. For anything else, walk the characters with <code>utf8_decode</code>, which returns each one's code point, its number in Unicode:</p>
+<div class="code"><div class="bar"><span class="name">C++</span><button class="copy" type="button">copy</button></div><pre><code><a href="../../reference/base/Str/"><span class="ty">Str</span></a> word = <span class="st">&quot;</span><span class="st">caf</span><span class="st">\xc3</span><span class="st">\xa9</span><span class="st">&quot;</span>;             <span class="co">// &quot;café&quot;: the é is two bytes
+</span><a href="../../reference/base/u8/"><span class="ty">u32</span></a> letters = <span class="nu">0</span>;
+<span class="kw">for</span> (<a href="../../reference/base/u8/"><span class="ty">u32</span></a> i = <span class="nu">0</span>; i &lt; word.size();) {
+  <a href="../../reference/base/u8/"><span class="ty">u32</span></a> code_point = <a href="../../reference/str/utf8_decode/">utf8_decode</a>(word, &amp;i);   <span class="co">// one character; i moves past it
+</span>  ++letters;
+}
+<span class="co">// word.size() is 5; letters is 4</span></code></pre></div>
+<p>Bytes that are not valid UTF-8 decode as U+FFFD, the replacement character, one byte at a time, so the loop always ends. <code>utf8_encode(code_point, out)</code> goes the other way: it writes one to four bytes into a <code>char[4]</code> and returns how many, or 0 for a number that is not a Unicode scalar value: a surrogate, or anything above U+10FFFF.</p>
+<p>What a user thinks of as one character can still be several code points. <a href="../../tui/drawing/">The terminal guide</a> deals with how many columns a character takes on screen.</p>
+<h2 id="when-not-to-use-str-and-strbuf">When not to use <code>Str</code> and <code>StrBuf</code></h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same names compared or used as map keys over and over</td>
+<td><a href="../../core/interning/"><code>Sym</code></a>: a number that stands for the string.</td>
+</tr>
+<tr>
+<td>File paths</td>
+<td>The path functions of the <a href="../../os/files-and-paths/">OS library</a>, which know about separators.</td>
+</tr>
+<tr>
+<td>A fixed set of choices read from text</td>
+<td>Parse to an <code>enum</code> once at the edge; do not carry the <code>Str</code> around.</td>
+</tr>
+<tr>
+<td>Text that must outlive the buffer it was read from</td>
+<td>Copy it into an arena, or intern it. A <code>Str</code> alone keeps nothing alive.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-short">In short</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Remember</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Take <code>Str</code>, return into a <code>StrBuf</code> or an arena</td>
+<td>It is always clear who owns the characters.</td>
+</tr>
+<tr>
+<td>Print a <code>Str</code> by passing it to <code>%s</code> itself, or <code>append</code> it to a <code>StrBuf</code></td>
+<td>A view has no zero byte at its end, so <code>%s</code> with <code>data()</code> reads too far.</td>
+</tr>
+<tr>
+<td><code>split_once</code> in a <code>for (bool more = true; more;)</code> loop</td>
+<td>Handles the last line with no newline.</td>
+</tr>
+<tr>
+<td><code>trim</code>, then <code>parse_int</code> or <code>parse_float</code></td>
+<td>The parsers reject spaces and trailing characters.</td>
+</tr>
+<tr>
+<td><code>appendf(h, ...)</code> puts the allocator first</td>
+<td>The format's arguments follow it.</td>
+</tr>
+<tr>
+<td>One <code>StrBuf</code>, <code>clear()</code> each round</td>
+<td>Reuses its memory.</td>
+</tr>
+<tr>
+<td><code>size()</code> counts bytes</td>
+<td>Walk characters with <code>utf8_decode</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="steps" aria-label="Chapters"><a class="step prev" href="../../core/maps-and-sets/"><em>Back</em><strong>Maps and sets</strong></a><a class="step next" href="../../core/printing/"><em>Next</em><strong>Printing and formatting</strong></a></nav><a class="edit" href="https://github.com/oat-im/oat/blob/v0.2.5/docs/guide/3-core/04-strings.md">This page on GitHub, as of v0.2.5</a></article>
+</main>
+<aside class="toc" aria-label="On this page"><p>On this page</p><ol><li class="l2"><a href="#str-and-strbuf">Str and StrBuf</a></li><li class="l2"><a href="#str-a-view">Str: a view</a></li><li class="l2"><a href="#printing-a-str">Printing a Str</a></li><li class="l2"><a href="#taking-a-line-apart">Taking a line apart</a></li><li class="l2"><a href="#text-to-numbers">Text to numbers</a></li><li class="l2"><a href="#the-settings-parser">The settings parser</a></li><li class="l2"><a href="#strbuf-building-text">StrBuf: building text</a></li><li class="l2"><a href="#utf-8-and-byte-lengths">UTF-8 and byte lengths</a></li><li class="l2"><a href="#when-not-to-use-str-and-strbuf">When not to use Str and StrBuf</a></li><li class="l2"><a href="#in-short">In short</a></li></ol></aside>
+</div>
+<footer class="foot">
+  <span><svg class="mark" width="18" height="18" viewBox="0 0 270.93333 270.93333" aria-hidden="true"><path fill="currentColor" d="m 135.32307,9.3418469 v 0.1164752 c -2.84699,0.7797109 -28.55561,14.6188819 -28.02653,36.9670439 -0.2259,6.224913 -0.0217,9.073446 0.90068,12.581406 6.32899,24.068433 20.45351,25.080636 20.37928,26.193025 -0.18517,2.772767 0.91225,29.289553 -0.62054,21.189573 C 126.03171,97.358427 121.73827,89.961236 114.56524,83.320103 108.70503,77.894434 103.12317,74.51737 90.388477,68.69335 84.846602,66.158843 75.092084,62.177869 73.062674,61.358381 c -7.40867,-2.99169 -10.268242,51.904489 7.058833,70.684799 5.429454,5.88486 10.241856,8.45625 17.370973,10.74794 7.15672,2.30052 12.30781,2.58538 17.71037,0.98101 10.91271,-3.24073 9.23862,-6.871 13.4369,-14.27233 0,4.63565 -1.52975,54.11364 0.0553,61.35568 -0.51767,0.51769 -3.88866,-20.76578 -26.95917,-32.45156 -4.598229,-2.32915 -26.505152,-11.4128 -28.935221,-11.99803 -0.780992,-0.18808 -2.042493,0.20952 -2.879776,0.90769 -1.466831,1.22311 -1.49246,1.55912 -1.605545,21.30607 -0.13427,23.42407 0.365217,27.03898 5.100848,36.90579 5.490786,11.44026 14.905278,18.79698 28.820754,22.52102 3.36087,0.8994 6.68851,2.11474 7.3952,2.70101 11.8464,9.82801 19.34706,10.00092 19.34706,12.54427 0,4.93674 -0.63458,11.72314 1.12762,18.29975 l 5.35988,-0.0743 5.35991,0.0743 c 1.7622,-6.5766 1.12762,-13.363 1.12762,-18.29975 0,-2.54337 7.50064,-2.71626 19.34703,-12.54427 0.70669,-0.58627 4.03437,-1.80161 7.39522,-2.70101 13.91548,-3.72404 23.32997,-11.08078 28.82076,-22.52102 4.73562,-9.86679 5.23491,-13.48172 5.10084,-36.90579 -0.11302,-19.74695 -0.13867,-20.08296 -1.60554,-21.30607 -0.83729,-0.69817 -2.09878,-1.09577 -2.87977,-0.90769 -2.43007,0.58523 -24.337,9.66888 -28.93523,11.99803 -23.07047,11.68578 -26.44149,32.96925 -26.95916,32.45158 1.58492,-7.24204 0.0553,-56.72003 0.0553,-61.3557 4.19827,7.40135 2.52421,11.0316 13.43689,14.27233 5.40257,1.60439 10.55367,1.31953 17.71037,-0.98101 7.12912,-2.29167 11.94156,-4.86308 17.37099,-10.74792 17.32706,-18.78033 14.46751,-73.676509 7.05884,-70.684819 -2.02941,0.819488 -11.78393,4.800462 -17.32579,7.334969 -12.73471,5.82402 -18.31657,9.201084 -24.17678,14.626753 -7.17303,6.641133 -11.46647,14.038324 -13.39072,23.069267 -1.53278,8.09998 -0.43537,-18.416806 -0.62053,-21.189573 -0.0743,-1.112389 14.05029,-2.124592 20.37927,-26.193025 0.92244,-3.50796 1.12658,-6.356493 0.90068,-12.581406 C 164.16588,24.077204 138.45727,10.238033 135.61027,9.4583221 V 9.3418469 c -0.0194,0.00251 -0.11929,0.053026 -0.14351,0.058229 -0.0242,-0.0052 -0.12431,-0.055789 -0.14351,-0.058229 z m 0.14351,12.6838251 c 13.80484,11.285549 16.72667,17.420407 16.72736,25.045332 9.1e-4,10.230688 -3.84668,20.89107 -10.68867,24.889687 -2.1656,1.265639 -4.06695,1.539166 -5.89509,1.18183 v -0.03911 c -0.0472,0.01076 -0.0962,0.009 -0.14351,0.01901 -0.0474,-0.01076 -0.0963,-0.0072 -0.14351,-0.01901 v 0.03911 c -1.82815,0.357336 -3.72948,0.08377 -5.8951,-1.18183 -6.84201,-3.998617 -10.68959,-14.658999 -10.68867,-24.889687 6.8e-4,-7.624925 2.9225,-13.759783 16.72733,-25.045332 z M 79.631461,76.70107 c 12.081225,7.938685 26.356289,11.388633 33.898489,25.19092 4.03114,7.40656 5.0417,18.90948 2.19698,25.01923 h -9.9e-4 c -5.40226,11.60302 -29.406239,7.70547 -36.163776,-23.00198 -1.581394,-8.912894 -1.627962,-18.313179 0.06942,-27.20817 z m 111.670279,0 c 1.69733,8.894991 1.65065,18.295276 0.0694,27.20817 -6.75752,30.70745 -30.7615,34.605 -36.16376,23.00198 h -0.001 c -2.84472,-6.10975 -1.83417,-17.61267 2.19697,-25.01923 7.54221,-13.802287 21.8173,-17.252235 33.89851,-25.19092 z M 80.628523,161.81885 c 7.596363,1.49272 21.408737,9.33407 26.472147,14.64985 7.94115,8.48909 11.34257,19.9829 8.84715,29.89315 -0.79439,3.15485 -4.48168,7.49583 -7.28577,8.57805 -3.22138,1.2432 -7.78399,0.62544 -11.570264,-1.5664 -8.93112,-5.17019 -13.845844,-12.90179 -16.874971,-26.54747 -1.610096,-7.2532 -1.725692,-8.751 -1.279201,-16.4924 0.432428,-7.497 0.634327,-8.51478 1.690909,-8.51478 z m 109.676117,0 c 1.05656,0 1.25848,1.01778 1.69091,8.51478 0.44649,7.7414 0.33086,9.2392 -1.27924,16.4924 -3.02913,13.64568 -7.94381,21.37728 -16.87495,26.54747 -3.78628,2.19184 -8.34889,2.8096 -11.57026,1.5664 -2.80409,-1.08222 -6.49138,-5.4232 -7.28576,-8.57805 -2.49544,-9.91025 0.90601,-21.40406 8.84715,-29.89315 5.06338,-5.31578 18.8758,-13.15713 26.47215,-14.64985 z m -61.02434,39.78656 0.51209,11.90163 c 0.1758,4.08352 0.83409,19.40314 0.0562,19.39925 -4.97674,-1.08512 -16.25351,-5.0871 -10.26595,-11.40058 3.00396,-3.54106 4.37443,-6.01739 6.73452,-12.17273 z m 12.37255,0 2.96311,7.72757 c 2.36009,6.15534 3.73054,8.63167 6.73452,12.17273 5.98754,6.31348 -5.28919,10.31546 -10.26595,11.40058 -0.77794,0.004 -0.11965,-15.31573 0.0562,-19.39925 z"/></svg> oat is under the BSD 3-Clause license.</span>
+  <span><a href="https://github.com/oat-im/oat">github.com/oat-im/oat</a></span>
+</footer>
+</body>
+</html>
